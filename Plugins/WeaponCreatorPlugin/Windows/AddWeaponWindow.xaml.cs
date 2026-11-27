@@ -67,7 +67,7 @@ namespace WeaponCreatorPlugin.Windows
 
         private string VerifyFileName(string inFilename)
         {
-            string filename = inFilename;
+            string filename = inFilename.ToLower();
             if (filename.Contains("//")) filename = filename.Replace("//", "/");
             if (filename.Contains("\\")) filename = filename.Replace("\\", "/");
             return filename;
