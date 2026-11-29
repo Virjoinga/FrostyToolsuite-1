@@ -586,9 +586,7 @@ namespace Frosty.ModSupport
 
                                 if (tocFlags.HasFlag(InternalFlags.HasInlineBundle))
                                 {
-                                    bundleOffset = (uint)(modWriter.Position - bundleInfo.Offset);
-                                    modWriter.Write(bundleObj);
-                                    bundleSize = (uint)(modWriter.Position - bundleOffset);
+                                    WriteInlineBundle(modWriter, bundleInfo.Offset, bundleObj, out bundleOffset, out bundleSize);
                                 }
 
                                 byte[] flags = new byte[totalCount];
@@ -909,9 +907,7 @@ namespace Frosty.ModSupport
 
                                     if (tocFlags.HasFlag(InternalFlags.HasInlineBundle))
                                     {
-                                        newBundleOffset = (uint)(modWriter.Position - newBundleInfo.Offset);
-                                        modWriter.Write(bundleObj);
-                                        newBundleSize = (uint)(modWriter.Position - newBundleOffset);
+                                        WriteInlineBundle(modWriter, newBundleInfo.Offset, bundleObj, out newBundleOffset, out newBundleSize);
                                     }
 
                                     byte[] locFlags = new byte[newTotalCount];
@@ -1951,6 +1947,14 @@ namespace Frosty.ModSupport
                         };
                     }
                 }
+            }
+
+            private static void WriteInlineBundle(BinarySbWriter writer, long headerOffset, DbObject bundle, out uint offset, out uint size)
+            {
+                long start = writer.Position;
+                offset = checked((uint)(start - headerOffset));
+                writer.Write(bundle);
+                size = checked((uint)(writer.Position - start));
             }
 
             private DbObject ReadBundle(BinarySbReader reader, ref InternalFlags tocFlags)

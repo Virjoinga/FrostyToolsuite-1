@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MeshSetResource = MeshSetPlugin.Resources.MeshSet;
 
 namespace PvZBundleManagerPlugin.Ports.Classes.AssetHandlers.Common
 {
@@ -205,21 +206,32 @@ namespace PvZBundleManagerPlugin.Ports.Classes.AssetHandlers.Common
 
         public override EbxAssetEntry Create(string name, EbxAssetEntry basedOnEntry = null, Type newType = null)
         {
+            MeshClone mesh = null;
+            if (newType == null && basedOnEntry != null)
+            {
+                if (App.AssetManager.GetResEntry(name) != null)
+                {
+                    throw new InvalidDataException($"A resource named '{name}' already exists.");
+                }
+                dynamic sourceMesh = App.AssetManager.GetEbx(basedOnEntry).RootObject;
+                ulong resourceId = sourceMesh.MeshSetResource;
+                ResAssetEntry source = App.AssetManager.GetResEntry(resourceId)
+                    ?? throw new InvalidDataException($"The MeshSet for '{basedOnEntry.Name}' is missing.");
+                mesh = ReadMeshClone(source);
+            }
+
             EbxAssetEntry newAstEntry = base.Create(name, basedOnEntry, newType);
+            if (newAstEntry == null)
+                return null;
+
             EbxAsset newAst = App.AssetManager.GetEbx(newAstEntry);
 
             dynamic nARootObj = newAst.RootObject;
 
             // Since we must link the new LOD chunks to the res, create it beforehand
-            ResAssetEntry newMeshResEntry = App.AssetManager.AddRes(
-                name.ToLowerInvariant(),
-                ResourceType.MeshSet,
-                null,
-                new byte[0],
-                newAstEntry.AddedBundles.ToArray()
-            );
-
-            MeshSet nMREData = new MeshSet();
+            ResAssetEntry newMeshResEntry = mesh == null
+                ? App.AssetManager.AddRes(name.ToLowerInvariant(), ResourceType.MeshSet, null, Array.Empty<byte>(), newAstEntry.AddedBundles.ToArray())
+                : WriteMeshClone(mesh, name, newAstEntry.AddedBundles.ToArray());
 
             // If newType is null, this means that data from basedOnEntry will be used
             if (newType == null)
@@ -254,37 +266,6 @@ namespace PvZBundleManagerPlugin.Ports.Classes.AssetHandlers.Common
                     }
                 }
 
-                ResAssetEntry bOEMeshResEntry = App.AssetManager.GetResEntry(nARootObj.MeshSetResource);
-
-                // If null, the pre-assigned value for nMREData will be used
-                if (bOEMeshResEntry != null)
-                {
-                    nMREData = App.AssetManager.GetResAs<MeshSet>(bOEMeshResEntry);
-
-                    // We can reuse the data, but only if we create new LOD chunks
-                    for (int i = 0; i < nMREData.Lods.Count; i++)
-                    {
-                        MeshSetLod curLod = nMREData.Lods[i];
-                        ChunkAssetEntry cLChunk = App.AssetManager.GetChunkEntry(curLod.ChunkId);
-
-                        // In the event that this occurs, remove unknown chunk refs
-                        if (cLChunk == null)
-                        {
-                            nMREData.Lods.Remove(curLod);
-                            continue;
-                        }
-
-                        // Create the new chunk
-                        byte[] cLCData = NativeReader.ReadInStream(App.AssetManager.GetChunk(cLChunk));
-                        ChunkAssetEntry newLodChunk = App.AssetManager.GetChunkEntry(
-                            App.AssetManager.AddChunk(cLCData, null, null, newAstEntry.AddedBundles.ToArray())
-                        );
-
-                        curLod.ChunkId = newLodChunk.Id;
-                        newMeshResEntry.LinkAsset(newLodChunk);
-                    }
-                }
-
                 // Rarely, there will be an occluder mesh that we need to dupe
                 ResAssetEntry bOEOccluderResEntry = App.AssetManager.GetResEntry(nARootObj.OccluderMeshResource);
 
@@ -309,13 +290,85 @@ namespace PvZBundleManagerPlugin.Ports.Classes.AssetHandlers.Common
             nARootObj.MeshSetResource = newMeshResEntry.ResRid;
             newAstEntry.LinkAsset(newMeshResEntry);
 
-            // Now, we can give the mesh resource its ResMeta
-            newMeshResEntry.ResMeta = nMREData.ResourceMeta;
+            if (mesh == null)
+            {
+                MeshSet nMREData = new MeshSet();
+                // Now, we can give the mesh resource its ResMeta
+                newMeshResEntry.ResMeta = nMREData.ResourceMeta;
+                App.AssetManager.ModifyRes(name.ToLowerInvariant(), nMREData);
+            }
 
-            App.AssetManager.ModifyRes(name.ToLowerInvariant(), nMREData);
             App.AssetManager.ModifyEbx(name, newAst);
 
             return newAstEntry;
+        }
+
+        private sealed record MeshClone(byte[] Data, byte[] Metadata,
+            List<(int Offset, Guid Id)> StreamedLods, Dictionary<Guid, byte[]> Chunks);
+
+        private static MeshClone ReadMeshClone(ResAssetEntry source)
+        {
+            byte[] metadata = source.ModifiedEntry?.ResMeta ?? source.ResMeta;
+            using Stream stream = App.AssetManager.GetRes(source);
+            if (stream == null || metadata == null)
+            {
+                throw new InvalidDataException($"MeshSet '{source.Name}' has no readable resource or metadata.");
+            }
+
+            byte[] data = NativeReader.ReadInStream(stream);
+            metadata = (byte[])metadata.Clone();
+            using NativeReader reader = new NativeReader(new MemoryStream(data, writable: false));
+            MeshSetResource resource = new MeshSetResource();
+            resource.Read(reader, App.AssetManager, new ResAssetEntry
+            {
+                Name = source.Name,
+                ResRid = source.ResRid,
+                ResMeta = metadata
+            }, null);
+
+            var streamedLods = new List<(int Offset, Guid Id)>(resource.Lods.Count);
+            var chunks = new Dictionary<Guid, byte[]>();
+            foreach ((long offset, Guid id) in resource.EnumerateStreamedChunkReferences())
+            {
+                if (offset < 0 || offset > data.Length - 16 || new Guid(data.AsSpan((int)offset, 16)) != id)
+                {
+                    throw new InvalidDataException($"MeshSet '{source.Name}' has an invalid location for chunk {id}.");
+                }
+
+                streamedLods.Add(((int)offset, id));
+                if (!chunks.ContainsKey(id))
+                {
+                    ChunkAssetEntry entry = App.AssetManager.GetChunkEntry(id);
+                    using Stream chunk = entry == null ? null : App.AssetManager.GetChunk(entry);
+                    if (chunk == null)
+                    {
+                        throw new InvalidDataException($"MeshSet '{source.Name}' requires missing chunk {id}.");
+                    }
+                    chunks.Add(id, NativeReader.ReadInStream(chunk));
+                }
+            }
+            return new MeshClone(data, metadata, streamedLods, chunks);
+        }
+
+        private static ResAssetEntry WriteMeshClone(MeshClone mesh, string name, int[] bundles)
+        {
+            // The shipped resource is already serialized. Relocation entries and inline buffers stay in place.
+            var ids = new Dictionary<Guid, Guid>(mesh.Chunks.Count);
+            foreach ((Guid id, byte[] data) in mesh.Chunks)
+            {
+                ids.Add(id, App.AssetManager.AddChunk(data, null, null, bundles));
+            }
+            foreach ((int offset, Guid id) in mesh.StreamedLods)
+            {
+                ids[id].TryWriteBytes(mesh.Data.AsSpan(offset, 16));
+            }
+
+            ResAssetEntry resource = App.AssetManager.AddRes(name.ToLowerInvariant(), ResourceType.MeshSet, mesh.Metadata, mesh.Data, bundles);
+            foreach (Guid id in ids.Values)
+            {
+                resource.LinkAsset(App.AssetManager.GetChunkEntry(id));
+            }
+            return resource;
         }
 
         public override bool RemoveFromBundle(EbxAssetEntry entry, BundleEntry bundle)

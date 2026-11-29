@@ -328,6 +328,7 @@ namespace MeshSetPlugin.Render
             FallbackVertex[] vertices = new FallbackVertex[meshSection.VertexCount];
             int totalStride = 0;
             bool bitangentSign = false;
+            bool isNeighborville = ProfilesLibrary.IsLoaded(ProfileVersion.PlantsVsZombiesBattleforNeighborville);
             //bool bRecalculateNormals = ProfilesLibrary.DataVersion == (int)ProfileVersion.Madden20;
 
             // re-organize vertices into the fallback shader layout
@@ -433,6 +434,12 @@ namespace MeshSetPlugin.Render
                                     vertex.Bitangent.W = (element.Format == VertexElementFormat.Float)
                                         ? reader.ReadFloat()
                                         : HalfUtils.Unpack(reader.ReadUShort());
+                                }
+                                if (isNeighborville && (element.Format == VertexElementFormat.Half4 || element.Format == VertexElementFormat.Float4))
+                                {
+                                    vertex.Tangent.X = -vertex.Tangent.X;
+                                    vertex.Tangent.Y = -vertex.Tangent.Y;
+                                    vertex.Tangent.Z = -vertex.Tangent.Z;
                                 }
                                 bitangentSign = true;
                             }

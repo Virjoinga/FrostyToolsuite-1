@@ -457,13 +457,20 @@ namespace FrostyEditor.Windows
                         // Remove mods.json
                         task.Update("Removing mods.json");
                         string gamePatchPath = "Patch";
-                        if (ProfilesLibrary.DataVersion == (int)ProfileVersion.Fifa17 || ProfilesLibrary.DataVersion == (int)ProfileVersion.DragonAgeInquisition || ProfilesLibrary.DataVersion == (int)ProfileVersion.Battlefield4 || ProfilesLibrary.DataVersion == (int)ProfileVersion.NeedForSpeed || ProfilesLibrary.DataVersion == (int)ProfileVersion.PlantsVsZombiesGardenWarfare2 || ProfilesLibrary.DataVersion == (int)ProfileVersion.NeedForSpeedRivals)
-                            gamePatchPath = "Update\\Patch\\Data";
-                        else if (ProfilesLibrary.DataVersion == (int)ProfileVersion.PlantsVsZombiesBattleforNeighborville || ProfilesLibrary.DataVersion == (int)ProfileVersion.Battlefield5 || ProfilesLibrary.DataVersion == (int)ProfileVersion.NeedForSpeedUnbound || ProfilesLibrary.DataVersion == (int)ProfileVersion.DeadSpace) //bfn and bfv dont have a patch directory
-                            gamePatchPath = "Data";
-                        if (File.Exists(App.FileSystem.BasePath + $"\\ModData\\{App.SelectedPack}\\{gamePatchPath}\\mods.json"))
+                        if (ProfilesLibrary.IsLoaded(ProfileVersion.Fifa17, ProfileVersion.DragonAgeInquisition, ProfileVersion.Battlefield4,
+                            ProfileVersion.NeedForSpeed, ProfileVersion.PlantsVsZombiesGardenWarfare2, ProfileVersion.NeedForSpeedRivals))
                         {
-                            File.Delete(App.FileSystem.BasePath + $"\\ModData\\{App.SelectedPack}\\{gamePatchPath}\\mods.json");
+                            gamePatchPath = "Update\\Patch\\Data";
+                        }
+                        // These profiles write the generated manifest under Data. Neighborville writes it under Patch.
+                        else if (ProfilesLibrary.IsLoaded(ProfileVersion.Battlefield5, ProfileVersion.NeedForSpeedUnbound, ProfileVersion.DeadSpace))
+                        {
+                            gamePatchPath = "Data";
+                        }
+                        string manifestPath = Path.Combine(App.FileSystem.BasePath, "ModData", App.SelectedPack, gamePatchPath, "mods.json");
+                        if (File.Exists(manifestPath))
+                        {
+                            File.Delete(manifestPath);
                             App.Logger.Log("Removed mods.json");
                         }
 

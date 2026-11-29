@@ -48,6 +48,7 @@
 	  <ProjectReference Include="..\..\FrostyModSupport\FrostyModSupport.csproj" />
 	  <ProjectReference Include="..\..\FrostyPlugin\FrostyCore.csproj" />
 	  <ProjectReference Include="..\..\FrostySdk\FrostySdk.csproj" />
+	  <ProjectReference Include="..\MeshSetPlugin\MeshSetPlugin.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

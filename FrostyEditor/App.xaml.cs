@@ -122,10 +122,10 @@ namespace FrostyEditor
 
             /* Otherwise, check if we've got an existing assembly within the ThirdParty directory. */
             string thirdPartyPath = Path.Combine(fileInfo.DirectoryName, $"ThirdParty/{dllName}.dll");
-            if (!File.Exists(thirdPartyPath))
-                return null;
-            else
+            if (File.Exists(thirdPartyPath))
                 return AssemblyLoadContext.Default.LoadFromAssemblyPath(thirdPartyPath);
+
+            return PluginManager?.GetPluginAssembly(dllName.ToString());
         }
 
         public static void UpdateDiscordRpc(string state)

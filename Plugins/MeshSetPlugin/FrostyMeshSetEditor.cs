@@ -329,6 +329,13 @@ public class FrostyMeshImportSettings
     public bool KillDepthSections { get; set; }
 }
 
+internal class NeighborvilleMeshImportSettings
+{
+    [DisplayName("Skeleton")]
+    [Editor(typeof(FrostySkeletonEditor))]
+    public string SkeletonAsset { get; set; } = "";
+}
+
 [TemplatePart(Name = PART_LodComboBox, Type = typeof(ComboBox))]
 [TemplatePart(Name = PART_RenderModeComboBox, Type = typeof(ComboBox))]
 [TemplatePart(Name = PART_Renderer, Type = typeof(FrostyRenderImage))]
@@ -1561,16 +1568,16 @@ public class FrostyMeshSetEditor : FrostyAssetEditor
     private void ImportButton_Click(object sender, RoutedEventArgs e)
     {
         m_viewport.SetPaused(true);
+        bool isNeighborville = ProfilesLibrary.IsLoaded(ProfileVersion.PlantsVsZombiesBattleforNeighborville);
 
         FrostyMeshImportSettings settings = new FrostyMeshImportSettings();
 
-        bool singleDepthSection = Config.Get<bool>("MeshSetImportSingleDepthSection", false, ConfigScope.Game);
-        bool killDepthSections = Config.Get<bool>("MeshSetImportKillDepthSections", false, ConfigScope.Game);
-        string skeleton = Config.Get<string>("MeshSetImportSkeleton", "", ConfigScope.Game);
-
-        settings.SingleDepthSection = singleDepthSection;
-        settings.KillDepthSections = killDepthSections;
-        settings.SkeletonAsset = skeleton;
+        settings.SkeletonAsset = Config.Get<string>("MeshSetImportSkeleton", "", ConfigScope.Game);
+        if (!isNeighborville)
+        {
+            settings.SingleDepthSection = Config.Get<bool>("MeshSetImportSingleDepthSection", false, ConfigScope.Game);
+            settings.KillDepthSections = Config.Get<bool>("MeshSetImportKillDepthSections", false, ConfigScope.Game);
+        }
 
         FrostyOpenFileDialog ofd = new FrostyOpenFileDialog("Import MeshSet", "*.fbx (FBX Files)|*.fbx", "Mesh");
         if (ofd.ShowDialog())
@@ -1579,7 +1586,20 @@ public class FrostyMeshSetEditor : FrostyAssetEditor
 
             if (m_meshSet.Type == MeshType.MeshType_Skinned)
             {
-                if (FrostyImportExportBox.Show<FrostyMeshImportSettings>("Import Skinned Mesh", FrostyImportExportType.Import, settings) == MessageBoxResult.OK)
+                if (isNeighborville)
+                {
+                    NeighborvilleMeshImportSettings neighborvilleSettings = new NeighborvilleMeshImportSettings
+                    {
+                        SkeletonAsset = settings.SkeletonAsset
+                    };
+                    bOk = FrostyImportExportBox.Show<NeighborvilleMeshImportSettings>("Import Skinned Mesh", FrostyImportExportType.Import, neighborvilleSettings) == MessageBoxResult.OK;
+                    if (bOk)
+                    {
+                        settings.SkeletonAsset = neighborvilleSettings.SkeletonAsset;
+                        Config.Add("MeshSetImportSkeleton", settings.SkeletonAsset, ConfigScope.Game);
+                    }
+                }
+                else if (FrostyImportExportBox.Show<FrostyMeshImportSettings>("Import Skinned Mesh", FrostyImportExportType.Import, settings) == MessageBoxResult.OK)
                 {
                     bOk = true;
                     Config.Add("MeshSetImportSingleDepthSection", settings.SingleDepthSection, ConfigScope.Game);
@@ -1594,12 +1614,9 @@ public class FrostyMeshSetEditor : FrostyAssetEditor
 
             if (bOk)
             {
-                ulong resRid = ((dynamic)RootObject).MeshSetResource;
-                ResAssetEntry resEntry = App.AssetManager.GetResEntry(resRid);
-                Stream resStream = App.AssetManager.GetRes(resEntry);
-
                 EbxAsset localAsset = asset;
                 EbxAssetEntry localEntry = AssetEntry as EbxAssetEntry;
+                bool isImported = false;
                 //List<ShaderBlockEntry> tmpShaderBlockEntries = new List<ShaderBlockEntry>();
 
                 Application.Current.Dispatcher.Invoke(() =>
@@ -1611,10 +1628,11 @@ public class FrostyMeshSetEditor : FrostyAssetEditor
                             // import
                             FBXImporter importer = new FBXImporter(logger);
                             importer.ImportFBX(ofd.FileName, m_meshSet, localAsset, localEntry, settings, task);
+                            isImported = true;
                         }
                         catch (Exception exp)
                         {
-                            if (!localEntry.IsAdded)
+                            if (!isNeighborville && !localEntry.IsAdded)
                             {
                                 App.AssetManager.RevertAsset(localEntry);
                             }
@@ -1623,6 +1641,17 @@ public class FrostyMeshSetEditor : FrostyAssetEditor
                         }
                     });
                 });
+
+                if (isNeighborville && !isImported)
+                {
+                    m_viewport.SetPaused(false);
+                    return;
+                }
+
+                if (isNeighborville)
+                {
+                    m_meshSet = App.AssetManager.GetResAs<MeshSet>(App.AssetManager.GetResEntry(m_meshSet.ResourceId));
+                }
 
                 // @todo: Reload the main mesh shader block depot
 
