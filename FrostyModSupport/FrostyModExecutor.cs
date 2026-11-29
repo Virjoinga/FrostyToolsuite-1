@@ -8,15 +8,18 @@ using FrostySdk.IO;
 using FrostySdk.Managers;
 using FrostySdk.Managers.Entries;
 using Microsoft.Win32;
+using Microsoft.Win32.SafeHandles;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -2245,13 +2248,33 @@ namespace Frosty.ModSupport
 
             try
             {
+                bool useDesktopShell = App.PluginManager?.ManagerType == PluginManagerType.Editor && IsCurrentProcessElevated();
+
+                void LaunchTarget(string target, string arguments = "", bool isProtocol = false)
+                {
+                    if (useDesktopShell)
+                    {
+                        string executable = isProtocol ? target : Path.GetFullPath(target);
+                        string workingDirectory = isProtocol ? string.Empty : Path.GetDirectoryName(executable);
+                        Application.Current.Dispatcher.Invoke(() => LaunchThroughDesktopShell(executable, arguments, workingDirectory));
+                    }
+                    else if (isProtocol)
+                    {
+                        Process.Start(target);
+                    }
+                    else
+                    {
+                        ExecuteProcess(target, arguments);
+                    }
+                }
+
                 string launchTgt = Config.Get("LaunchTargetOverride", string.Empty, ConfigScope.Game);
                 if(!string.IsNullOrWhiteSpace(launchTgt))
                 {
                     if (!File.Exists(launchTgt))
                         throw new ArgumentException($"Target does not exist: {launchTgt}");
 
-                    ExecuteProcess(launchTgt);
+                    LaunchTarget(launchTgt);
                 }
                 else
                 {
@@ -2263,11 +2286,11 @@ namespace Frosty.ModSupport
                         string url = Uri.EscapeDataString(arguments);
                         App.Logger.Log($"Launch: {arguments}");
                         App.Logger.Log($"Encoded: {url}");
-                        Process.Start($"steam://run/{steamAppId}//{url}/");
+                        LaunchTarget($"steam://run/{steamAppId}//{url}/", isProtocol: true);
                     }
                     else
                     {
-                        ExecuteProcess($"{m_fs.BasePath + ProfilesLibrary.ProfileName}.exe", $"-dataPath \"{modDataPath.Trim('\\')}\" {additionalArgs}");
+                        LaunchTarget($"{m_fs.BasePath + ProfilesLibrary.ProfileName}.exe", $"-dataPath \"{modDataPath.Trim('\\')}\" {additionalArgs}");
                     }
                 }
             }
@@ -2281,6 +2304,72 @@ namespace Frosty.ModSupport
             GC.Collect();
             return 0;
         }
+
+        private static bool IsCurrentProcessElevated()
+        {
+            using WindowsIdentity identity = WindowsIdentity.GetCurrent();
+            return IsTokenElevated(identity.AccessToken);
+        }
+
+        private static bool IsTokenElevated(SafeAccessTokenHandle token)
+        {
+            const int tokenElevation = 20;
+            if (!GetTokenInformation(token, tokenElevation, out int elevated, sizeof(int), out _))
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+            return elevated != 0;
+        }
+
+        private static void LaunchThroughDesktopShell(string target, string arguments, string workingDirectory)
+        {
+            const int desktopWindowClass = 8;
+            const int needDispatch = 1;
+            const int showNormal = 1;
+            const uint queryLimitedInformation = 0x1000;
+            const uint tokenQuery = 0x0008;
+
+            // Use the desktop's Shell.Application instance, which runs as the signed-in user.
+            Type shellWindowsType = Type.GetTypeFromCLSID(new Guid("9BA05972-F6A8-11CF-A442-00A0C90A8F39"), throwOnError: true);
+            dynamic shellWindows = Activator.CreateInstance(shellWindowsType);
+            object location = 0; // CSIDL_DESKTOP
+            object root = null;
+            dynamic desktop = shellWindows.FindWindowSW(ref location, ref root, desktopWindowClass, out int window, needDispatch);
+            if ((object)desktop == null || window == 0 ||
+                GetWindowThreadProcessId(new IntPtr(window), out uint processId) == 0)
+            {
+                throw new InvalidOperationException("Windows Explorer's desktop shell is unavailable. Start Frosty without administrator rights.");
+            }
+
+            using SafeProcessHandle shellProcess = OpenProcess(queryLimitedInformation, false, processId);
+            if (shellProcess.IsInvalid || !OpenProcessToken(shellProcess, tokenQuery, out SafeAccessTokenHandle shellToken))
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+
+            using (shellToken)
+            {
+                if (IsTokenElevated(shellToken))
+                {
+                    throw new InvalidOperationException("Windows Explorer is running elevated. Start Frosty without administrator rights.");
+                }
+            }
+
+            desktop.Document.Application.ShellExecute(target, arguments, workingDirectory, "open", showNormal);
+        }
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern SafeProcessHandle OpenProcess(uint desiredAccess, bool inheritHandle, uint processId);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool OpenProcessToken(SafeProcessHandle process, uint desiredAccess, out SafeAccessTokenHandle token);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool GetTokenInformation(SafeAccessTokenHandle token, int informationClass,
+            out int tokenInformation, int informationLength, out int returnLength);
 
         private void KillEADesktop()
         {
