@@ -104,8 +104,31 @@ namespace FrostySdk.IO
         public string Namespace;
         public int Index;
 
+        public bool IsSharedTypeDescriptor;
+
         public EbxFieldType DebugType => (EbxFieldType)((Type >> 4) & 0x1F);
         public EbxFieldCategory DebugCategory => (EbxFieldCategory)(Type & 0xF);
+
+        public static bool IsSharedTypeDescriptorKey(Guid key)
+        {
+            int fieldIndex = BitConverter.ToInt32(key.ToByteArray(), 4);
+            return (fieldIndex & 0x80000000) != 0;
+        }
+
+        public static EbxClass FromKey(Guid key)
+        {
+            byte[] bytes = key.ToByteArray();
+            return new EbxClass()
+            {
+                NameHash = BitConverter.ToUInt32(bytes, 0),
+                FieldIndex = BitConverter.ToInt32(bytes, 4),
+                FieldCount = bytes[8],
+                Alignment = bytes[9],
+                Type = (ushort)(BitConverter.ToUInt16(bytes, 10) >> 1),
+                Size = BitConverter.ToUInt16(bytes, 12),
+                SecondSize = BitConverter.ToUInt16(bytes, 14)
+            };
+        }
     }
 
     public struct EbxInstance

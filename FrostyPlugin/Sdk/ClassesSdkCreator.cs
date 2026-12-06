@@ -14,6 +14,7 @@ using Microsoft.CSharp;
 using System;
 using System.CodeDom.Compiler;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -1504,6 +1505,210 @@ namespace Frosty.Core.Sdk
             return m_classList != null && m_classList.Count > 0;
         }
 
+        private EbxClass AddTypeDescriptorToMapping(DbObject classObj)
+        {
+            string className = classObj.GetValue<string>("name");
+            if (m_classMappings.TryGetValue(className, out Tuple<EbxClass, DbObject> existing))
+            {
+                return existing.Item1;
+            }
+
+            if ((EbxFieldType)classObj.GetValue<int>("type") == EbxFieldType.Enum)
+            {
+                EbxClass enumClass = new EbxClass()
+                {
+                    Name = className,
+                    NameHash = (uint)classObj.GetValue<int>("nameHash"),
+                    Alignment = (byte)classObj.GetValue<int>("alignment"),
+                    Size = (ushort)classObj.GetValue<int>("size"),
+                    FieldCount = (ushort)classObj.GetValue<DbObject>("fields").Count,
+                    Type = (ushort)classObj.GetValue<int>("flags")
+                };
+
+                List<EbxField> enumFields = new List<EbxField>();
+                foreach (DbObject field in classObj.GetValue<DbObject>("fields"))
+                {
+                    enumFields.Add(new EbxField()
+                    {
+                        Name = field.GetValue<string>("name"),
+                        NameHash = (uint)field.GetValue<int>("nameHash"),
+                        DataOffset = (ushort)field.GetValue<int>("value")
+                    });
+                }
+
+                m_classMappings.Add(className, new Tuple<EbxClass, DbObject>(enumClass, classObj));
+                m_fieldMappings.Add(className, enumFields);
+
+                return enumClass;
+            }
+
+            byte align = 4;
+            int size = 0;
+            string parentName = classObj.GetValue("parent", "");
+
+            if (parentName != string.Empty)
+            {
+                EbxClass parentClass;
+                if (m_classMappings.TryGetValue(parentName, out Tuple<EbxClass, DbObject> result))
+                {
+                    parentClass = result.Item1;
+                }
+                else
+                {
+                    parentClass = AddTypeDescriptorToMapping(m_classList.Find<DbObject>((object a) => ((DbObject)a).GetValue<string>("name") == parentName));
+                }
+                size = parentClass.Size;
+                align = parentClass.Alignment;
+            }
+
+            List<DbObject> fields = new List<DbObject>();
+            foreach (DbObject field in classObj.GetValue<DbObject>("fields"))
+            {
+                fields.Add(field);
+            }
+            fields.Sort((DbObject a, DbObject b) => a.GetValue<int>("offset").CompareTo(b.GetValue<int>("offset")));
+
+            List<EbxField> ebxFields = new List<EbxField>();
+            foreach (DbObject field in fields)
+            {
+                EbxFieldType fieldType = (EbxFieldType)field.GetValue<int>("type");
+                string baseType = field.GetValue("baseType", "");
+
+                int fieldSize = 0;
+                byte fieldAlign = 1;
+                switch (fieldType)
+                {
+                    case EbxFieldType.Struct:
+                        {
+                            EbxClass structClass;
+                            if (m_classMappings.TryGetValue(baseType, out Tuple<EbxClass, DbObject> result))
+                            {
+                                structClass = result.Item1;
+                            }
+                            else
+                            {
+                                structClass = AddTypeDescriptorToMapping(m_classList.Find<DbObject>((object a) => ((DbObject)a).GetValue<string>("name") == baseType));
+                            }
+                            fieldSize = structClass.Size;
+                            fieldAlign = structClass.Alignment;
+                            break;
+                        }
+                    case EbxFieldType.String:
+                        {
+                            fieldSize = 32;
+                            fieldAlign = 1;
+                            break;
+                        }
+                    case EbxFieldType.Sha1:
+                        {
+                            fieldSize = 20;
+                            fieldAlign = 1;
+                            break;
+                        }
+                    case EbxFieldType.BoxedValueRef:
+                        {
+                            fieldSize = 16;
+                            fieldAlign = 8;
+                            break;
+                        }
+                    case EbxFieldType.Guid:
+                        {
+                            fieldSize = 16;
+                            fieldAlign = 4;
+                            break;
+                        }
+                    case EbxFieldType.Int64:
+                    case EbxFieldType.UInt64:
+                    case EbxFieldType.Float64:
+                    case EbxFieldType.TypeRef:
+                    case EbxFieldType.ResourceRef:
+                    case EbxFieldType.FileRef:
+                        {
+                            fieldSize = 8;
+                            fieldAlign = 8;
+                            break;
+                        }
+                    case EbxFieldType.Pointer:
+                    case EbxFieldType.CString:
+                    case EbxFieldType.UInt32:
+                    case EbxFieldType.Int32:
+                    case EbxFieldType.Float32:
+                    case EbxFieldType.Enum:
+                    case EbxFieldType.Array:
+                        {
+                            fieldSize = 4;
+                            fieldAlign = 4;
+                            break;
+                        }
+                    case EbxFieldType.UInt16:
+                    case EbxFieldType.Int16:
+                        {
+                            fieldSize = 2;
+                            fieldAlign = 2;
+                            break;
+                        }
+                    case EbxFieldType.Int8:
+                    case EbxFieldType.UInt8:
+                    case EbxFieldType.Boolean:
+                        {
+                            fieldSize = 1;
+                            fieldAlign = 1;
+                            break;
+                        }
+                }
+
+                while ((size % fieldAlign) != 0)
+                    size++;
+
+                field.SetValue("offset", size);
+
+                ebxFields.Add(new EbxField()
+                {
+                    Name = field.GetValue<string>("name"),
+                    NameHash = (uint)field.GetValue<int>("nameHash"),
+                    DataOffset = (uint)size,
+                    Type = (ushort)field.GetValue<int>("flags"),
+                });
+
+                size += fieldSize;
+                align = Math.Max(fieldAlign, align);
+            }
+
+            while ((size % align) != 0)
+                size++;
+
+            EbxClass ebxClass = new EbxClass()
+            {
+                Name = className,
+                NameHash = (uint)classObj.GetValue<int>("nameHash"),
+                FieldCount = (ushort)fields.Count,
+                Alignment = align,
+                Size = (ushort)size,
+                Type = (ushort)classObj.GetValue<int>("flags")
+            };
+
+            m_classMappings.Add(className, new Tuple<EbxClass, DbObject>(ebxClass, classObj));
+            m_fieldMappings.Add(className, ebxFields);
+
+            return ebxClass;
+        }
+
+        //not all types has descriptors in the shared type descriptors table, this adds one with adjusted offsets in the class mapping
+        private void CheckNoMappedTypeDescriptors()
+        {
+            foreach (DbObject classObj in m_classList)
+            {
+                if (!m_classMappings.ContainsKey(classObj.GetValue<string>("name")))
+                {
+                    EbxFieldType type = (EbxFieldType)classObj.GetValue<int>("type");
+                    if (type == EbxFieldType.Pointer || type == EbxFieldType.Struct || type == EbxFieldType.Enum)
+                    {
+                        AddTypeDescriptorToMapping(classObj);
+                    }
+                }
+            }
+        }
+
         public bool CrossReferenceAssets(SdkUpdateTask task)
         {
             m_classMappings = new Dictionary<string, Tuple<EbxClass, DbObject>>(StringComparer.Ordinal);
@@ -1513,11 +1718,13 @@ namespace Frosty.Core.Sdk
             {
                 List<Guid> guids = new List<Guid>();
 
-                LoadSharedTypeDescriptors("SharedTypeDescriptors.ebx", m_classMappings, guids);
                 if (App.FileSystemManager.HasFileInMemoryFs("SharedTypeDescriptors_patch.ebx"))
                 {
                     LoadSharedTypeDescriptors("SharedTypeDescriptors_patch.ebx", m_classMappings, guids);
                 }
+                LoadSharedTypeDescriptors("SharedTypeDescriptors.ebx", m_classMappings, guids);
+
+                CheckNoMappedTypeDescriptors();
             }
             else
             {
@@ -1822,8 +2029,7 @@ namespace Frosty.Core.Sdk
 
                     if (mapping.ContainsKey(className))
                     {
-                        mapping.Remove(className);
-                        m_fieldMappings.Remove(className);
+                        continue;
                     }
 
                     if (!classObj.HasValue("typeInfoGuid"))
@@ -1849,7 +2055,7 @@ namespace Frosty.Core.Sdk
                     m_fieldMappings.Add(ebxClass.Name, new List<EbxField>());
 
                     DbObject fieldObjs = classObj.GetValue<DbObject>("fields");
-                    DbObject newFieldObjs = DbObject.CreateList();
+                    DbObject newFields = DbObject.CreateList();
                     classObj.RemoveValue("fields");
 
                     uint inheritedHash = (ProfilesLibrary.DataVersion == (int)ProfileVersion.PlantsVsZombiesBattleforNeighborville) ? 0xc4cfb854 : 0xb95a6ae7;
@@ -1857,11 +2063,6 @@ namespace Frosty.Core.Sdk
                     Dictionary<uint, DbObject> dumpFields = new Dictionary<uint, DbObject>();
                     foreach (DbObject fieldObj in fieldObjs)
                     {
-                        if (!fieldObj.HasValue("index"))
-                        {
-                            continue;
-                        }
-
                         uint nameHash = (uint)fieldObj.GetValue<int>("nameHash");
                         if (nameHash == inheritedHash)
                         {
@@ -1881,14 +2082,14 @@ namespace Frosty.Core.Sdk
                             int dumpType = fieldObj.GetValue<int>("type");
                             fieldObj.SetValue("flags", (dumpType << 4) | (dumpFlags & 0xF));
                         }
-                        newFieldObjs.Add(fieldObj);
+                        newFields.Add(fieldObj);
                     }
 
                     for (int j = 0; j < theClass.FieldCount; j++)
                     {
                         EbxField field = std.GetField(theClass.FieldIndex + j).Value;
-                        field.Name = hashToFieldMapping.TryGetValue(field.NameHash, out string mappedName) ? mappedName : "";
 
+                        field.Name = hashToFieldMapping.TryGetValue(field.NameHash, out string mappedName) ? mappedName : "";
                         if (dumpFields.TryGetValue(field.NameHash, out DbObject fieldObj))
                         {
                             fieldObj.SetValue("type", field.Type);
@@ -1901,24 +2102,26 @@ namespace Frosty.Core.Sdk
                                 fieldObj.SetValue("guid", arrayGuid);
                             }
                         }
-                        else if (field.NameHash != inheritedHash)
+                        /*else
                         {
-                            field.Name = (field.Name != "") ? field.Name : "Unknown_" + field.NameHash.ToString("x8");
+                            if (field.NameHash != inheritedHash && field.DebugType != EbxFieldType.Array)
+                            {
+                                field.Name = (field.Name != "") ? field.Name : "Field_" + field.NameHash.ToString("x8");
 
-                            DbObject newField = DbObject.CreateObject();
-                            newField.SetValue("name", field.Name);
-                            newField.SetValue("nameHash", (int)field.NameHash);
-                            newField.SetValue("type", field.Type);
-                            newField.SetValue("flags", (ushort)0);
-                            newField.SetValue("offset", field.DataOffset);
-                            newField.SetValue("value", (int)field.DataOffset);
-                            newFieldObjs.Add(newField);
-                        }
-
+                                DbObject newField = DbObject.CreateObject();
+                                newField.SetValue("name", field.Name);
+                                newField.SetValue("nameHash", (int)field.NameHash);
+                                newField.SetValue("type", field.Type);
+                                newField.SetValue("flags", field.Type);
+                                newField.SetValue("offset", field.DataOffset);
+                                newField.SetValue("value", (int)field.DataOffset);
+                                newFields.Add(newField);
+                            }
+                        }*/
                         m_fieldMappings[ebxClass.Name].Add(field);
                     }
 
-                    classObj.SetValue("fields", newFieldObjs);
+                    classObj.SetValue("fields", newFields);
                 }
             }
         }

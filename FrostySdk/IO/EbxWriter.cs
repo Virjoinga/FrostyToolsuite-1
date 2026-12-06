@@ -1227,7 +1227,7 @@ namespace FrostySdk.IO
             Write((ushort)instances.Count);
             Write(exportedCount);
             Write(uniqueClassCount);
-            Write((ushort)classGuids.Count);
+            Write((ushort)classTypes.Count);
             Write((ushort)fieldTypes.Count);
             Write((ushort)0x00); // typeNamesLen
             Write(0x00); // stringsLen
@@ -1252,11 +1252,40 @@ namespace FrostySdk.IO
             }
 
             long offset = Position;
+            foreach (string typeName in typeNames)
+            {
+                WriteNullTerminatedString(typeName);
+            }
+
+            WritePadding(16);
             typeNamesLen = (ushort)(Position - offset);
 
-            foreach (Guid guid in classGuids)
+            foreach (EbxField fieldType in fieldTypes)
             {
-                Write(guid);
+                Write(HashString(fieldType.Name));
+                Write((ushort)(fieldType.Type << 1));
+                Write(fieldType.ClassRef);
+                Write(fieldType.DataOffset);
+                Write(fieldType.SecondOffset);
+            }
+
+            for (int i = 0; i < classTypes.Count; i++)
+            {
+                EbxClass typeDesc = classTypes[i];
+                if (typeDesc.IsSharedTypeDescriptor)
+                {
+                    Write(classGuids[i]);
+                }
+                else
+                {
+                    Write(HashString(typeDesc.Name));
+                    Write(typeDesc.FieldIndex);
+                    Write((byte)typeDesc.FieldCount);
+                    Write(typeDesc.Alignment);
+                    Write((ushort)(typeDesc.Type << 1));
+                    Write(typeDesc.Size);
+                    Write((ushort)0);
+                }
             }
 
             foreach (EbxInstance inst in instances)
@@ -1363,7 +1392,7 @@ namespace FrostySdk.IO
             Write(stringsAndDataLen);
 
             Position = 0x1A;
-            Write((ushort)0x00);
+            Write(typeNamesLen);
             Write(m_stringsLength);
 
             Position = 0x24;
@@ -1503,19 +1532,23 @@ namespace FrostySdk.IO
             index = AddClass(objType.Name, fieldTypes.Count, (byte)(pis.Count + ((inherited) ? 1 : 0)),
                 cta.Alignment, cta.Flags, cta.Size, 0, objType);
 
+            bool isTypeDesc = !classTypes[index].IsSharedTypeDescriptor;
+
             // Inherited
-            if (inherited)
+            if (inherited && isTypeDesc)
+            {
                 AddTypeName("$");
+            }
 
             if (objType.IsEnum)
             {
-                //uint enumIndex = 0;
-                string[] enumNames = objType.GetEnumNames();
-
-                foreach (string enumName in enumNames)
+                if (isTypeDesc)
                 {
-                    AddTypeName(enumName);
-                    //enumIndex++;
+                    string[] enumNames = objType.GetEnumNames();
+                    foreach (string enumName in enumNames)
+                    {
+                        AddTypeName(enumName);
+                    }
                 }
             }
             else
@@ -1543,12 +1576,22 @@ namespace FrostySdk.IO
                         Type arrayType = pi.PropertyType;
                         if (FindExistingClass(arrayType) == -1)
                         {
-
+                            bool isArrayTypeDesc = false;
                             if (!typesToProcessIndex.ContainsKey(arrayType))
                             {
-                                arrayTypes.Add(fta);
-                                //AddClass("array", 0, 1, 4, fta.Flags, 4, 0, arrayType);
-                                AddClass(pi, arrayType);
+                                if (pi.GetCustomAttribute<GuidAttribute>() != null)
+                                {
+                                    AddClass(pi, arrayType);
+                                }
+                                else
+                                {
+                                    int arrayIdx = AddClass("array", 0, 1, 4, fta.Flags, 4, 0, arrayType);
+                                    if (!classTypes[arrayIdx].IsSharedTypeDescriptor)
+                                    {
+                                        arrayTypes.Add(fta);
+                                        isArrayTypeDesc = true;
+                                    }
+                                }
                             }
 
                             if (ebxType == EbxFieldType.Struct)
@@ -1562,11 +1605,13 @@ namespace FrostySdk.IO
                                 ProcessClass(enumType);
                             }
 
-                            AddTypeName("member");
+                            if (isArrayTypeDesc)
+                                AddTypeName("member");
                         }
                     }
 
-                    AddTypeName(pi.Name);
+                    if (isTypeDesc)
+                        AddTypeName(pi.Name);
                 }
             }
 
@@ -1575,17 +1620,21 @@ namespace FrostySdk.IO
 
         private void ProcessType(int index)
         {
-            Type type = typesToProcess[index];
-
             EbxClass classType = classTypes[index];
-            //classType.FieldIndex = fieldTypes.Count;
+            if (classType.IsSharedTypeDescriptor)
+            {
+                return;
+            }
+
+            Type type = typesToProcess[index];
+            classType.FieldIndex = fieldTypes.Count;
 
             if (classType.DebugType == EbxFieldType.Array)
             {
                 EbxFieldMetaAttribute ata = arrayTypes[0];
                 arrayTypes.RemoveAt(0);
 
-                //classType.FieldCount = 1;
+                classType.FieldCount = 1;
 
                 ushort arrayClassRef = (ushort)FindExistingClass(type.GenericTypeArguments[0]);
                 if (arrayClassRef == 0xFFFF)
@@ -1598,7 +1647,7 @@ namespace FrostySdk.IO
                 string[] enumNames = type.GetEnumNames();
                 Array enumValues = type.GetEnumValues();
 
-                //classType.FieldCount = (byte)enumNames.Length;
+                classType.FieldCount = (byte)enumNames.Length;
 
                 for (int i = 0; i < enumNames.Length; i++)
                 {
@@ -1614,8 +1663,8 @@ namespace FrostySdk.IO
                 foreach (PropertyInfo pi in allProps)
                 {
                     // ignore transients if saving to project
-                    if (IsTransient(pi) && !m_flags.HasFlag(EbxWriteFlags.IncludeTransient))
-                        continue;
+                    // if (IsTransient(pi) && !m_flags.HasFlag(EbxWriteFlags.IncludeTransient))
+                    //    continue;
 
                     // ignore instance guid
                     if (pi.Name.Equals("__InstanceGuid"))
@@ -1624,13 +1673,13 @@ namespace FrostySdk.IO
                     pis.Add(pi);
                 }
 
-                //classType.FieldCount = (byte)pis.Count;
+                classType.FieldCount = (byte)pis.Count;
 
                 if (type.BaseType != typeof(object) && type.BaseType != typeof(ValueType))
                 {
                     ushort classIndex = (ushort)FindExistingClass(type.BaseType);
 
-                    //classType.FieldCount++;
+                    classType.FieldCount++;
 
                     // this seems to break V4 ebx, so lets only do it for V2
                     if (ProfilesLibrary.EbxVersion == 2)
@@ -1648,7 +1697,7 @@ namespace FrostySdk.IO
                     ProcessField(pi);
             }
 
-            //classTypes[index] = classType;
+            classTypes[index] = classType;
         }
 
         private void ProcessField(PropertyInfo pi)
@@ -1787,93 +1836,101 @@ namespace FrostySdk.IO
 
             PropertyInfo[] pis = GetCachedProperties(objType);
             EbxClass classType = classTypes[FindExistingClass(objType)];
-            Dictionary<uint, CachedPropertyInfo> hashToProperty = GetHashPropertyCache(objType, pis);
 
-            for (int i = 0; i < classType.FieldCount; i++)
+            if (classType.IsSharedTypeDescriptor)
             {
-                EbxField field = GetField(classType, classType.FieldIndex + i);
-                if (field.DebugType == EbxFieldType.Inherited)
-                    continue;
+                Dictionary<uint, CachedPropertyInfo> hashToProperty = GetHashPropertyCache(objType, pis);
 
-                hashToProperty.TryGetValue(field.NameHash, out CachedPropertyInfo cachedPi);
-                PropertyInfo pi = cachedPi?.Property;
-
-                if (pi == null)
+                for (int i = 0; i < classType.FieldCount; i++)
                 {
-                    if (field.DebugType == EbxFieldType.ResourceRef
-                        || field.DebugType == EbxFieldType.TypeRef
-                        || field.DebugType == EbxFieldType.FileRef
-                        || field.DebugType == EbxFieldType.BoxedValueRef
-                        || field.DebugType == EbxFieldType.UInt64
-                        || field.DebugType == EbxFieldType.Int64
-                        || field.DebugType == EbxFieldType.Float64)
+                    EbxField field = GetField(classType, classType.FieldIndex + i);
+                    if (field.DebugType == EbxFieldType.Inherited)
+                        continue;
+
+                    hashToProperty.TryGetValue(field.NameHash, out CachedPropertyInfo cachedPi);
+                    PropertyInfo pi = cachedPi?.Property;
+
+                    if (pi == null)
                     {
-                        writer.WritePadding(8);
+                        if (field.DebugType == EbxFieldType.ResourceRef
+                            || field.DebugType == EbxFieldType.TypeRef
+                            || field.DebugType == EbxFieldType.FileRef
+                            || field.DebugType == EbxFieldType.BoxedValueRef
+                            || field.DebugType == EbxFieldType.UInt64
+                            || field.DebugType == EbxFieldType.Int64
+                            || field.DebugType == EbxFieldType.Float64)
+                        {
+                            writer.WritePadding(8);
+                        }
+                        else if (field.DebugType == EbxFieldType.Array || field.DebugType == EbxFieldType.Pointer)
+                            writer.WritePadding(4);
+
+                        switch (field.DebugType)
+                        {
+                            case EbxFieldType.TypeRef: writer.Write((ulong)0); break;
+                            case EbxFieldType.FileRef: writer.Write((ulong)0); break;
+                            case EbxFieldType.CString: writer.Write(0); break;
+                            case EbxFieldType.Pointer: writer.Write(0); break;
+
+                            case EbxFieldType.Struct:
+                                {
+                                    EbxClass structType = classType.SecondSize == 1 ?
+                                                          EbxReaderV2.patchStd.GetClass(classType.Index + (short)field.ClassRef).Value :
+                                                          EbxReaderV2.std.GetClass(classType.Index + (short)field.ClassRef).Value;
+                                    writer.WritePadding(structType.Alignment);
+                                    writer.Write(new byte[structType.Size]);
+                                }
+                                break;
+
+                            case EbxFieldType.Array: writer.Write(0); break;
+                            case EbxFieldType.Enum: writer.Write((int)0); break;
+                            case EbxFieldType.Float32: writer.Write((float)0); break;
+                            case EbxFieldType.Float64: writer.Write((double)0); break;
+                            case EbxFieldType.Boolean: writer.Write((byte)0); break;
+                            case EbxFieldType.Int8: writer.Write((sbyte)0); break;
+                            case EbxFieldType.UInt8: writer.Write((byte)0); break;
+                            case EbxFieldType.Int16: writer.Write((short)0); break;
+                            case EbxFieldType.UInt16: writer.Write((ushort)0); break;
+                            case EbxFieldType.Int32: writer.Write((int)0); break;
+                            case EbxFieldType.UInt32: writer.Write((uint)0); break;
+                            case EbxFieldType.Int64: writer.Write((long)0); break;
+                            case EbxFieldType.UInt64: writer.Write((ulong)0); break;
+                            case EbxFieldType.Guid: writer.Write(Guid.Empty); break;
+                            case EbxFieldType.Sha1: writer.Write(Sha1.Zero); break;
+                            case EbxFieldType.String: writer.WriteFixedSizedString("", 32); break;
+                            case EbxFieldType.ResourceRef: writer.Write((ulong)0); break;
+                            case EbxFieldType.BoxedValueRef: writer.Write(Guid.Empty); break;
+                        }
+
+                        continue;
                     }
-                    else if (field.DebugType == EbxFieldType.Array || field.DebugType == EbxFieldType.Pointer)
-                        writer.WritePadding(4);
 
-                    switch (field.DebugType)
-                    {
-                        case EbxFieldType.TypeRef: writer.Write((ulong)0); break;
-                        case EbxFieldType.FileRef: writer.Write((ulong)0); break;
-                        case EbxFieldType.CString: writer.Write(0); break;
-                        case EbxFieldType.Pointer: writer.Write(0); break;
+                    EbxFieldMetaAttribute fta = cachedPi.FieldMeta;
+                    bool isReference = cachedPi.IsReference;
 
-                        case EbxFieldType.Struct:
-                            {
-                                EbxClass structType = EbxReaderV2.std.GetClass(classType.Index + (short)field.ClassRef).Value;
-                                writer.WritePadding(structType.Alignment);
-                                writer.Write(new byte[structType.Size]);
-                            }
-                            break;
-
-                        case EbxFieldType.Array: writer.Write(0); break;
-                        case EbxFieldType.Enum: writer.Write((int)0); break;
-                        case EbxFieldType.Float32: writer.Write((float)0); break;
-                        case EbxFieldType.Float64: writer.Write((double)0); break;
-                        case EbxFieldType.Boolean: writer.Write((byte)0); break;
-                        case EbxFieldType.Int8: writer.Write((sbyte)0); break;
-                        case EbxFieldType.UInt8: writer.Write((byte)0); break;
-                        case EbxFieldType.Int16: writer.Write((short)0); break;
-                        case EbxFieldType.UInt16: writer.Write((ushort)0); break;
-                        case EbxFieldType.Int32: writer.Write((int)0); break;
-                        case EbxFieldType.UInt32: writer.Write((uint)0); break;
-                        case EbxFieldType.Int64: writer.Write((long)0); break;
-                        case EbxFieldType.UInt64: writer.Write((ulong)0); break;
-                        case EbxFieldType.Guid: writer.Write(Guid.Empty); break;
-                        case EbxFieldType.Sha1: writer.Write(Sha1.Zero); break;
-                        case EbxFieldType.String: writer.WriteFixedSizedString("", 32); break;
-                        case EbxFieldType.ResourceRef: writer.Write((ulong)0); break;
-                        case EbxFieldType.BoxedValueRef: writer.Write(Guid.Empty); break;
-                    }
-
-                    continue;
+                    EbxFieldType ebxType = (EbxFieldType)((fta.Flags >> 4) & 0x1F);
+                    WriteField(cachedPi.Getter(obj), ebxType, classType.Alignment, writer, isReference);
                 }
-
-                EbxFieldMetaAttribute fta = cachedPi.FieldMeta;
-                bool isReference = cachedPi.IsReference;
-
-                EbxFieldType ebxType = (EbxFieldType)((fta.Flags >> 4) & 0x1F);
-                WriteField(cachedPi.Getter(obj), ebxType, classType.Alignment, writer, isReference);
             }
+            else
+            {
+                foreach (PropertyInfo pi in pis)
+                {
+                    // ignore transients if not saving to project
+                    if (pi.GetCustomAttribute<IsTransientAttribute>() != null && !m_flags.HasFlag(EbxWriteFlags.IncludeTransient))
+                        continue;
 
-            //foreach (PropertyInfo pi in pis)
-            //{
-            //    // ignore transients if not saving to project
-            //    if (pi.GetCustomAttribute<IsTransientAttribute>() != null && !flags.HasFlag(EbxWriteFlags.IncludeTransient))
-            //        continue;
+                    // ignore the instance guid
+                    if (pi.Name.Equals("__InstanceGuid"))
+                        continue;
 
-            //    // ignore the instance guid
-            //    if (pi.Name.Equals("__InstanceGuid"))
-            //        continue;
+                    EbxFieldMetaAttribute fta = pi.GetCustomAttribute<EbxFieldMetaAttribute>();
+                    bool isReference = pi.GetCustomAttribute<IsReferenceAttribute>() != null;
 
-            //    EbxFieldMetaAttribute fta = pi.GetCustomAttribute<EbxFieldMetaAttribute>();
-            //    bool isReference = pi.GetCustomAttribute<IsReferenceAttribute>() != null;
-
-            //    EbxFieldType ebxType = (EbxFieldType)((fta.Flags >> 4) & 0x1F);
-            //    WriteField(pi.GetValue(obj), ebxType, classType.Alignment, writer, isReference);
-            //}
+                    EbxFieldType ebxType = (EbxFieldType)((fta.Flags >> 4) & 0x1F);
+                    WriteField(pi.GetValue(obj), ebxType, classType.Alignment, writer, isReference);
+                }
+            }
 
             writer.WritePadding(classType.Alignment);
         }
@@ -2008,9 +2065,7 @@ namespace FrostySdk.IO
                                 case EbxFieldType.Enum:
                                 case EbxFieldType.Array:
                                     {
-                                        EbxClass boxedClass = GetClass(value.Value.GetType());
-                                        int typeRef = AddClass(boxedClass.Name, boxedClass.FieldIndex, (byte)boxedClass.FieldCount, boxedClass.Alignment, boxedClass.Type, boxedClass.Size, boxedClass.SecondSize, value.Value.GetType());
-                                        boxedValue.ClassRef = (ushort)typeRef;
+                                        boxedValue.ClassRef = ProcessClass(value.Value.GetType());
                                         break;
                                     }
                             }
@@ -2054,19 +2109,32 @@ namespace FrostySdk.IO
 
         private int AddClass(string name, int fieldIndex, byte fieldCount, byte alignment, ushort type, ushort size, ushort secondSize, Type classType)
         {
-            EbxClass ebxClass = GetClass(classType);
-            classTypes.Add(ebxClass);
+            EbxClass? ebxClass = GetClass(classType);
+            if (ebxClass.HasValue)
+            {
+                classTypes.Add(ebxClass.Value);
+                Guid classGuid = ebxClass.Value.SecondSize == 1 ?
+                    EbxReaderV2.patchStd.GetGuid(ebxClass.Value).Value :
+                    EbxReaderV2.std.GetGuid(ebxClass.Value).Value;
+                classGuids.Add(classGuid);
+            }
+            else
+            {
+                EbxClass newDesc = new EbxClass()
+                {
+                    Name = name,
+                    FieldIndex = fieldIndex,
+                    FieldCount = fieldCount,
+                    Alignment = alignment,
+                    Type = type,
+                    Size = size,
+                    IsSharedTypeDescriptor = false
+                };
 
-            Guid classGuid = ebxClass.SecondSize == 1 ? EbxReaderV2.patchStd.GetGuid(ebxClass).Value : EbxReaderV2.std.GetGuid(ebxClass).Value;
-
-            classGuids.Add(classGuid);
-
-            //for (int i = 0; i < ebxClass.FieldCount; i++)
-            //{
-            //    fieldTypes.Add(GetField(ebxClass, ebxClass.FieldIndex + i));
-            //}
-
-            AddTypeName(name);
+                classTypes.Add(newDesc);
+                classGuids.Add(Guid.Empty);
+                AddTypeName(name);
+            }
             typesToProcess.Add(classType);
             typesToProcessIndex[classType] = typesToProcess.Count - 1;
 
@@ -2075,14 +2143,14 @@ namespace FrostySdk.IO
 
         private void AddField(string name, ushort type, ushort classRef, uint dataOffset, uint secondOffset)
         {
-            //fieldTypes.Add(new EbxField()
-            //{
-            //    Name = name,
-            //    Type = type,
-            //    ClassRef = classRef,
-            //    DataOffset = dataOffset,
-            //    SecondOffset = secondOffset
-            //});
+            fieldTypes.Add(new EbxField()
+            {
+                Name = name,
+                Type = type,
+                ClassRef = classRef,
+                DataOffset = dataOffset,
+                SecondOffset = secondOffset
+            });
             AddTypeName(name);
         }
 
@@ -2114,12 +2182,15 @@ namespace FrostySdk.IO
             return offset;
         }
 
-        internal EbxClass GetClass(Type objType)
+        internal EbxClass? GetClass(Type objType)
         {
-            if (s_getClassCache.TryGetValue(objType, out EbxClass cachedResult))
-                return cachedResult;
-
             EbxClass? classType = null;
+            if (s_getClassCache.TryGetValue(objType, out EbxClass cachedResult))
+            {
+                classType = cachedResult;
+                return classType;
+            }
+
             foreach (TypeInfoGuidAttribute attr in objType.GetCustomAttributes<TypeInfoGuidAttribute>())
             {
                 classType = EbxReaderV2.patchStd.GetClass(attr.Guid);
@@ -2127,18 +2198,20 @@ namespace FrostySdk.IO
                 if (classType.HasValue)
                 {
                     s_getClassCache[objType] = classType.Value;
-                    return classType.Value;
+                    return classType;
                 }
             }
 
             foreach (TypeInfoGuidAttribute attr in objType.GetCustomAttributes<TypeInfoGuidAttribute>())
             {
                 classType = EbxReaderV2.std.GetClass(attr.Guid);
-
-                if (classType.HasValue) break;
+                if (classType.HasValue)
+                {
+                    s_getClassCache[objType] = classType.Value;
+                    return classType;
+                }
             }
-            s_getClassCache[objType] = classType.Value;
-            return classType.Value;
+            return classType;
         }
 
         internal EbxClass GetClass(Guid guid)
@@ -2151,6 +2224,13 @@ namespace FrostySdk.IO
             return ebxClass.Value;
         }
 
-        internal EbxField GetField(EbxClass classType, int index) => classType.SecondSize == 1 ? EbxReaderV2.patchStd.GetField(index).Value : EbxReaderV2.std.GetField(index).Value;
+        internal EbxField GetField(EbxClass classType, int index)
+        {
+            if (classType.IsSharedTypeDescriptor)
+            {
+                return classType.SecondSize == 1 ? EbxReaderV2.patchStd.GetField(index).Value : EbxReaderV2.std.GetField(index).Value;
+            }
+            return fieldTypes[index];
+        }
     }
 }

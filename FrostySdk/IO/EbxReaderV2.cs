@@ -134,6 +134,16 @@ namespace FrostySdk.IO
             for (int i = 0; i < classTypeCount; i++)
             {
                 Guid g = ReadGuid();
+                if (EbxClass.IsSharedTypeDescriptorKey(g))
+                {
+                    ClassTypes.Add(GetClass(g));
+                }
+                else
+                {
+                    EbxClass ebxClass = EbxClass.FromKey(g);
+                    ebxClass.Name = typeNames[(int)ebxClass.NameHash];
+                    ClassTypes.Add(ebxClass);
+                }
                 classGuids.Add(g);
                 classGuidSet.Add(g);
             }
@@ -168,7 +178,8 @@ namespace FrostySdk.IO
         {
             foreach (EbxInstance inst in instances)
             {
-                Type objType = TypeLibrary.GetType(classGuids[inst.ClassRef]);
+                Guid key = classGuids[inst.ClassRef];
+                Type objType = EbxClass.IsSharedTypeDescriptorKey(key) ? TypeLibrary.GetType(key) : ParseClass(ClassTypes[inst.ClassRef]);
                 for (int i = 0; i < inst.Count; i++)
                 {
                     objects.Add(TypeLibrary.CreateObject(objType));
@@ -183,7 +194,7 @@ namespace FrostySdk.IO
                 {
                     object obj = objects[typeId++];
                     Type objType = obj.GetType();
-                    EbxClass classType = GetClass(objType);
+                    EbxClass classType = ClassTypes[inst.ClassRef];
 
                     while (Position % classType.Alignment != 0) Position++;
 
@@ -246,8 +257,24 @@ namespace FrostySdk.IO
                 }
             }
 
-            map.TryGetValue(field.NameHash, out PropertyInfo res);
-            return res;
+            if (map.TryGetValue(field.NameHash, out PropertyInfo res))
+            {
+                return res;
+            }
+            return field.Name != null ? objType.GetProperty(field.Name) : null;
+        }
+
+        internal EbxClass GetClass(Guid guid)
+        {
+            if (patchStd != null)
+            {
+                EbxClass? ebxClass = patchStd.GetClass(guid);
+                if (ebxClass.HasValue)
+                {
+                    return ebxClass.Value;
+                }
+            }
+            return std.GetClass(guid).Value;
         }
 
         internal override EbxClass GetClass(EbxClass? classType, int index)
@@ -264,19 +291,26 @@ namespace FrostySdk.IO
             }
             else
             {
-                int idx = (short)index + classType.Value.Index;
-                guid = std.GetGuid(idx);
-
-                if (classType.Value.SecondSize == 1)
+                if (classType.Value.IsSharedTypeDescriptor)
                 {
-                    guid = patchStd.GetGuid(idx);
-                    newClassType = patchStd.GetClass(idx);
-                    if (!newClassType.HasValue)
-                        newClassType = std.GetClass(guid.Value);
+                    int idx = (short)index + classType.Value.Index;
+                    guid = std.GetGuid(idx);
+
+                    if (classType.Value.SecondSize == 1)
+                    {
+                        guid = patchStd.GetGuid(idx);
+                        newClassType = patchStd.GetClass(idx);
+                        if (!newClassType.HasValue)
+                            newClassType = std.GetClass(guid.Value);
+                    }
+                    else
+                    {
+                        newClassType = std.GetClass(idx);
+                    }
                 }
                 else
                 {
-                    newClassType = std.GetClass(idx);
+                    newClassType = ClassTypes[index];
                 }
             }
 
@@ -286,19 +320,32 @@ namespace FrostySdk.IO
             return newClassType.Value;
         }
 
-        internal override EbxField GetField(EbxClass classType, int index) =>
-            classType.SecondSize == 1 ? patchStd.GetField(index).Value : std.GetField(index).Value;
+        internal override EbxField GetField(EbxClass classType, int index)
+        {
+            if (classType.IsSharedTypeDescriptor)
+            {
+                return classType.SecondSize == 1 ? patchStd.GetField(index).Value : std.GetField(index).Value;
+            }
+            return fieldTypes[index];
+        }
 
-        internal override object CreateObject(EbxClass classType) => std != null
-            ? TypeLibrary.CreateObject(classType.SecondSize == 1
-                ? patchStd.GetGuid(classType).Value
-                : std.GetGuid(classType).Value)
-            : TypeLibrary.CreateObject(classType.Name);
+        internal override object CreateObject(EbxClass classType)
+        {
+            if (classType.IsSharedTypeDescriptor)
+            {
+                return TypeLibrary.CreateObject(classType.SecondSize == 1 ? patchStd.GetGuid(classType).Value : std.GetGuid(classType).Value);
+            }
+            return TypeLibrary.CreateObject(classType.Name);
+        }
 
-        internal override Type GetType(EbxClass classType) =>
-            TypeLibrary.GetType(classType.SecondSize == 1
-                ? patchStd.GetGuid(classType).Value
-                : std.GetGuid(classType).Value);
+        internal override Type GetType(EbxClass classType)
+        {
+            if (classType.IsSharedTypeDescriptor)
+            {
+                return TypeLibrary.GetType(classType.SecondSize == 1 ? patchStd.GetGuid(classType).Value : std.GetGuid(classType).Value);
+            }
+            return TypeLibrary.GetType(classType.Name);
+        }
 
         internal virtual object ReadClass(EbxClassMetaAttribute classMeta, object obj, Type objType, long startOffset)
         {

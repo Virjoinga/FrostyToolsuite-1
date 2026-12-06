@@ -89,7 +89,8 @@ namespace FrostySdk.IO
                     Alignment = alignment,
                     Size = (ushort)(size),
                     Type = (ushort)(type >> 1),
-                    Index = i
+                    Index = i,
+                    IsSharedTypeDescriptor = true
                 };
                 if (patch)
                 {
