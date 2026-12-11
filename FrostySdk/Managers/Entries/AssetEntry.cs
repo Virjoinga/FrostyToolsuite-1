@@ -77,7 +77,7 @@ namespace FrostySdk.Managers.Entries
         /// <summary>
         /// returns true if this asset (and only this asset) is modified
         /// </summary>
-        public bool IsDirectlyModified => ModifiedEntry != null || AddedBundles.Count != 0 || RemBundles.Count != 0;
+        public virtual bool IsDirectlyModified => ModifiedEntry != null || AddedBundles.Count != 0 || RemBundles.Count != 0;
 
         /// <summary>
         /// 

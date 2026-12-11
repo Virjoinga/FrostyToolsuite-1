@@ -110,7 +110,7 @@ namespace Frosty.Core.IO
                 CompressionType compressType = (ProfilesLibrary.DataVersion == (int)ProfileVersion.Fifa18) ? CompressionType.ZStd : CompressionType.Default;
                 byte[] data = null;
 
-                name = entry.Name.ToLower();
+                name = (entry.IsAdded ? entry.Name : entry.OriginalName ?? entry.Name).ToLower();
                 if (entry.HasModifiedData)
                 {
                     userData = entry.ModifiedEntry.UserData;

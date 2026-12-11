@@ -22,9 +22,12 @@ namespace RenamePlugin
 
         public override RelayCommand ContextItemClicked => new RelayCommand((o) =>
         {
-            RenameWindow win = new RenameWindow();
+            EbxAssetEntry asset = App.SelectedAsset;
+            if (asset?.IsAdded != true)
+                return;
+
+            RenameWindow win = new RenameWindow(asset);
             win.ShowDialog();
-            return;
-        });
+        }, _ => App.SelectedAsset?.IsAdded == true);
     }
 }

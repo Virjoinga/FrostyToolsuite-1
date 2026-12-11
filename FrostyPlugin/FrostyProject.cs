@@ -4,6 +4,7 @@ using FrostySdk.Managers;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Frosty.Hash;
 using FrostySdk.Resources;
 using Frosty.Core.Handlers;
@@ -37,9 +38,10 @@ namespace Frosty.Core
             14 - Can duplicate blueprint bundles
             15 - Adds superbundle ids for toc chunks
             16 - H32 and FirstMip are now stored even if chunk was only added to bundles
+            17 - Stores EBX renames and original paths by GUID
         */
 
-        private const uint FormatVersion = 16;
+        private const uint FormatVersion = 17;
 
         private const ulong Magic = 0x00005954534F5246;
 
@@ -126,11 +128,13 @@ namespace Frosty.Core
 
             // save to temporary file first
             string tempFilename = fi.FullName + ".tmp";
+            var renamedEbx = App.AssetManager.EnumerateEbx(modifiedOnly: true)
+                .Where(entry => entry.OriginalName != null).ToList();
 
             using (NativeWriter writer = new NativeWriter(new FileStream(tempFilename, FileMode.Create)))
             {
                 writer.Write(Magic);
-                writer.Write(FormatVersion);
+                writer.Write(renamedEbx.Count == 0 ? 16u : FormatVersion);
                 writer.WriteNullTerminatedString(ProfilesLibrary.ProfileName);
                 writer.Write(creationDate.Ticks);
                 writer.Write(modifiedDate.Ticks);
@@ -251,6 +255,17 @@ namespace Frosty.Core
                 writer.Position = sizePosition;
                 writer.Write(count);
                 writer.Position = writer.Length;
+
+                if (renamedEbx.Count != 0)
+                {
+                    writer.Write(renamedEbx.Count);
+                    foreach (EbxAssetEntry entry in renamedEbx)
+                    {
+                        writer.Write(entry.Guid);
+                        writer.WriteNullTerminatedString(entry.OriginalName);
+                        writer.WriteNullTerminatedString(entry.Name);
+                    }
+                }
 
                 // -----------------------------------------------------------------------------
                 // modified data
@@ -694,6 +709,22 @@ namespace Frosty.Core
                         H32 = reader.ReadInt()
                     };
                     App.AssetManager.AddChunk(newEntry);
+                }
+
+                if (version >= 17)
+                {
+                    int renameCount = reader.ReadInt();
+                    for (int i = 0; i < renameCount; i++)
+                    {
+                        Guid guid = reader.ReadGuid();
+                        string originalName = reader.ReadNullTerminatedString();
+                        string name = reader.ReadNullTerminatedString();
+                        EbxAssetEntry entry = App.AssetManager.GetEbxEntry(guid);
+                        if (entry == null || !App.AssetManager.RestoreEbxRename(entry, originalName, name))
+                        {
+                            App.Logger.LogError("Could not restore the EBX rename to {0} ({1}).", name, guid);
+                        }
+                    }
                 }
 
                 // -----------------------------------------------------------------------------

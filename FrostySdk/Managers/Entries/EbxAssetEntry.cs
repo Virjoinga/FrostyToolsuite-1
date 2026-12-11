@@ -21,8 +21,10 @@ namespace FrostySdk.Managers.Entries
         }
         
         public Guid Guid;
+        public string OriginalName { get; internal set; }
         public List<Guid> DependentAssets = new List<Guid>();
         public override string AssetType => "ebx";
+        public override bool IsDirectlyModified => OriginalName != null || base.IsDirectlyModified;
 
         public bool ContainsDependency(Guid guid)
         {

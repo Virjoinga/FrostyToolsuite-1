@@ -189,6 +189,7 @@ namespace FrostySdk.Managers
 
         //private Dictionary<string, bool> ebxPaths = new Dictionary<string, bool>();
         private Dictionary<Guid, EbxAssetEntry> m_ebxGuidList = new Dictionary<Guid, EbxAssetEntry>();
+        private readonly Dictionary<string, EbxAssetEntry> m_renamedEbx = new(StringComparer.OrdinalIgnoreCase);
         private Dictionary<ulong, ResAssetEntry> m_resRidList = new Dictionary<ulong, ResAssetEntry>();
 
         private Dictionary<string, ICustomAssetManager> m_customAssetManagers = new Dictionary<string, ICustomAssetManager>();
@@ -573,6 +574,11 @@ namespace FrostySdk.Managers
             if (!dataOnly)
             {
                 // revert the entire asset
+                if (entry is EbxAssetEntry renamedEbx && !entry.IsAdded && renamedEbx.OriginalName != null)
+                {
+                    TryRenameEbx(renamedEbx, renamedEbx.OriginalName);
+                }
+
                 entry.LinkedAssets.Clear();
                 entry.AddedBundles.Clear();
                 entry.RemBundles.Clear();
@@ -581,6 +587,7 @@ namespace FrostySdk.Managers
                 {
                     if (entry is EbxAssetEntry ebxEntry)
                     {
+                        SetEbxOriginalName(ebxEntry, null);
                         m_ebxGuidList.Remove(ebxEntry.Guid);
                         m_ebxList.Remove(ebxEntry.Name);
                     }
@@ -680,6 +687,10 @@ namespace FrostySdk.Managers
             if (m_ebxList.ContainsKey(keyName))
             {
                 return m_ebxList[keyName];
+            }
+            if (m_renamedEbx.TryGetValue(name, out EbxAssetEntry renamedEntry))
+            {
+                return renamedEntry;
             }
 
             EbxAssetEntry entry = new EbxAssetEntry
@@ -1038,13 +1049,11 @@ namespace FrostySdk.Managers
         /// </summary>
         public void ModifyEbx(string name, EbxAsset asset)
         {
-            name = name.ToLower();
-            if (!m_ebxList.ContainsKey(name))
+            EbxAssetEntry entry = GetEbxEntry(name);
+            if (entry == null)
             {
                 return;
             }
-
-            EbxAssetEntry entry = m_ebxList[name];
 
             if (entry.ModifiedEntry == null)
             {
@@ -1059,6 +1068,85 @@ namespace FrostySdk.Managers
             entry.ModifiedEntry.DependentAssets.Clear();
             entry.ModifiedEntry.DependentAssets.AddRange(asset.Dependencies);
             entry.IsDirty = true;
+        }
+
+        /// <summary>
+        /// Rekeys an existing EBX without changing its GUID or added status.
+        /// Pass the loaded EBX to update its root name and record the edit.
+        /// Project loading and revert only restore the catalog name.
+        /// </summary>
+        public bool TryRenameEbx(EbxAssetEntry entry, string newName, EbxAsset asset = null)
+        {
+            string oldName = entry.Name;
+            if (string.IsNullOrWhiteSpace(newName) ||
+                !m_ebxList.TryGetValue(oldName, out EbxAssetEntry oldEntry) || oldEntry != entry ||
+                (m_ebxList.TryGetValue(newName, out EbxAssetEntry existing) && existing != entry) ||
+                (m_renamedEbx.TryGetValue(newName, out EbxAssetEntry renamed) && renamed != entry))
+            {
+                return false;
+            }
+
+            if (asset != null)
+            {
+                dynamic root = asset.RootObject;
+                root.Name = newName;
+            }
+
+            if (oldName != newName)
+            {
+                if (entry.OriginalName == null)
+                {
+                    SetEbxOriginalName(entry, oldName);
+                }
+                else if (entry.OriginalName == newName)
+                {
+                    SetEbxOriginalName(entry, null);
+                }
+            }
+
+            m_ebxList.Remove(oldName);
+            entry.Name = newName;
+            m_ebxList.Add(entry.Name, entry);
+
+            if (asset != null)
+            {
+                ModifyEbx(entry.Name, asset);
+                entry.ModifiedEntry.IsTransientModified = false;
+            }
+
+            return true;
+        }
+
+        public bool RestoreEbxRename(EbxAssetEntry entry, string originalName, string newName)
+        {
+            if (!entry.IsAdded)
+            {
+                return TryRenameEbx(entry, newName);
+            }
+
+            // Project-added entries are already registered under the new name.
+            EbxAssetEntry originalEntry = GetEbxEntry(originalName);
+            if (entry.Name != newName || (originalEntry != null && originalEntry != entry))
+            {
+                return false;
+            }
+
+            SetEbxOriginalName(entry, originalName);
+            return true;
+        }
+
+        private void SetEbxOriginalName(EbxAssetEntry entry, string name)
+        {
+            if (entry.OriginalName != null)
+            {
+                m_renamedEbx.Remove(entry.OriginalName);
+            }
+
+            entry.OriginalName = name;
+            if (name != null)
+            {
+                m_renamedEbx.Add(name, entry);
+            }
         }
 
         /// <summary>
@@ -1288,8 +1376,9 @@ namespace FrostySdk.Managers
 
         public EbxAssetEntry GetEbxEntry(string name)
         {
-            name = name.ToLower();
-            return !m_ebxList.ContainsKey(name) ? null : m_ebxList[name];
+            // Game resources and other assets can still reference the original path.
+            return m_ebxList.TryGetValue(name, out EbxAssetEntry entry) ||
+                   m_renamedEbx.TryGetValue(name, out entry) ? entry : null;
         }
 
         public ResAssetEntry GetResEntry(ulong resRid) => !m_resRidList.ContainsKey(resRid) ? null : m_resRidList[resRid];
@@ -2289,6 +2378,7 @@ namespace FrostySdk.Managers
             {
                 if (entry is EbxAssetEntry ebxEntry)
                 {
+                    SetEbxOriginalName(ebxEntry, null);
                     m_ebxGuidList.Remove(ebxEntry.Guid);
                     m_ebxList.Remove(ebxEntry.Name);
                 }
