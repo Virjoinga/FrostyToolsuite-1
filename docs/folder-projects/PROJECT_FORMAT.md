@@ -58,13 +58,34 @@ Use Frostbite slash-separated logical names. Empty, traversal, backslash, absolu
 
 Fresh projects get Git defaults unless the files already exist. A local .frosty/.gitignore also protects untracked transaction files when the root ignore file is user-managed. If your own .gitignore exists, add `/.frosty/` manually. Keep YAML as LF text, store .res, .chunk and .bin as binary, and optionally use Git LFS for selected binary patterns. Fetch LFS objects before opening the project. A clean checkout uses discovery, with no tracked global asset index. Removing a complete asset pair in Git represents a revert. Review deleted files before accepting a merge, because an entirely absent pair cannot be distinguished from an intentional removal in a new checkout.
 
-Frosty checks file SHA-256 fingerprints against the open session before saving. Reload to resolve external changes. The provider serializes all candidate graphs on each requested save because plugins can mutate live objects without raising dirty notifications. Writes compare hashes and stage only changed bytes. The provider hashes existing files to detect even same-length edits made with unchanged timestamps. It still enumerates the project and serializes metadata during save. Metadata with identical parsed fields retains its previous formatting and comments. Changed YAML can be reformatted and lose comments.
+Frosty checks file SHA-256 fingerprints against the open session before saving. Reload to resolve external changes. The provider serializes all candidate graphs on each requested save because plugins can mutate live objects without raising dirty notifications. Writes compare hashes and stage only changed bytes. The provider hashes existing files to detect even same-length edits made with unchanged timestamps. It still enumerates the project and serializes metadata during save.
 
-The .frosty directory contains an exclusive writer lock, same-volume staging files, and a journal of changed files. Each replacement is verified against the baseline immediately before publication. The manifest is published last, followed by another full inventory check before the journal is marked committed. Reopening after an interruption rolls back pending changes using per-file backups. Unexpected third-party content blocks rollback. Preserve the complete directory, including .frosty, before resolving an interrupted save manually. The last transaction backup records changed files only. Use full editor recovery snapshots or Git history for point-in-time restores.
+Unchanged graphs and metadata retain their existing formatting and comments. For an externally formatted graph, the first save after opening can parse the disk copy to verify that the live graph matches. After a successful inventory check and save, the provider remembers the canonical digest in memory. Repeated saves can compare it with the newly serialized graph without reparsing the disk copy. Changed YAML can be reformatted and lose comments.
 
-A multi-file update has no filesystem-wide atomic visibility. Do not run checkout, merge, sync or external edits during save. Use independent local working trees and local filesystems with reliable file locking and replace semantics. NTFS behavior and physical power loss need dedicated Windows validation.
+The `.frosty` directory contains an exclusive writer lock, same-volume staging files, and a journal of changed files. The provider checks each replacement against the baseline immediately before publication. It publishes the manifest last and verifies the full inventory before promoting `pending.json` to `backup.json`. Reopening after an interruption checks the targets and recorded backups before rolling back pending changes. Unexpected third-party content blocks recovery and leaves the journal and staging available for inspection.
 
-## Provider timing sample
+New payloads and journal drafts are staged in the marked `.frosty/staging` directory. With the writer lock held and any pending journal resolved, Frosty removes abandoned staging files that match its GUID-based `.new` or `.json` names. It leaves unknown files and unmarked directories alone. Earlier journals still recover from their original paths. Older orphan files directly under `.frosty` can remain if no journal identifies them. Rotating backups only removes previous backup files whose bytes still match the saved digest.
+
+Preserve the complete directory, including `.frosty`, before attempting manual recovery. The last transaction backup contains only files changed in that transaction. Use full editor recovery snapshots or Git history for point-in-time restores.
+
+A multi-file update has no filesystem-wide atomic visibility. Do not run checkout, merge, sync or external edits during save. Use independent local working trees and local filesystems with reliable file locking and replace semantics.
+
+[Folder tests](../../Tests/ProjectCompatibility/FolderTests.cs) passed on Windows for interrupted saves, a sharing violation, same-length external changes with restored timestamps, and orphan staging. [Git tests](../../Tests/ProjectCompatibility/GitTests.cs) passed with two local clones editing different EBX assets. The merged project retained both edits and the exact RES payload. An open session rejected a stale save after the merge, repeated unchanged saves kept the working tree clean, and journal recovery restored a clean tree after a simulated interruption. Physical power loss, actual disk exhaustion and shared-drive locking remain unverified.
+
+## Provider timing samples
+
+### Windows annotated YAML saves
+
+A .NET 10 Release benchmark on Windows used 1,000 Battle for Neighborville SkeletonAsset graphs with one bone name each and 1,000 RES buffers of 65,536 pseudorandom bytes each. The benchmark added an external YAML comment to every graph, reopened the project, then compared the provider before and after caching canonical graph digests. It measured provider calls in an isolated console with the same SDK and YAML code in both runs.
+
+| Operation | Before | After | Allocated before | Allocated after |
+| --- | ---: | ---: | ---: | ---: |
+| Unchanged save, median of five after the first annotated save | 1,697 ms | 1,532 ms | 257.1 MiB | 126.3 MiB |
+| One bone name edit without a dirty notification, one run | 2,178 ms | 1,961 ms | 265.8 MiB | 135.0 MiB |
+
+Allocated bytes are managed allocation during the operation. The benchmark did not measure peak working set. The initial save after reopening still verifies externally formatted graphs, and the later staging cleanup changes were outside this comparison. The measurements exclude the editor UI, asset catalog and plugins. Repairville performance remains unmeasured.
+
+### Historical Linux sample
 
 One synthetic Linux .NET 10 Release run after the folder tests, using a temporary console linked to the provider sources, measured the following times. The test used the Battle for Neighborville SDK, 1,000 SkeletonAsset graphs with one bone name each and 1,000 RES buffers of 65,536 pseudorandom bytes each, under a fresh temporary directory.
 
@@ -75,4 +96,4 @@ One synthetic Linux .NET 10 Release run after the folder tests, using a temporar
 | Write without changes | 454 ms |
 | Edit one bone name, set Dirty and Write | 458 ms |
 
-This measures provider work only. Initial creation flushes more than 4,000 files individually. Subsequent writes check inventory and fingerprints twice, even with just one changed graph. These timings exclude editor, live asset manager and plugin processing. They cannot predict a Windows or Repairville session.
+This measured provider work only. Initial creation flushed more than 4,000 files individually. Subsequent writes checked inventory and fingerprints twice, even with just one changed graph.

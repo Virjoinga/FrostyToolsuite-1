@@ -98,6 +98,18 @@ namespace FrostyEditor.Windows
             launchGameCmd.InputGestures.Add(new KeyGesture(Key.F5));
             focusAssetFilterCmd.InputGestures.Add(new KeyGesture(Key.F, ModifierKeys.Control));
 
+            void BindProjectShortcut(Key key, ExecutedRoutedEventHandler execute, CanExecuteRoutedEventHandler canExecute = null)
+            {
+                var command = new RoutedCommand();
+                command.InputGestures.Add(new KeyGesture(key, ModifierKeys.Control | ModifierKeys.Shift));
+                CommandBindings.Add(new CommandBinding(command, execute, canExecute));
+            }
+
+            BindProjectShortcut(Key.R, ReloadProject_Click, (_, e) => e.CanExecute = !string.IsNullOrEmpty(m_project?.Filename));
+            BindProjectShortcut(Key.K, SaveRecoveryCopy_Click);
+            BindProjectShortcut(Key.O, RecoverProject_Click);
+            BindProjectShortcut(Key.P, ProjectProperties_Click);
+
             CommandBindings.Add(new CommandBinding(newCmd, newModMenuItem_Click));
             CommandBindings.Add(new CommandBinding(openCmd, openModMenuItem_Click));
             CommandBindings.Add(new CommandBinding(recentCmd, (sender, e) =>

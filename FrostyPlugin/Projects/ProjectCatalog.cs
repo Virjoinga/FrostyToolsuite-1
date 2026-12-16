@@ -283,6 +283,7 @@ namespace Frosty.Core.Projects
                     throw new InvalidDataException($"Chunk already exists: {a.Id}.");
             }
 
+            var installed = new List<(AssetEntry Entry, bool Dirty, bool HasData)>(state.Assets.Count);
             foreach (var a in state.Assets)
             {
                 var entry = Resolve(a.Kind, a.Name);
@@ -318,13 +319,22 @@ namespace Frosty.Core.Projects
                     entry.ModifiedEntry = data;
                 }
                 entry.LinkedAssets.AddRange(a.Links.Select(l => Resolve(l.Type, l.Name)));
-                entry.IsDirty = (merge || restoring) && a.Dirty;
+                installed.Add((entry, (merge || restoring) && a.Dirty, a.HasData));
             }
 
             m_plugins.Apply(state.Sections);
             foreach (var entry in m_plugins.ModifiedEntries())
                 entry.IsDirty = merge;
             m_manager.HasProjectChanges = merge;
+
+            // Subscribers such as the localization editor refresh their cached data on
+            // AssetModified. Notify only after all links and plugin sections are in place.
+            foreach (var (entry, dirty, hasData) in installed)
+            {
+                entry.IsDirty = dirty;
+                if (hasData && !dirty)
+                    entry.OnModified();
+            }
         }
 
         private AssetEntry Resolve(string type, string name)

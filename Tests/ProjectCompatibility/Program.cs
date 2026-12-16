@@ -5,6 +5,9 @@ using System.Runtime.InteropServices;
 using Frosty.Core.Projects;
 using FrostySdk;
 
+if (args.Length >= 3 && args[1] == "--game")
+    for (int i = 2; i < Math.Min(args.Length, 5); i++)
+        args[i] = Path.GetFullPath(args[i]);
 Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 if (OperatingSystem.IsLinux())
     NativeLibrary.SetDllImportResolver(typeof(ProfilesLibrary).Assembly, (name, _, _) =>
@@ -24,6 +27,11 @@ var sdk = Assembly.LoadFrom(Path.GetFullPath("Profiles/" + ProfilesLibrary.SDKFi
 AppDomain.CurrentDomain.AssemblyResolve += (_, e) => e.Name.StartsWith("EbxClasses", StringComparison.Ordinal) ? sdk : null;
 TypeLibrary.Initialize(true);
 Console.WriteLine(ProfilesLibrary.ProfileName + " - " + sdk.Location);
+if (args is ["--pvz1" or "--pvz2" or "--bfn", "--game", var game, .. var options])
+{
+    IntegrationTests.InstalledGame(game, options);
+    return;
+}
 if (pvz1)
 {
     BinaryTests.Run();
@@ -37,6 +45,7 @@ else if (!pvz2)
 {
     GraphTests.Run();
     FolderTests.Run();
+    GitTests.Run();
 }
 if (pvz2 || Array.IndexOf(args, "--sweep") >= 0) GraphTests.Sweep();
 Console.WriteLine("PASS");

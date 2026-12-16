@@ -12,7 +12,7 @@ using TestPlugin.Resources;
 
 namespace TestPlugin.Handlers
 {
-    public class DifficultyWeaponTableActionHandler : ICustomActionHandler
+    public class DifficultyWeaponTableActionHandler : IModifiedResourceActionHandler
     {
         // This is purely for the mod managers action view and has no impact on how the handler actually executes.
         // It tells the mod manager actions view what type of action this handler performs, wether it replaces (Modify)
@@ -37,7 +37,7 @@ namespace TestPlugin.Handlers
                 byte[] data = md.Save();
 
                 // store data and details about resource
-                name = entry.Name.ToLower();
+                name = (entry.IsAdded ? entry.Name : entry.OriginalName ?? entry.Name).ToLower();
                 sha1 = Utils.GenerateSha1(data);
                 resourceIndex = manifest.Add(sha1, data);
                 size = data.Length;

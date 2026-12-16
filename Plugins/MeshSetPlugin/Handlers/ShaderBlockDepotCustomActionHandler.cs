@@ -10,7 +10,7 @@ using FrostySdk.Managers.Entries;
 
 namespace MeshSetPlugin.Handlers
 {
-    public class ShaderBlockDepotCustomActionHandler : ICustomActionHandler
+    public class ShaderBlockDepotCustomActionHandler : IModifiedResourceActionHandler
     {
         public HandlerUsage Usage => HandlerUsage.Merge;
 

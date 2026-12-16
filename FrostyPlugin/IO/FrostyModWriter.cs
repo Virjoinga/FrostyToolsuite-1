@@ -5,6 +5,7 @@ using FrostySdk;
 using FrostySdk.IO;
 using FrostySdk.Managers;
 using FrostySdk.Managers.Entries;
+using FrostySdk.Resources;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -104,14 +105,14 @@ namespace Frosty.Core.IO
         private sealed class EbxResource : EditorModResource
         {
             public override ModResourceType Type => ModResourceType.Ebx;
-            public EbxResource(EbxAssetEntry entry, Manifest manifest)
+            public EbxResource(EbxAssetEntry entry, Manifest manifest, bool includePayload = true)
                 : base(entry)
             {
                 CompressionType compressType = (ProfilesLibrary.DataVersion == (int)ProfileVersion.Fifa18) ? CompressionType.ZStd : CompressionType.Default;
                 byte[] data = null;
 
                 name = (entry.IsAdded ? entry.Name : entry.OriginalName ?? entry.Name).ToLower();
-                if (entry.HasModifiedData)
+                if (includePayload && entry.HasModifiedData)
                 {
                     userData = entry.ModifiedEntry.UserData;
                     EbxWriteFlags flags = EbxWriteFlags.None;
@@ -338,25 +339,19 @@ namespace Frosty.Core.IO
                 if (entry.IsDirectlyModified)
                 {
                     // ignore transient only edits (such as id fields)
-                    if (entry.HasModifiedData && entry.ModifiedEntry.IsTransientModified)
+                    // Existing assets can use their installed payload for a bundle-only change.
+                    // Added assets have no installed payload and still need their graph.
+                    if (!entry.IsAdded && entry.HasModifiedData && entry.ModifiedEntry.IsTransientModified)
+                    {
+                        if (entry.AddedBundles.Count != 0)
+                            AddResource(new EbxResource(entry, manifest, includePayload: false));
                         continue;
-
-                    if (entry.HasModifiedData)
-                    {
-                        ICustomActionHandler actionHandler = App.PluginManager.GetCustomHandler(entry.Type);
-                        if (actionHandler != null && !entry.IsAdded)
-                        {
-                            // use custom action handler to save asset to mod
-                            actionHandler.SaveToMod(this, entry);
-                        }
-                        else
-                        {
-                            // save as regular asset
-                            AddResource(new EbxResource(entry, manifest));
-                        }
                     }
-                    else
+
+                    // use custom action handler to save asset to mod
+                    if (!TryWriteCustomResource(entry))
                     {
+                        // save as regular asset
                         AddResource(new EbxResource(entry, manifest));
                     }
                 }
@@ -365,26 +360,14 @@ namespace Frosty.Core.IO
             // res
             foreach (ResAssetEntry entry in App.AssetManager.EnumerateRes(modifiedOnly: true))
             {
-                if (entry.IsDirectlyModified)
+                if (!entry.IsDirectlyModified)
+                    continue;
+
+                // use custom action handler to save resource to mod
+                if (!TryWriteCustomResource(entry))
                 {
-                    if (entry.HasModifiedData)
-                    {
-                        ICustomActionHandler actionHandler = App.PluginManager.GetCustomHandler((ResourceType)entry.ResType);
-                        if (actionHandler != null && !entry.IsAdded)
-                        {
-                            // use custom action handler to save resource to mod
-                            actionHandler.SaveToMod(this, entry);
-                        }
-                        else
-                        {
-                            // save as regular resource
-                            AddResource(new ResResource(entry, manifest));
-                        }
-                    }
-                    else
-                    {
-                        AddResource(new ResResource(entry, manifest));
-                    }
+                    // save as regular resource
+                    AddResource(new ResResource(entry, manifest));
                 }
             }
 
@@ -422,6 +405,29 @@ namespace Frosty.Core.IO
             Position = 12;
             Write(manifestOffset);
             Write(manifest.Count);
+        }
+
+        private bool TryWriteCustomResource(AssetEntry entry)
+        {
+            if (!entry.HasModifiedData)
+                return false;
+
+            bool customPayload = entry.ModifiedEntry.DataObject is ModifiedResource;
+            ICustomActionHandler handler = entry.IsAdded ? null : entry is ResAssetEntry res
+                ? App.PluginManager.GetCustomHandler((ResourceType)res.ResType)
+                : App.PluginManager.GetCustomHandler(entry.Type);
+            if (handler == null)
+            {
+                if (customPayload)
+                    throw new InvalidDataException($"No compatible mod handler for '{entry.Name}' ({entry.Type}). Export a full asset replacement or restore its plugin.");
+                return false;
+            }
+
+            if (handler is IModifiedResourceActionHandler && !customPayload)
+                return false;
+
+            handler.SaveToMod(this, entry);
+            return true;
         }
 
         public void AddResource(BaseModResource resource)

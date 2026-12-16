@@ -272,33 +272,38 @@ namespace Frosty.Core.Controls
                 try
                 {
                     System.Reflection.Assembly assembly = _ex.GetType().Assembly;
-                    ResourceManager rm = new ResourceManager(assembly.GetName().Name, assembly);
-                    ResourceSet originalResources = rm.GetResourceSet(_origCultureInfo, true, true);
-                    ResourceSet targetResources = rm.GetResourceSet(CultureInfo.InvariantCulture, true, true);
-
-                    foreach (System.Collections.DictionaryEntry originalResource in originalResources)
+                    // CoreLib terminates the process if a nonexistent resource set is requested.
+                    string resourceName = assembly.GetName().Name;
+                    if (Array.Exists(assembly.GetManifestResourceNames(), name => name == resourceName + ".resources"))
                     {
-                        if (!(originalResource.Value is string message))
-                            continue;
+                        ResourceManager rm = new ResourceManager(resourceName, assembly);
+                        ResourceSet originalResources = rm.GetResourceSet(_origCultureInfo, true, true);
+                        ResourceSet targetResources = rm.GetResourceSet(CultureInfo.InvariantCulture, true, true);
 
-                        string translate = targetResources.GetString(originalResource.Key.ToString(), false);
-
-                        if (!message.Contains("{"))
+                        foreach (System.Collections.DictionaryEntry originalResource in originalResources)
                         {
-                            exMessage = exMessage.Replace(message, translate);
-                        }
-                        else
-                        {
-                            string pattern = $"{Regex.Escape(message)}";
-                            pattern = Regex.Replace(pattern, @"\\{([0-9]+)\}", "(?<group$1>.*)");
+                            if (!(originalResource.Value is string message))
+                                continue;
 
-                            Regex regex = new Regex(pattern);
+                            string translate = targetResources.GetString(originalResource.Key.ToString(), false);
 
-                            string replacePattern = translate;
-                            replacePattern = Regex.Replace(replacePattern, @"{([0-9]+)}", @"${group$1}");
-                            replacePattern = replacePattern.Replace("\\$", "$");
+                            if (!message.Contains("{"))
+                            {
+                                exMessage = exMessage.Replace(message, translate);
+                            }
+                            else
+                            {
+                                string pattern = $"{Regex.Escape(message)}";
+                                pattern = Regex.Replace(pattern, @"\\{([0-9]+)\}", "(?<group$1>.*)");
 
-                            exMessage = regex.Replace(exMessage, replacePattern);
+                                Regex regex = new Regex(pattern);
+
+                                string replacePattern = translate;
+                                replacePattern = Regex.Replace(replacePattern, @"{([0-9]+)}", @"${group$1}");
+                                replacePattern = replacePattern.Replace("\\$", "$");
+
+                                exMessage = regex.Replace(exMessage, replacePattern);
+                            }
                         }
                     }
                 }

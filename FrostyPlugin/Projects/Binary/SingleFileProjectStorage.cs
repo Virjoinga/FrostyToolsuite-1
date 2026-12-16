@@ -1,6 +1,7 @@
 using FrostySdk;
 using System;
 using System.IO;
+using System.Security.Cryptography;
 
 namespace Frosty.Core.Projects
 {
@@ -13,12 +14,15 @@ namespace Frosty.Core.Projects
         private string m_loadedPath;
         private FileStamp m_stamp;
 
-        private readonly record struct FileStamp(long Size, DateTime Modified)
+        private readonly record struct FileStamp(long Size, DateTime Modified, string Digest)
         {
             public static FileStamp Read(string path)
             {
                 FileInfo file = new FileInfo(path);
-                return file.Exists ? new FileStamp(file.Length, file.LastWriteTimeUtc) : new FileStamp(-1, default);
+                if (!file.Exists)
+                    return new FileStamp(-1, default, null);
+                using var input = file.OpenRead();
+                return new FileStamp(input.Length, file.LastWriteTimeUtc, Convert.ToHexString(SHA256.HashData(input)));
             }
         }
 
@@ -35,7 +39,9 @@ namespace Frosty.Core.Projects
             return reader.ReadProfile();
         }
 
-        public ProjectState Read(string path)
+        public ProjectState Read(string path) => Read(path, false);
+
+        internal ProjectState Read(string path, bool legacy)
         {
             path = Path.GetFullPath(path);
             using var file = File.OpenRead(path);
@@ -43,8 +49,10 @@ namespace Frosty.Core.Projects
             try
             {
                 FileStamp stamp = FileStamp.Read(path);
-                ProjectState state = reader.ReadProject(m_fileSystem);
-                CheckUnchanged(path, stamp);
+                ProjectState state = legacy ? LegacyProjectReader.Read(path, m_fileSystem) : reader.ReadProject(m_fileSystem);
+                // The read handle denies writes and replacement on Windows.
+                if (!OperatingSystem.IsWindows())
+                    CheckUnchanged(path, stamp);
                 m_loadedPath = path;
                 m_stamp = stamp;
                 return state;
@@ -66,7 +74,7 @@ namespace Frosty.Core.Projects
                 FileShare.None, 1, FileOptions.DeleteOnClose);
             FileStamp before = FileStamp.Read(path);
             if (!saveAs && StringComparer.OrdinalIgnoreCase.Equals(path, m_loadedPath))
-                CheckUnchanged(path, m_stamp);
+                EnsureMatch(path, before, m_stamp);
 
             string temporary = Path.Combine(directory, $".{Guid.NewGuid():N}.tmp");
             var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
@@ -79,6 +87,7 @@ namespace Frosty.Core.Projects
                     output.Flush(flushToDisk: true);
                 }
 
+                var published = FileStamp.Read(temporary);
                 CheckUnchanged(path, before);
                 if (before.Size < 0)
                     File.Move(temporary, path);
@@ -86,7 +95,7 @@ namespace Frosty.Core.Projects
                     File.Replace(temporary, path, BackupPath(path));
 
                 m_loadedPath = path;
-                m_stamp = FileStamp.Read(path);
+                m_stamp = published;
             }
             finally
             {
@@ -110,9 +119,12 @@ namespace Frosty.Core.Projects
             return path + "." + Guid.NewGuid().ToString("N") + ".bak";
         }
 
-        private static void CheckUnchanged(string path, FileStamp expected)
+        private static void CheckUnchanged(string path, FileStamp expected) =>
+            EnsureMatch(path, FileStamp.Read(path), expected);
+
+        private static void EnsureMatch(string path, FileStamp actual, FileStamp expected)
         {
-            if (FileStamp.Read(path) != expected)
+            if (actual != expected)
                 throw new IOException($"'{path}' changed externally. Reopen it or save to a different location.");
         }
     }

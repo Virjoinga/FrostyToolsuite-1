@@ -2027,11 +2027,6 @@ namespace Frosty.Core.Sdk
                 {
                     string className = classObj.GetValue("name", "");
 
-                    if (mapping.ContainsKey(className))
-                    {
-                        continue;
-                    }
-
                     if (!classObj.HasValue("typeInfoGuid"))
                     {
                         classObj.SetValue("typeInfoGuid", DbObject.CreateList());
@@ -2039,6 +2034,12 @@ namespace Frosty.Core.Sdk
                     if (classObj.GetValue<DbObject>("typeInfoGuid").FindIndex((object a) => (Guid)a == guid) == -1)
                     {
                         classObj.GetValue<DbObject>("typeInfoGuid").Add(guid);
+                    }
+
+                    // Keep every descriptor GUID for reads. The first descriptor (patch before base) owns the layout.
+                    if (mapping.ContainsKey(className))
+                    {
+                        continue;
                     }
 
                     EbxClass ebxClass = new EbxClass

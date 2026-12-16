@@ -9,6 +9,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Frosty.Core.Projects
@@ -24,6 +25,18 @@ namespace Frosty.Core.Projects
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
         private static readonly UTF8Encoding Utf8 = new(false, true);
         private static readonly ConcurrentDictionary<Type, Field[]> Fields = new();
+        private static readonly ConditionalWeakTable<EbxAsset, ConditionalWeakTable<object, string>> LocalIds = new();
+
+        private static void RememberLocalIds(EbxAsset asset, IEnumerable<KeyValuePair<object, string>> ids)
+        {
+            ConditionalWeakTable<object, string> previous = null;
+            foreach (var (instance, id) in ids)
+                if (id.StartsWith("i:", StringComparison.Ordinal))
+                {
+                    previous ??= LocalIds.GetOrCreateValue(asset);
+                    previous.AddOrUpdate(instance, id);
+                }
+        }
 
         private static readonly Dictionary<string, Type> Primitives = new()
         {
@@ -67,8 +80,13 @@ namespace Frosty.Core.Projects
         {
             ArgumentNullException.ThrowIfNull(asset);
             using var output = new GraphBuffer();
+            GraphWriter writer;
             using (var text = new StreamWriter(output, Utf8, 16384, leaveOpen: true))
-                new GraphWriter(text).WriteGraph(asset);
+            {
+                writer = new GraphWriter(text);
+                writer.WriteGraph(asset);
+            }
+            writer.RememberIds(asset);
             return output.ToArray();
         }
 

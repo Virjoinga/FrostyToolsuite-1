@@ -17,4 +17,12 @@ namespace Frosty.Core.Mod
         /// <param name="entry">The asset being written.</param>
         void SaveToMod(FrostyModWriter writer, AssetEntry entry);
     }
+
+    /// <summary>
+    /// An action handler whose editor export requires a specialized modification object.
+    /// Full EBX graphs and raw RES replacements use ordinary mod resources for this handler.
+    /// </summary>
+    public interface IModifiedResourceActionHandler : ICustomActionHandler
+    {
+    }
 }

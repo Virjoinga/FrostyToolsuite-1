@@ -15,7 +15,7 @@ using FrostySdk.Managers.Entries;
 
 namespace FsLocalizationPlugin
 {
-    public class FsLocalizationCustomActionHandler : ICustomActionHandler
+    public class FsLocalizationCustomActionHandler : IModifiedResourceActionHandler
     {
         public HandlerUsage Usage => HandlerUsage.Merge;
 
@@ -28,7 +28,7 @@ namespace FsLocalizationPlugin
                 ModifiedResource md = entry.ModifiedEntry.DataObject as ModifiedResource;
                 byte[] data = md.Save();
 
-                name = entry.Name.ToLower();
+                name = (entry.IsAdded ? entry.Name : entry.OriginalName ?? entry.Name).ToLower();
                 sha1 = Utils.GenerateSha1(data);
                 resourceIndex = manifest.Add(sha1, data);
                 size = data.Length;

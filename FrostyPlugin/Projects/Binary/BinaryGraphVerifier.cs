@@ -19,7 +19,7 @@ namespace Frosty.Core.Projects
         private readonly Queue<(object Source, object Target)> m_pending = new();
         private readonly Dictionary<Type, PropertyInfo[]> m_fields = new();
 
-        internal static void Verify(EbxAsset source, EbxAsset target)
+        internal static void Verify(EbxAsset source, EbxAsset target, IReadOnlyList<object> written = null)
         {
             if (source.FileGuid != target.FileGuid || source.Objects.Count() != target.Objects.Count() ||
                 !source.Dependencies.ToHashSet().SetEquals(target.Dependencies))
@@ -27,6 +27,14 @@ namespace Frosty.Core.Projects
 
             var verifier = new BinaryGraphVerifier();
             verifier.Link(source.RootObject, target.RootObject, "root");
+            if (written != null)
+            {
+                var decoded = target.Objects.ToArray();
+                if (written.Count != decoded.Length)
+                    throw Difference("object table");
+                for (int i = 0; i < decoded.Length; i++)
+                    verifier.Link(written[i], decoded[i], "object table");
+            }
             var exports = target.ExportedObjects.ToDictionary(ExportedId);
             foreach (object node in source.ExportedObjects)
             {

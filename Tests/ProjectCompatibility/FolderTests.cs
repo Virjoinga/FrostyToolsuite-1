@@ -34,8 +34,96 @@ namespace Frosty.Core.Projects
                 Exercise(root);
                 GraphEdits(Path.Combine(root, "GraphTest"));
                 ConcurrentEdits(Path.Combine(root, "ConcurrentTest"));
+                InterruptedSave(Path.Combine(root, "InterruptedSave"));
+                OrphanStaging(Path.Combine(root, "OrphanStaging"));
             }
             finally { Directory.Delete(root, true); }
+        }
+
+        private static void OrphanStaging(string root)
+        {
+            var paths = new ProjectPathMap(Path.Combine(root, "project.yaml"));
+            string staging = paths.Resolve(".frosty/staging");
+            Directory.CreateDirectory(staging);
+            string orphan = Path.Combine(staging, Guid.NewGuid().ToString("N") + ".new");
+            File.WriteAllBytes(orphan, [2]);
+            var empty = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            using (var tx = new FolderSaveTransaction(paths, empty))
+                Reject(() => tx.Put("RES/example.res", [1]), "Adopted an unowned staging directory.");
+            Check(File.ReadAllBytes(orphan).Single() == 2, "Deleted a file from an unowned staging directory.");
+            File.Delete(orphan);
+            using (var tx = new FolderSaveTransaction(paths, empty))
+                tx.Put("RES/example.res", [1]);
+            File.WriteAllBytes(orphan, [2]);
+            string unknown = Path.Combine(staging, "unknown.new");
+            File.WriteAllBytes(unknown, [3]);
+
+            string journal = paths.Resolve(FolderSaveTransaction.Journal);
+            string token = Guid.NewGuid().ToString("N");
+            string target = paths.Resolve("RES/example.res");
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            File.WriteAllBytes(target, [3]);
+            File.WriteAllBytes(journal, JsonSerializer.SerializeToUtf8Bytes(new[]
+            {
+                new FolderSaveTransaction.Change("RES/example.res", token, null, ProjectPathMap.Digest([2]))
+            }));
+            Reject(() => { using var tx = new FolderSaveTransaction(paths, null); },
+                "Recovery accepted an external change before cleaning staging.");
+            Check(File.Exists(journal) && File.Exists(orphan), "Recovery removed staging evidence despite a live journal.");
+            File.Delete(target);
+            using (var tx = new FolderSaveTransaction(paths, null))
+                Check(File.ReadAllBytes(unknown).Single() == 3 && !File.Exists(orphan) && !File.Exists(journal),
+                    "Recovery failed to clean an owned orphan or deleted an unrelated file.");
+        }
+
+        private static void InterruptedSave(string root)
+        {
+            var paths = new ProjectPathMap(Path.Combine(root, "project.yaml"));
+            string FileAt(string key) => paths.Resolve(key);
+            Directory.CreateDirectory(FileAt(".frosty"));
+            Directory.CreateDirectory(FileAt("RES"));
+            string oldHash = ProjectPathMap.Digest([1]);
+            string newHash = ProjectPathMap.Digest([2]);
+            string first = Guid.NewGuid().ToString("N");
+            string second = Guid.NewGuid().ToString("N");
+            string journal = FileAt(FolderSaveTransaction.Journal);
+            byte[] pending = JsonSerializer.SerializeToUtf8Bytes(new[]
+            {
+                new FolderSaveTransaction.Change("RES/first.res", first, oldHash, newHash),
+                new FolderSaveTransaction.Change("RES/second.res", second, null, newHash)
+            });
+
+            void Recover()
+            {
+                using var tx = new FolderSaveTransaction(paths, null);
+            }
+
+            File.WriteAllBytes(FileAt("RES/first.res"), [1]);
+            File.WriteAllBytes(FileAt($".frosty/{first}.new"), [2]);
+            File.WriteAllBytes(FileAt($".frosty/{second}.new"), [2]);
+            File.WriteAllBytes(journal, pending);
+            Recover();
+            Check(File.ReadAllBytes(FileAt("RES/first.res")).SequenceEqual(new byte[] { 1 }) &&
+                !File.Exists(FileAt("RES/second.res")) && !File.Exists(journal) &&
+                !File.Exists(FileAt($".frosty/{first}.new")) && !File.Exists(FileAt($".frosty/{second}.new")),
+                "Recovery before publication did not restore the pre-save state and remove staged files.");
+
+            File.WriteAllBytes(FileAt("RES/first.res"), [3]);
+            File.WriteAllBytes(FileAt("RES/second.res"), [2]);
+            File.WriteAllBytes(FileAt($".frosty/{first}.old"), [1]);
+            File.WriteAllBytes(journal, pending);
+            Reject(Recover, "Recovery accepted an external edit to a journal target.");
+            Check(File.ReadAllBytes(FileAt("RES/first.res")).Single() == 3 &&
+                File.ReadAllBytes(FileAt("RES/second.res")).Single() == 2 &&
+                File.Exists(journal) && File.Exists(FileAt($".frosty/{first}.old")),
+                "Conflicting recovery modified the project before reporting the conflict.");
+
+            File.WriteAllBytes(FileAt("RES/first.res"), [2]);
+            Recover();
+            Check(File.ReadAllBytes(FileAt("RES/first.res")).Single() == 1 &&
+                !File.Exists(FileAt("RES/second.res")) && !File.Exists(journal) &&
+                !File.Exists(FileAt($".frosty/{first}.aborted")) && !File.Exists(FileAt($".frosty/{second}.aborted")),
+                "Recovered transaction retained published data or discarded rollback data.");
         }
 
         private static void ConcurrentEdits(string root)
@@ -58,6 +146,17 @@ namespace Frosty.Core.Projects
                 Check(File.ReadAllBytes(first).Single() == 1 && File.ReadAllBytes(second).Single() == 7 &&
                     !File.Exists(paths.Resolve(FolderSaveTransaction.Journal)), "Failed rollback over a concurrent edit");
                 File.WriteAllBytes(second, [2]);
+            }
+            if (OperatingSystem.IsWindows())
+            {
+                using var reader = File.Open(second, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var tx = new FolderSaveTransaction(paths, hashes);
+                tx.CheckInventory();
+                tx.Put("RES/a.res", [5]);
+                tx.Put("RES/b.res", [6]);
+                Reject(tx.Commit, "Published over a file without shared delete access.");
+                Check(File.ReadAllBytes(first).Single() == 1 && File.ReadAllBytes(second).Single() == 2 &&
+                    !File.Exists(paths.Resolve(FolderSaveTransaction.Journal)), "A Windows sharing violation left a partial save.");
             }
             using var conflict = new FolderSaveTransaction(paths, hashes);
             conflict.Put("RES/A.res", [3]);
@@ -106,6 +205,17 @@ namespace Frosty.Core.Projects
             reopened = storage.Read(manifest);
             storage.Write(manifest, reopened, false);
             Check(File.ReadAllText(file).Contains("# annotation"), "Reformatted unchanged graph.");
+            string annotated = File.ReadAllText(file);
+            DateTime annotatedTime = File.GetLastWriteTimeUtc(file);
+            storage.Write(manifest, reopened, false);
+            Check(File.ReadAllText(file) == annotated && File.GetLastWriteTimeUtc(file) == annotatedTime,
+                "A repeated save rewrote a graph with external formatting.");
+            File.WriteAllText(file, annotated.Replace("# annotation", "# annotation".ToUpperInvariant()));
+            File.SetLastWriteTimeUtc(file, annotatedTime);
+            Reject(() => storage.Write(manifest, reopened, false),
+                "An external graph edit with identical length and timestamp bypassed the save checks.");
+            Check(File.ReadAllText(file).Contains("# ANNOTATION"), "The failed save altered the external edit.");
+            File.WriteAllText(file, annotated);
             asset = reopened.Assets.Single(a => a.Name == "Gameplay/Example");
             ((dynamic)asset.Graph.RootObject).BoneNames[0] = new CString("plugin");
             Check(!asset.Dirty, "Test setup unexpectedly dirty");
@@ -158,6 +268,12 @@ namespace Frosty.Core.Projects
             File.WriteAllText(FileAt(".gitignore"), "retain");
             storage.Write(manifest, state, true);
             Check(storage.Probe(manifest) == state.Profile, "Folder probe lost the profile");
+            if (OperatingSystem.IsWindows() && File.Exists(FileAt(ProjectPathMap.Manifest).ToUpperInvariant()))
+            {
+                string alias = manifest.ToUpperInvariant();
+                storage.CheckForExternalChanges(alias);
+                storage.Write(alias, state, true);
+            }
             Check(File.ReadAllText(FileAt(".gitignore")) == "retain", "Replaced user gitignore");
             string binary = FileAt("RES/Meshes/Example.res");
             Check(File.ReadAllBytes(binary).SequenceEqual(entry.Data), "Changed RES bytes");

@@ -948,54 +948,14 @@ namespace FrostySdk.Managers
         /// </summary>
         public void ModifyRes(ulong resRid, byte[] buffer, byte[] meta = null)
         {
-            if (!m_resRidList.ContainsKey(resRid))
-            {
-                return;
-            }
-
-            ResAssetEntry entry = m_resRidList[resRid];
-            CompressionType compressType = ProfilesLibrary.IsLoaded(ProfileVersion.Fifa18, ProfileVersion.Fifa20,
-                ProfileVersion.Fifa21, ProfileVersion.Madden22,
-                ProfileVersion.Fifa22, ProfileVersion.Madden23) ? CompressionType.Oodle : CompressionType.Default;
-
-            if (entry.ModifiedEntry == null)
-            {
-                entry.ModifiedEntry = new ModifiedAssetEntry();
-            }
-
-            entry.ModifiedEntry.Data = Utils.CompressFile(buffer, resType: (ResourceType)entry.ResType, compressionOverride: compressType);
-            entry.ModifiedEntry.OriginalSize = buffer.Length;
-            entry.ModifiedEntry.Sha1 = GenerateSha1(entry.ModifiedEntry.Data);
-
-            if (meta != null)
-            {
-                entry.ModifiedEntry.ResMeta = meta;
-            }
-
-            entry.IsDirty = true;
+            if (m_resRidList.TryGetValue(resRid, out var entry))
+                ModifyRes(entry, buffer, meta);
         }
+
         public void ModifyRes(ulong resRid, Resource resource)
         {
-            if (!m_resRidList.ContainsKey(resRid))
-            {
-                return;
-            }
-
-            object modifiedResource = resource.SaveModifiedResource();
-            if (modifiedResource != null && !m_resRidList[resRid].IsAdded)
-            {
-                ResAssetEntry entry = m_resRidList[resRid];
-                if (entry.ModifiedEntry == null)
-                    entry.ModifiedEntry = new ModifiedAssetEntry();
-
-                entry.ModifiedEntry.DataObject = modifiedResource;
-                entry.ModifiedEntry.ResMeta = resource.ResourceMeta;
-                entry.IsDirty = true;
-            }
-            else
-            {
-                ModifyRes(resRid, resource.SaveBytes(), resource.ResourceMeta);
-            }
+            if (m_resRidList.TryGetValue(resRid, out var entry))
+                ModifyRes(entry, resource);
         }
 
         /// <summary>
@@ -1003,54 +963,49 @@ namespace FrostySdk.Managers
         /// </summary>
         public void ModifyRes(string resName, byte[] buffer, byte[] meta = null)
         {
-            if (!m_resList.ContainsKey(resName))
-            {
-                return;
-            }
+            if (m_resList.TryGetValue(resName, out var entry))
+                ModifyRes(entry, buffer, meta);
+        }
 
-            ResAssetEntry entry = m_resList[resName];
+        public void ModifyRes(string resName, Resource resource)
+        {
+            if (m_resList.TryGetValue(resName, out var entry))
+                ModifyRes(entry, resource);
+        }
+
+        private static void ModifyRes(ResAssetEntry entry, byte[] buffer, byte[] meta)
+        {
             CompressionType compressType = ProfilesLibrary.IsLoaded(ProfileVersion.Fifa18, ProfileVersion.Fifa20,
                 ProfileVersion.Fifa21, ProfileVersion.Madden22,
                 ProfileVersion.Fifa22, ProfileVersion.Madden23) ? CompressionType.Oodle : CompressionType.Default;
-
-            if (entry.ModifiedEntry == null)
-            {
-                entry.ModifiedEntry = new ModifiedAssetEntry();
-            }
-
-            entry.ModifiedEntry.Data = Utils.CompressFile(buffer, resType: (ResourceType)entry.ResType, compressionOverride: compressType);
-            entry.ModifiedEntry.OriginalSize = buffer.Length;
-            entry.ModifiedEntry.Sha1 = GenerateSha1(entry.ModifiedEntry.Data);
-
+            var bytes = Utils.CompressFile(buffer, resType: (ResourceType)entry.ResType, compressionOverride: compressType);
+            var hash = GenerateSha1(bytes);
+            var change = entry.ModifiedEntry ??= new ModifiedAssetEntry();
+            // A full import supersedes any earlier plugin delta for the installed resource.
+            change.DataObject = null;
+            change.Data = bytes;
+            change.OriginalSize = buffer.Length;
+            change.Sha1 = hash;
             if (meta != null)
-            {
-                entry.ModifiedEntry.ResMeta = meta;
-            }
-
+                change.ResMeta = meta;
             entry.IsDirty = true;
         }
-        public void ModifyRes(string resName, Resource resource)
+
+        private static void ModifyRes(ResAssetEntry entry, Resource resource)
         {
-            if (!m_resList.ContainsKey(resName))
+            // A delta is meaningful only against the installed base. Further edits of a
+            // full replacement must keep the imported bytes as part of the new payload.
+            if (!entry.IsAdded && entry.ModifiedEntry?.Data == null && resource.SaveModifiedResource() is { } delta)
             {
+                var change = entry.ModifiedEntry ??= new ModifiedAssetEntry();
+                change.DataObject = delta;
+                change.ResMeta = resource.ResourceMeta;
+                entry.IsDirty = true;
                 return;
             }
-
-            object modifiedResource = resource.SaveModifiedResource();
-            if (modifiedResource != null && !m_resList[resName].IsAdded)
-            {
-                ResAssetEntry entry = m_resList[resName];
-                if (entry.ModifiedEntry == null)
-                    entry.ModifiedEntry = new ModifiedAssetEntry();
-
-                entry.ModifiedEntry.DataObject = modifiedResource;
-                entry.ModifiedEntry.ResMeta = resource.ResourceMeta;
-                entry.IsDirty = true;
-            }
-            else
-            {
-                ModifyRes(resName, resource.SaveBytes(), resource.ResourceMeta);
-            }
+            var bytes = resource.SaveBytes() ?? throw new InvalidDataException(
+                $"The handler for '{entry.Name}' cannot serialize a full replacement. Revert the import before applying a delta.");
+            ModifyRes(entry, bytes, resource.ResourceMeta);
         }
 
         /// <summary>

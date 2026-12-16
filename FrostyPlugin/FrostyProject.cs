@@ -130,7 +130,7 @@ namespace Frosty.Core
         {
             lock (OperationGate)
             {
-                var state = legacy ? LegacyProjectReader.Read(path, App.FileSystemManager) : storage.Read(path);
+                var state = legacy ? ((SingleFileProjectStorage)storage).Read(path, true) : storage.Read(path);
                 Catalog().Replace(state, false);
                 gameProfile = state.Profile;
                 gameVersion = state.GameVersion;

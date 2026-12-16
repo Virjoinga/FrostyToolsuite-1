@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -14,7 +15,8 @@ namespace FrostySdk.IO
     {
         None = 0,
         IncludeTransient = 1,
-        DoNotSort
+        DoNotSort,
+        PreserveProjectOrder = 4
     }
 
     public class EbxBaseWriter : NativeWriter
@@ -40,6 +42,9 @@ namespace FrostySdk.IO
                 return new EbxWriter(inStream, inFlags, leaveOpen);
             }
         }
+
+        // Stream order provides exact correspondence for detached objects without exported GUIDs.
+        public virtual IReadOnlyList<object> WrittenObjects => Array.Empty<object>();
 
         protected EbxWriteFlags m_flags;
         protected List<string> m_strings = new List<string>();
@@ -132,6 +137,7 @@ namespace FrostySdk.IO
 
         private List<object> objs = new List<object>();
         private List<object> sortedObjs = new List<object>();
+        public override IReadOnlyList<object> WrittenObjects => sortedObjs.AsReadOnly();
         private HashSet<Guid> dependencies = new HashSet<Guid>();
 
         private List<EbxClass> classTypes = new List<EbxClass>();
@@ -167,7 +173,9 @@ namespace FrostySdk.IO
             else
             {
                 List<object> writeObjs = new List<object>();
-                foreach (object obj in asset.RootObjects)
+                // Keep the stored table as the initial traversal order for project saves.
+                // Traversal still picks up internal targets newly created by editors.
+                foreach (object obj in m_flags.HasFlag(EbxWriteFlags.PreserveProjectOrder) ? asset.Objects : asset.RootObjects)
                     writeObjs.Add(obj);
                 WriteEbxObjects(writeObjs, asset.FileGuid);
             }
@@ -183,10 +191,9 @@ namespace FrostySdk.IO
         {
             List<object> subObjs = new List<object>(inObjects);
 
-            while (subObjs.Count > 0)
+            for (int next = 0; next < subObjs.Count; next++)
             {
-                object nxtObj = subObjs[0];
-                subObjs.RemoveAt(0);
+                object nxtObj = subObjs[next];
 
                 // add all sub objects for extraction
                 subObjs.AddRange(ExtractClass(nxtObj.GetType(), nxtObj));
@@ -693,7 +700,11 @@ namespace FrostySdk.IO
                 return idA.CompareTo(idB);
             });
 
-            otherObjs.Sort((object a, object b) => a.GetType().Name.CompareTo(b.GetType().Name));
+            // Keep same-type detached instances in document order during strict conversion.
+            if (m_flags.HasFlag(EbxWriteFlags.PreserveProjectOrder))
+                otherObjs = otherObjs.OrderBy(obj => obj.GetType().Name).ToList();
+            else
+                otherObjs.Sort((object a, object b) => a.GetType().Name.CompareTo(b.GetType().Name));
 
             sortedObjs.Add(root);
             sortedObjs.AddRange(exportedObjs);
@@ -1036,6 +1047,7 @@ namespace FrostySdk.IO
 
         private List<object> objs = new List<object>();
         private List<object> sortedObjs = new List<object>();
+        public override IReadOnlyList<object> WrittenObjects => sortedObjs.AsReadOnly();
         private Dictionary<object, int> sortedObjsIndex = new Dictionary<object, int>();
         private HashSet<Guid> dependencies = new HashSet<Guid>();
 
@@ -1178,7 +1190,9 @@ namespace FrostySdk.IO
             else
             {
                 List<object> writeObjs = new List<object>();
-                foreach (object obj in asset.RootObjects)
+                // Keep the stored table as the initial traversal order for project saves.
+                // Traversal still picks up internal targets newly created by editors.
+                foreach (object obj in m_flags.HasFlag(EbxWriteFlags.PreserveProjectOrder) ? asset.Objects : asset.RootObjects)
                     writeObjs.Add(obj);
                 WriteEbxObjects(writeObjs, asset.FileGuid);
             }
@@ -1195,10 +1209,9 @@ namespace FrostySdk.IO
             List<object> subObjs = new List<object>();
             subObjs.AddRange(inObjects);
 
-            while (subObjs.Count > 0)
+            for (int next = 0; next < subObjs.Count; next++)
             {
-                object nxtObj = subObjs[0];
-                subObjs.RemoveAt(0);
+                object nxtObj = subObjs[next];
 
                 // add all sub objects for extraction
                 subObjs.AddRange(ExtractClass(nxtObj.GetType(), nxtObj));
@@ -1751,7 +1764,11 @@ namespace FrostySdk.IO
                 return idA.CompareTo(idB);
             });
 
-            otherObjs.Sort((object a, object b) => a.GetType().Name.CompareTo(b.GetType().Name));
+            // Keep same-type detached instances in document order during strict conversion.
+            if (m_flags.HasFlag(EbxWriteFlags.PreserveProjectOrder))
+                otherObjs = otherObjs.OrderBy(obj => obj.GetType().Name).ToList();
+            else
+                otherObjs.Sort((object a, object b) => a.GetType().Name.CompareTo(b.GetType().Name));
 
             sortedObjs.Add(root);
             sortedObjs.AddRange(exportedObjs);

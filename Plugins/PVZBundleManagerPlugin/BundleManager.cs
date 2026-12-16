@@ -119,8 +119,10 @@ namespace PvZBundleManagerPlugin
                 EnumerateSharedBundles();
                 EnumerateLevels();
                 EnumerateBlueprintBundles();
-                FindNetworkRegistryTypes();
-                WriteCache();
+                if (FindNetworkRegistryTypes())
+                    WriteCache();
+                else
+                    m_networkRegistryTypes.UnionWith(m_foundRegistryTypes);
             }
         }
 
@@ -1099,12 +1101,13 @@ namespace PvZBundleManagerPlugin
             }
         }
 
-        private void FindNetworkRegistryTypes()
+        private bool FindNetworkRegistryTypes()
         {
             WriteToLog("Searching for networked types");
             List<EbxAssetEntry> networkRegistries = m_assetManager.EnumerateEbx(type: "NetworkRegistryAsset").ToList();
             HashSet<Guid> processedRegistryGuids = new HashSet<Guid>();
-            ConcurrentDictionary<Guid, EbxAsset> alreadyOpenedAssets = new ConcurrentDictionary<Guid, EbxAsset>();
+            var alreadyOpenedAssets = new ConcurrentDictionary<Guid, Lazy<EbxAsset>>();
+            var unresolved = new ConcurrentDictionary<Guid, string>();
 
             foreach (EbxAssetEntry networkRegistry in networkRegistries.Where(r => !processedRegistryGuids.Contains(r.Guid)))
             {
@@ -1112,43 +1115,46 @@ namespace PvZBundleManagerPlugin
                 processedRegistryGuids.Add(networkRegistry.Guid);
 
                 dynamic registryRoot = m_assetManager.GetEbx(networkRegistry).RootObject;
-                ConcurrentDictionary<Guid, Type> processedTypes = new ConcurrentDictionary<Guid, Type>();
-                ConcurrentBag<string> foundRegistryTypes = new ConcurrentBag<string>();
-
+                var foundRegistryTypes = new ConcurrentBag<string>();
                 var pointerRefs = (IEnumerable<PointerRef>)registryRoot.Objects;
 
+                // Registry entries can outlive their exports in a patched game. An unsupported
+                // dependency must not abort startup or turn a partial scan into a valid cache.
                 Parallel.ForEach(pointerRefs, pr =>
                 {
-                    if (pr.Type != PointerRefType.Null)
+                    if (pr.Type == PointerRefType.Null)
+                        return;
+
+                    object target = pr.Internal;
+                    if (pr.Type == PointerRefType.External)
                     {
-                        Guid classGuid = pr.External.ClassGuid;
                         Guid fileGuid = pr.External.FileGuid;
-
-                        if (!processedTypes.TryGetValue(classGuid, out Type objectType))
+                        var entry = m_assetManager.GetEbxEntry(fileGuid);
+                        if (entry == null)
                         {
-                            EbxAsset dependency = null;
-                            if (!alreadyOpenedAssets.ContainsKey(fileGuid))
-                            {
-                                dependency = m_assetManager.GetEbx(m_assetManager.GetEbxEntry(fileGuid));
-                                alreadyOpenedAssets[fileGuid] = dependency;
-                            }
-                            else
-                            {
-                                dependency = alreadyOpenedAssets[fileGuid];
-                            }
-
-                            dynamic prObj = dependency.GetObject(classGuid);
-                            objectType = prObj.GetType();
-                            processedTypes[classGuid] = objectType;
+                            unresolved.TryAdd(fileGuid, $"Missing referenced EBX {fileGuid}");
+                            return;
                         }
-
-                        string[] objType = objectType.ToString().Split('.');
-
-                        if (!m_networkRegistryTypes.Contains(objType.Last()))
+                        try
                         {
-                            foundRegistryTypes.Add(objType.Last());
+                            var dependency = alreadyOpenedAssets.GetOrAdd(fileGuid,
+                                _ => new Lazy<EbxAsset>(() => m_assetManager.GetEbx(entry))).Value;
+                            target = dependency.GetObject(pr.External.ClassGuid);
+                        }
+                        catch (InvalidDataException ex)
+                        {
+                            unresolved.TryAdd(fileGuid, $"{entry.Name}: {ex.Message}");
+                            return;
+                        }
+                        if (target == null)
+                        {
+                            unresolved.TryAdd(fileGuid, $"Missing exported object {pr.External.ClassGuid} in {entry.Name}");
+                            return;
                         }
                     }
+
+                    if (target != null && !m_networkRegistryTypes.Contains(target.GetType().Name))
+                        foundRegistryTypes.Add(target.GetType().Name);
                 });
 
                 foreach (var registryType in foundRegistryTypes)
@@ -1156,6 +1162,12 @@ namespace PvZBundleManagerPlugin
                     m_foundRegistryTypes.Add(registryType);
                 }
             }
+
+            foreach (var issue in unresolved.OrderBy(pair => pair.Key))
+                App.Logger.LogWarning("Network registry scan: {0}", issue.Value);
+            if (!unresolved.IsEmpty)
+                App.Logger.LogWarning("Network registry scan incomplete for {0} assets. Check networking before using automatic bundle management. Cache not saved.", unresolved.Count);
+            return unresolved.IsEmpty;
         }
 
         #endregion
@@ -1265,7 +1277,7 @@ namespace PvZBundleManagerPlugin
                 }
             }
 
-            m_networkRegistryTypes.Concat(m_foundRegistryTypes);
+            m_networkRegistryTypes.UnionWith(m_foundRegistryTypes);
             m_foundRegistryTypes.Clear();
         }
 

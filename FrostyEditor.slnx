@@ -67,7 +67,7 @@
       <BuildType Solution="Release|*" Project="Release - Alpha" />
       <Platform Project="x64" />
     </Project>
-    <Project Path="Plugins/FrostyEmitterStackPlugin/ScalableEmitterEditorPlugin.csproj">
+    <Project Path="Plugins/EmitterBuild/ScalableEmitterEditorPlugin.csproj">
       <BuildType Solution="Release|*" Project="Release - Alpha" />
       <Platform Project="x64" />
     </Project>

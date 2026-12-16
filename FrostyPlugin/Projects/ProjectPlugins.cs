@@ -92,12 +92,18 @@ namespace Frosty.Core.Projects
             using var input = new ProjectInput(bytes);
             using var reader = new NativeReader(input);
             string stored = reader.ReadNullTerminatedString();
-            string name = stored.Split(',')[0];
-            if (name == "ModifiedShaderBlockDepot")
-                name = "MeshSetPlugin.Resources.ModifiedShaderBlockDepot";
+            if (stored == "ModifiedShaderBlockDepot")
+                stored = "MeshSetPlugin.Resources.ModifiedShaderBlockDepot, MeshSetPlugin";
+            // Match the assembly's simple name so older plugin versions can reopen.
+            // Resolve only against the already loaded assembly of the registered handler.
+            string[] parts = stored.Split(',', 3, StringSplitOptions.TrimEntries);
+            string name = parts[0];
             if (name.IndexOfAny(['[', ']', '*', '&', '\\', '`']) >= 0)
                 throw new InvalidDataException($"Invalid modification type for '{entry.Name}'.");
             var assembly = handler.GetType().Assembly;
+            if (parts.Length > 1 &&
+                !string.Equals(parts[1], assembly.GetName().Name, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException($"Modification '{name}' for '{entry.Name}' belongs to an unsupported assembly '{parts[1]}'.");
             var type = assembly.GetType(name, false);
             if (type == null || type.Assembly != assembly || type.IsAbstract ||
                 !type.IsSubclassOf(typeof(ModifiedResource)) || type.ContainsGenericParameters)

@@ -30,6 +30,23 @@ namespace Frosty.Core.Projects
         private static Assembly Plugin(string name) =>
             Assembly.LoadFrom(Path.Combine(AppContext.BaseDirectory, "Plugins", name + ".dll"));
 
+        public static void RegisterGameHandlers()
+        {
+            var registry = Field<Dictionary<uint, Type>>(App.PluginManager, "m_customHandlers");
+            var files = Plugin("TestPlugin");
+            Field<Dictionary<string, Type>>(App.PluginManager, "m_customAssetHandlers")["fs"] =
+                files.GetType("TestPlugin.Handlers.InitFsCustomActionHandler", true);
+            App.AssetManager.RegisterCustomAssetManager("fs", files.GetType("TestPlugin.Managers.FsFileManager", true));
+            var strings = Plugin("FsLocalizationPlugin").GetType("FsLocalizationPlugin.FsLocalizationCustomActionHandler", true);
+            var database = TypeLibrary.GetType("UITextDatabase");
+            if (database != null)
+                foreach (var type in TypeLibrary.GetDerivedTypes(database).Append(database))
+                    registry[(uint)Fnv1.HashString(type.Name.ToLowerInvariant())] = strings;
+            var mesh = Plugin("MeshSetPlugin");
+            Field<Dictionary<ResourceType, Type>>(App.PluginManager, "m_resCustomHandlers")[ResourceType.ShaderBlockDepot] =
+                mesh.GetType("MeshSetPlugin.Handlers.ShaderBlockDepotCustomActionHandler", true);
+        }
+
         public static void Run()
         {
             var originalManager = App.AssetManager;
@@ -47,6 +64,12 @@ namespace Frosty.Core.Projects
                 App.PluginManager = originalPlugins;
                 temp.Delete(true);
             }
+        }
+
+        private sealed class ReplacementResource(ModifiedResource delta, byte[] bytes) : Resource
+        {
+            public override ModifiedResource SaveModifiedResource() => delta;
+            public override byte[] SaveBytes() => bytes;
         }
 
         private static void RunHandlers(string directory)
@@ -87,6 +110,7 @@ namespace Frosty.Core.Projects
             }
 
             const string language = "localization/test";
+            const string renamedLanguage = "localization/test_renamed";
             const string ebxType = "UITextDatabase";
             const string message = "café — ヤ";
             var registry = Field<Dictionary<uint, Type>>(App.PluginManager, "m_customHandlers");
@@ -101,6 +125,21 @@ namespace Frosty.Core.Projects
             ebx.IsDirty = true;
             Edit("test/a.txt", 10);
             Edit("test/b.txt", 20);
+
+            const string weaponTableType = "DifficultyWeaponTableData";
+            const string weaponTableName = "weapons/difficulty";
+            const string renamedWeaponTable = "weapons/difficulty_renamed";
+            registry.Add((uint)Fnv1.HashString(weaponTableType.ToLowerInvariant()),
+                files.GetType("TestPlugin.Handlers.DifficultyWeaponTableActionHandler", true));
+            var tableDelta = (ModifiedResource)Activator.CreateInstance(
+                files.GetType("TestPlugin.Resources.ModifiedDifficultyWeaponTableData", true));
+            ((dynamic)tableDelta).ModifyValue(2, 3, 0.75f);
+            var weaponTable = new EbxAssetEntry { Name = weaponTableName, Type = weaponTableType, Guid = Guid.NewGuid() };
+            manager.AddEbx(weaponTable);
+            weaponTable.IsAdded = false;
+            weaponTable.ModifiedEntry = new ModifiedAssetEntry { DataObject = tableDelta };
+            Check(manager.TryRenameEbx(ebx, renamedLanguage) && manager.TryRenameEbx(weaponTable, renamedWeaponTable),
+                "Could not rename existing assets with plugin deltas");
 
             // ShaderBlockMeshVariationEntry stores an offset table at the end and seeks
             // backwards to its data. A valid ReadInternal need not leave its cursor at EOF.
@@ -122,11 +161,94 @@ namespace Frosty.Core.Projects
             };
             manager.AddRes(shader);
             shader.IsAdded = false;
+
+            byte[] rawShaderBytes = [0, 0, 0, 1, 0, 0, 0, 1, 11];
+            var rawShader = new ResAssetEntry
+            {
+                Name = "mesh/raw-depot", ResRid = 124, ResType = (uint)ResourceType.ShaderBlockDepot, ResMeta = new byte[16],
+                ModifiedEntry = new ModifiedAssetEntry
+                {
+                    Data = rawShaderBytes, OriginalSize = 1, Sha1 = Utils.GenerateSha1(rawShaderBytes)
+                }
+            };
+            manager.AddRes(rawShader);
+            rawShader.IsAdded = false;
+            var imported = new ResAssetEntry
+            {
+                // Exercise LZ4 on Windows PVZ1 and use uncompressed CAS blocks on hosts without native codecs.
+                Name = "test/full-import", ResRid = 125, ResMeta = new byte[16],
+                ResType = (uint)(OperatingSystem.IsWindows() && ProfilesLibrary.ProfileName == "PVZ.Main_Win64_Retail"
+                    ? ResourceType.ShaderBlockDepot : ResourceType.SwfMovie)
+            };
+            manager.AddRes(imported);
+            imported.IsAdded = false;
+            manager.ModifyRes(imported.ResRid, new ReplacementResource(depot, null));
+            Check(imported.ModifiedEntry.DataObject == depot, "Installed resource did not accept a delta");
+            manager.ModifyRes(imported.Name, new byte[] { 10 });
+            Check(imported.ModifiedEntry.DataObject == null, "Full import retained stale resource delta");
+            manager.ModifyRes(imported.ResRid, new ReplacementResource(depot, new byte[] { 11 }));
+            using var decoded = new CasReader(new MemoryStream(imported.ModifiedEntry.Data));
+            Check(imported.ModifiedEntry.DataObject == null && decoded.Read().SequenceEqual(new byte[] { 11 }),
+                "Editing a full import lost the imported base");
+            try
+            {
+                manager.ModifyRes(imported.Name, new ReplacementResource(depot, null));
+                throw new InvalidOperationException("Replaced a full import with a delta against the wrong base");
+            }
+            catch (InvalidDataException) { }
+
+            manager.RevertAsset(imported);
+            // A full graph of a registered type can come from a standalone XML or project YAML edit.
+            EbxAssetEntry AddLocalizationGraph(string name, bool transient, bool added = false)
+            {
+                var graph = new EbxAsset((object)TypeLibrary.CreateObject(ebxType));
+                var entry = new EbxAssetEntry
+                {
+                    Name = name, Type = ebxType, Guid = graph.FileGuid,
+                    ModifiedEntry = new ModifiedAssetEntry { DataObject = graph, IsTransientModified = transient }
+                };
+                manager.AddEbx(entry);
+                entry.IsAdded = added;
+                return entry;
+            }
+
+            var fullLocalization = AddLocalizationGraph("localization/full", transient: false);
+            var transientLocalization = AddLocalizationGraph("localization/transient", transient: true);
+            var transientAdded = AddLocalizationGraph("localization/added", transient: true, added: true);
+            const string membership = "plugin-membership";
+            manager.AddSuperBundle("installed").Added = false;
+            var bundle = manager.AddBundle(membership, BundleType.SharedBundle, 0);
+            bundle.Added = false;
+            transientLocalization.AddedBundles.Add(manager.GetBundleId(bundle));
+
             var project = new FrostyProject();
             string binary = Path.Combine(directory, "plugins.fbproject");
             string folder = Path.Combine(directory, "copy", "project.yaml");
             string source = Path.Combine(directory, "incoming", "project.yaml");
             var bridge = new ProjectPlugins();
+            static byte[] DeltaEnvelope(ModifiedResource resource, string typeName)
+            {
+                using var writer = new NativeWriter(new MemoryStream());
+                writer.WriteNullTerminatedString(typeName);
+                using var payload = new NativeWriter(new MemoryStream());
+                resource.SaveInternal(payload);
+                writer.Write(payload.ToByteArray());
+                return writer.ToByteArray();
+            }
+
+            string fullName = tableDelta.GetType().FullName;
+            var olderTable = bridge.ReadDelta(weaponTable,
+                DeltaEnvelope(tableDelta, fullName + ", TestPlugin, Version=0.0.0.0"));
+            Check(olderTable.Save().SequenceEqual(tableDelta.Save()), "Historical TestPlugin assembly version did not round trip");
+            var olderDepot = bridge.ReadDelta(shader, DeltaEnvelope(depot, "ModifiedShaderBlockDepot"));
+            Check(olderDepot.Save().SequenceEqual(depot.Save()), "Historical MeshSetPlugin type alias did not round trip");
+            try
+            {
+                bridge.ReadDelta(weaponTable, DeltaEnvelope(tableDelta, fullName + ", UnrelatedPlugin"));
+                throw new Exception("Accepted a modification under an unrelated assembly name");
+            }
+            catch (InvalidDataException error) when (error.Message.Contains("unsupported assembly")) { }
+
             try
             {
                 bridge.ReadDelta(shader, [.. depot.Save(), 0xff]);
@@ -147,11 +269,17 @@ namespace Frosty.Core.Projects
                 Verify("test/b.txt", 20);
                 Check(!project.IsDirty && bridge.Capture(17).Single(s => s.Type == "fs").Bytes.SequenceEqual(original),
                     "Project did not preserve InitFS bytes and clean state");
-                var restored = (ModifiedResource)manager.GetEbxEntry(language).ModifiedEntry.DataObject;
+                var localizationEntry = manager.GetEbxEntry(renamedLanguage);
+                Check(localizationEntry == ebx && localizationEntry.OriginalName == language &&
+                    manager.GetEbxEntry(renamedWeaponTable) == weaponTable && weaponTable.OriginalName == weaponTableName,
+                    "Project renamed custom EBX identities did not round trip");
+                var restored = (ModifiedResource)localizationEntry.ModifiedEntry.DataObject;
                 Check(restored.Save().SequenceEqual(delta.Save()) && ((dynamic)restored).GetString(42u) == message,
                     "Localization did not round trip");
                 Check(((ModifiedResource)shader.ModifiedEntry.DataObject).Save().SequenceEqual(depot.Save()),
                     "MeshSetPlugin offset-based payload changed");
+                Check(((ModifiedResource)weaponTable.ModifiedEntry.DataObject).Save().SequenceEqual(tableDelta.Save()),
+                    "TestPlugin weapon table payload changed");
                 string mod = Path.Combine(directory, "output.fbmod");
                 project.WriteToMod(mod, null);
                 return File.ReadAllBytes(mod);
@@ -169,9 +297,26 @@ namespace Frosty.Core.Projects
                 var resources = reader.ReadResources();
                 var res = resources.Single(r => r.Type == ModResourceType.Res && r.Name == shader.Name);
                 Check(reader.GetResourceData(res).SequenceEqual(depot.Save()), "Shader block mod payload");
+                var raw = resources.Single(r => r.Type == ModResourceType.Res && r.Name == rawShader.Name);
+                Check(!raw.HasHandler && reader.GetResourceData(raw).SequenceEqual(rawShaderBytes),
+                    "Raw shader depot was routed to the delta handler");
                 var localized = resources.Single(r => r.Type == ModResourceType.Ebx && r.Name == language);
                 Check(localized.Handler == Fnv1.HashString(ebxType.ToLowerInvariant()) &&
                     reader.GetResourceData(localized).SequenceEqual(delta.Save()), "Localization mod payload");
+                var difficulty = resources.Single(r => r.Type == ModResourceType.Ebx && r.Name == weaponTableName);
+                Check(difficulty.Handler == Fnv1.HashString(weaponTableType.ToLowerInvariant()) &&
+                    reader.GetResourceData(difficulty).SequenceEqual(tableDelta.Save()), "Weapon table mod payload");
+                Check(resources.All(r => r.Name != renamedLanguage && r.Name != renamedWeaponTable),
+                    "A custom EBX mod resource used the project rename instead of its installed name");
+                var full = resources.Single(r => r.Type == ModResourceType.Ebx && r.Name == fullLocalization.Name);
+                Check(!full.HasHandler && full.IsModified && reader.GetResourceData(full).Length > 0,
+                    "Full localization graph was routed to the delta handler");
+                var transient = resources.Single(r => r.Type == ModResourceType.Ebx && r.Name == transientLocalization.Name);
+                Check(!transient.IsModified && transient.AddedBundles.SequenceEqual([Fnv1.HashString(membership)]),
+                    "A transient EBX edit lost its independently added bundle membership");
+                var added = resources.Single(r => r.Type == ModResourceType.Ebx && r.Name == transientAdded.Name);
+                Check(added.IsAdded && added.IsModified && !added.HasHandler,
+                    "An added EBX lost its graph after a transient edit");
                 var exported = resources.Where(r => r.Type == ModResourceType.FsFile).ToDictionary(r => r.Name);
                 Check(exported.Count == 2, "Expected two exported InitFS modifications");
                 foreach (var pair in new[] { ("test/a.txt", (byte)10), ("test/b.txt", (byte)20) })
@@ -188,6 +333,23 @@ namespace Frosty.Core.Projects
             string back = Path.Combine(directory, "back.fbproject");
             project.SaveAs(back);
             Check(ReopenAndExport(back).SequenceEqual(expected), "Round-tripped plugin mod output differs");
+
+            Type meshHandler = resHandlers[ResourceType.ShaderBlockDepot];
+            resHandlers.Remove(ResourceType.ShaderBlockDepot);
+            string existingMod = Path.Combine(directory, "output.fbmod");
+            try
+            {
+                project.WriteToMod(existingMod, null);
+                throw new Exception("Export accepted a custom delta without its handler");
+            }
+            catch (InvalidDataException error) when (error.Message.Contains("No compatible mod handler"))
+            {
+                Check(File.ReadAllBytes(existingMod).SequenceEqual(expected), "A failed export damaged the previous mod");
+            }
+            finally
+            {
+                resHandlers.Add(ResourceType.ShaderBlockDepot, meshHandler);
+            }
 
             manager.Reset();
             Edit("test/a.txt", 11);
@@ -224,7 +386,7 @@ namespace Frosty.Core.Projects
             }
             catch (InvalidDataException error) when (error.Message.Contains("Missing project handler")) { }
 
-            Console.WriteLine($"Production MeshSet, InitFS and localization handlers, conversion, merge and identical {expected.Length} byte mods passed");
+            Console.WriteLine($"Production MeshSet, InitFS, localization and weapon table handlers, conversion, merge and identical {expected.Length} byte mods passed");
         }
     }
 }

@@ -9,6 +9,7 @@ using System.Text;
 using FrostySdk.Managers.Entries;
 using System.Collections;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace FrostySdk.IO
 {
@@ -129,15 +130,13 @@ namespace FrostySdk.IO
                     if (PI.GetCustomAttribute<IsTransientAttribute>() != null)
                         continue;
 
-                    SB.Append("".PadLeft(TabCount) + "<" + PI.Name + "[AddInfo]" + GetXmlOffset($"_{PI.Name}") + ">");
-
+                    string offset = GetXmlOffset($"_{PI.Name}");
                     object Value = PI.GetValue(Obj);
-                    string Tmp = "";
-
-                    SB.Append(FieldToXml(Value, ref Tmp, TabCount));
-
+                    string info = "";
+                    string content = FieldToXml(Value, ref info, TabCount);
+                    SB.Append("".PadLeft(TabCount) + "<" + PI.Name + info + offset + ">");
+                    SB.Append(content);
                     SB.AppendLine("</" + PI.Name + ">");
-                    SB = SB.Replace("[AddInfo]", Tmp);
                     PopXmlOffset();
                 }
 
@@ -191,11 +190,9 @@ namespace FrostySdk.IO
             {
                 if (FieldType.Namespace == "FrostySdk.Ebx" && FieldType.BaseType != typeof(Enum))
                 {
-                    if (FieldType == typeof(CString)) SB.Append(Value.ToString());
-                    else if (FieldType == typeof(ResourceRef)) SB.Append(Value.ToString());
-                    else if (FieldType == typeof(FileRef)) SB.Append(Value.ToString());
-                    else if (FieldType == typeof(TypeRef)) SB.Append(Value.ToString());
-                    else if (FieldType == typeof(BoxedValueRef)) SB.Append(Value.ToString());
+                    if (FieldType == typeof(CString) || FieldType == typeof(ResourceRef) ||
+                        FieldType == typeof(FileRef) || FieldType == typeof(TypeRef) || FieldType == typeof(BoxedValueRef))
+                        SB.Append(EscapeText(Value.ToString()));
                     else if (FieldType == typeof(PointerRef))
                     {
                         PointerRef Reference = (PointerRef)Value;
@@ -210,7 +207,7 @@ namespace FrostySdk.IO
                             EbxAssetEntry entry = am.GetEbxEntry(Reference.External.FileGuid);
                             if (entry != null)
                             {
-                                SB.Append("[Ebx] " + entry.Name + " [" + Reference.External.ClassGuid + "]");
+                                SB.Append("[Ebx] " + EscapeText(entry.Name) + " [" + Reference.External.ClassGuid + "]");
                             }
                             else
                             {
@@ -242,11 +239,11 @@ namespace FrostySdk.IO
 
                         if (!val.StartsWith("0x"))
                         {
-                            SB.Append(val + " [" + value.ToString("X8") + "]");
+                            SB.Append(EscapeText(val) + " [" + value.ToString("X8") + "]");
                         }
                         else
                         {
-                            SB.Append(val);
+                            SB.Append(EscapeText(val));
                         }
                     }
                     else if (FieldType == typeof(int))
@@ -256,22 +253,25 @@ namespace FrostySdk.IO
 
                         if (!val.StartsWith("0x"))
                         {
-                            SB.Append(val + " [" + value.ToString("X8") + "]");
+                            SB.Append(EscapeText(val) + " [" + value.ToString("X8") + "]");
                         }
                         else
                         {
-                            SB.Append(val);
+                            SB.Append(EscapeText(val));
                         }
                     }
                     else if (FieldType == typeof(ulong)) SB.Append(((ulong)Value).ToString("X16"));
-                    else if (FieldType == typeof(float)) SB.Append(((float)Value).ToString());
-                    else if (FieldType == typeof(double)) SB.Append(((double)Value).ToString());
-                    else SB.Append(Value.ToString());
+                    else if (FieldType == typeof(float)) SB.Append(((float)Value).ToString(CultureInfo.InvariantCulture));
+                    else if (FieldType == typeof(double)) SB.Append(((double)Value).ToString(CultureInfo.InvariantCulture));
+                    else SB.Append(EscapeText(Value.ToString()));
                 }
             }
 
             return SB.ToString();
         }
+
+        private static string EscapeText(string value) =>
+            value?.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
         public void Dispose() => Dispose(true);
 

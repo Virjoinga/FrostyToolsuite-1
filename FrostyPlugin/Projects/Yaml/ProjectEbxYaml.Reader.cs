@@ -55,6 +55,7 @@ namespace Frosty.Core.Projects
             private readonly Dictionary<string, object> instances = new(StringComparer.Ordinal);
             private readonly HashSet<Guid> imports = new();
             private readonly StructSchema structs = new();
+            private readonly Dictionary<string, Type> objectTypes = new(StringComparer.Ordinal);
             private int remaining = MaxNodes;
 
             public EbxAsset ReadGraph(TextReader text)
@@ -69,9 +70,10 @@ namespace Frosty.Core.Projects
                 if (root["schema"].Text(false) != "1")
                     throw root.Error("Unsupported EBX schema, expected 1.");
                 Guid file = root["fileGuid"].GuidValue();
-                var objects = new List<object>();
-                var counts = new List<int>();
                 var records = root["objects"].Sequence;
+                var objects = new List<object>(records.Count);
+                var counts = new List<int>(records.Count);
+                instances.EnsureCapacity(records.Count);
                 var exported = new HashSet<Guid>();
                 foreach (Node record in records)
                 {
@@ -94,7 +96,12 @@ namespace Frosty.Core.Projects
                             && int.TryParse(id.AsSpan(expected.Length + 1), NumberStyles.None, Invariant, out _)))
                             throw record.Error($"Invalid internal instance ID '{id}', expected {expected}.");
                     }
-                    Type type = Resolve(record["type"].Text(), EbxFieldType.Pointer);
+                    string name = record["type"].Text();
+                    if (!objectTypes.TryGetValue(name, out Type type))
+                    {
+                        type = Resolve(name, EbxFieldType.Pointer);
+                        objectTypes.Add(name, type);
+                    }
                     ValidateFields(record["fields"], type);
                     if (instances.ContainsKey(id))
                         throw record.Error($"Duplicate object ID '{id}'.");
@@ -110,6 +117,7 @@ namespace Frosty.Core.Projects
                 var deps = ReadDependencies(root["dependencies"]);
                 EbxAsset asset = EbxGraphAccess.Restore(file, objects, counts, deps);
                 asset.TransientEdit = (bool)Value(root["transientEdit"], typeof(bool));
+                RememberLocalIds(asset, instances.Select(pair => KeyValuePair.Create(pair.Value, pair.Key)));
                 return asset;
             }
 
@@ -125,8 +133,9 @@ namespace Frosty.Core.Projects
                         Guid file = entry.GuidValue();
                         if (!imports.Contains(file) || untracked.Contains(file))
                             throw entry.Error($"Dependency {file} has no matching tracked pointer. Remove it or mark it supplemental.");
+                        if (!tracked.Add(file))
+                            throw entry.Error($"Duplicate dependency {file}.");
                         dependencies.Add(file);
-                        tracked.Add(file);
                     }
                     else if (entry.Map.ContainsKey("supplemental"))
                     {
@@ -134,6 +143,8 @@ namespace Frosty.Core.Projects
                         Guid file = entry["supplemental"].GuidValue();
                         if (imports.Contains(file))
                             throw entry.Error($"External target {file} must be an ordinary dependency.");
+                        if (!tracked.Add(file))
+                            throw entry.Error($"Duplicate dependency {file}.");
                         dependencies.Add(file);
                     }
                     else

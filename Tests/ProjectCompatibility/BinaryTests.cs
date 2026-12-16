@@ -136,6 +136,7 @@ namespace Frosty.Core.Projects
                 var strict = new SingleFileProjectStorage(strictConversion: true);
                 active.Assets[2].OriginalSize = 5;
                 Reject<InvalidDataException>(() => strict.Write(target, active, true));
+                Reject<InvalidDataException>(() => store.Write(target, active, false));
                 active.Assets[2].OriginalSize = 0;
                 active.Assets[1].AddedMeta = new byte[15];
                 Reject<InvalidDataException>(() => store.Write(source, active, false));
@@ -150,6 +151,13 @@ namespace Frosty.Core.Projects
                 File.WriteAllText(source + ".bak", "personal backup");
                 store.Write(source, active, false);
                 Check(File.ReadAllText(source + ".bak") == "personal backup", "Unrelated backup overwritten");
+                var timestamp = File.GetLastWriteTimeUtc(source);
+                byte[] changed = File.ReadAllBytes(source);
+                changed[^1] ^= 1;
+                File.WriteAllBytes(source, changed);
+                File.SetLastWriteTimeUtc(source, timestamp);
+                Reject<IOException>(() => store.Write(source, active, false));
+                Check(File.ReadAllBytes(source).SequenceEqual(changed), "Same-size external edit overwritten");
                 File.AppendAllText(source, "external");
                 Reject<IOException>(() => store.Write(source, active, false));
 
@@ -157,6 +165,9 @@ namespace Frosty.Core.Projects
                     var res = active.Assets[1];
                     res.Custom = true;
                     res.Hash = Sha1.Zero;
+                    res.CustomDependencies.Add(Guid.NewGuid());
+                    Reject<InvalidDataException>(() => store.Write(target, active, false));
+                    res.CustomDependencies.Clear();
                     var chunk = active.Assets[2];
                     chunk.Data = null;
                     active.Sections.Add(new ProjectSection("fs", 17, "fs\0\0\0\0\0"u8.ToArray()));

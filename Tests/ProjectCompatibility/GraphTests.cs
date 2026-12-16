@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Xml.Linq;
 
@@ -22,6 +23,7 @@ namespace Frosty.Core.Projects
             RoundTripSkeleton();
             XmlExport();
             References();
+            DetachedRoots();
             DuplicateIndices();
             BoxedValues();
             RejectInvalidDocuments();
@@ -30,6 +32,7 @@ namespace Frosty.Core.Projects
         public static void RunPvz1()
         {
             Check(ProfilesLibrary.ProfileName == "PVZ.Main_Win64_Retail", "Expected PVZ1 SDK.");
+            OrdinaryBinaryOrder();
             dynamic root = TypeLibrary.CreateObject("BattlepackPoolList");
             dynamic child = TypeLibrary.CreateObject("BattlepackPool");
             root.Name = new CString("refs");
@@ -129,16 +132,57 @@ namespace Frosty.Core.Projects
                 return stream.ToArray();
             }
             dynamic skeleton = TypeLibrary.CreateObject("SkeletonAsset");
+            const string boneName = "root<&>[AddInfo]";
             skeleton.Name = new CString("Gameplay/Example");
-            skeleton.BoneNames.Add(new CString("root"));
+            skeleton.BoneNames.Add(new CString(boneName));
+            skeleton.BoneNameHashes.Add(0x01234567u);
+            skeleton.Hierarchy.Add(-1);
+            dynamic pose = TypeLibrary.CreateObject("LinearTransform");
+            pose.trans.x = 1.25f;
+            pose.trans.y = -2.5f;
+            skeleton.LocalPose.Add(pose);
             var asset = new EbxAsset((object)skeleton);
-            byte[] baseline = Export(asset);
-            XDocument xml = XDocument.Load(new MemoryStream(baseline));
-            Check((string)xml.Root.Attribute("Guid") == asset.FileGuid.ToString()
-                && xml.Root.Element("SkeletonAsset")?.Element("BoneNames")?.Element("member")?.Value == "root",
-                "Unexpected XML skeleton export.");
-            Check(Export(ProjectEbxYaml.Read(ProjectEbxYaml.Write(asset))).SequenceEqual(baseline),
-                "XML export changed after EBX graph round trip.");
+            var previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+                byte[] baseline = Export(asset);
+                XDocument xml = XDocument.Load(new MemoryStream(baseline));
+                XElement source = xml.Root.Element("SkeletonAsset");
+                Check((string)xml.Root.Attribute("Guid") == asset.FileGuid.ToString()
+                    && source?.Element("BoneNames")?.Element("member")?.Value == boneName
+                    && source.Descendants("trans").Single().Element("Vec3")?.Element("x")?.Value == "1.25",
+                    "Unexpected XML skeleton export.");
+                Check(Export(ProjectEbxYaml.Read(ProjectEbxYaml.Write(asset))).SequenceEqual(baseline),
+                    "XML export changed after EBX graph round trip.");
+
+                var assembly = Assembly.LoadFrom(Path.Combine(AppContext.BaseDirectory, "Plugins", "SkeletonImportFromXmlPlugin.dll"));
+                var importer = assembly.GetType("SkeletonImportFromXmlPlugin.SkeletonXmlImporter", throwOnError: true)
+                    .GetMethod("Apply", BindingFlags.Static | BindingFlags.NonPublic)
+                    .CreateDelegate<Action<XElement, EbxAsset, Action<string>>>();
+                var imported = new EbxAsset((object)TypeLibrary.CreateObject("SkeletonAsset"));
+                Guid importedGuid = imported.FileGuid;
+                Guid importedRootGuid = imported.RootInstanceGuid;
+                // Cover labels from the game's hash table and pre-existing comma-decimal exports.
+                var legacyXml = new XElement(source);
+                legacyXml.Element("BoneNameHashes").Element("member").Value = "root & stem [01234567]";
+                legacyXml.Element("Hierarchy").Element("member").Value = "invalid [FFFFFFFF]";
+                legacyXml.Descendants("trans").Single().Element("Vec3").Element("x").Value = "1,25";
+                importer(legacyXml, imported, _ => { });
+                dynamic copy = imported.RootObject;
+                Check(imported.FileGuid == importedGuid && imported.RootInstanceGuid == importedRootGuid &&
+                    (string)copy.Name == "Gameplay/Example" &&
+                    ((List<CString>)copy.BoneNames).Select(name => (string)name).SequenceEqual([boneName]) &&
+                    ((List<uint>)copy.BoneNameHashes).SequenceEqual([0x01234567u]) &&
+                    ((List<int>)copy.Hierarchy).SequenceEqual([-1]) &&
+                    (float)copy.LocalPose[0].trans.x == 1.25f &&
+                    (float)copy.LocalPose[0].trans.y == -2.5f,
+                    "Standalone XML import changed skeleton data or destination identity.");
+                byte[] importedXml = Export(imported);
+                Check(Export(ProjectEbxYaml.Read(ProjectEbxYaml.Write(imported))).SequenceEqual(importedXml),
+                    "Folder persistence changed a skeleton imported by the XML plugin.");
+            }
+            finally { CultureInfo.CurrentCulture = previousCulture; }
         }
 
         private static void RoundTripSkeleton()
@@ -159,12 +203,17 @@ namespace Frosty.Core.Projects
             var asset = new EbxAsset((object)skeleton) { TransientEdit = true };
 
             var watch = Stopwatch.StartNew();
+            long before = GC.GetAllocatedBytesForCurrentThread();
             byte[] bytes = ProjectEbxYaml.Write(asset);
             long writeMs = watch.ElapsedMilliseconds;
+            long writeBytes = GC.GetAllocatedBytesForCurrentThread() - before;
             watch.Restart();
+            before = GC.GetAllocatedBytesForCurrentThread();
             EbxAsset loaded = ProjectEbxYaml.Read(bytes);
             long readMs = watch.ElapsedMilliseconds;
-            Console.WriteLine($"EBX YAML 100,000 Int32 values: {bytes.Length} bytes, write {writeMs} ms, read {readMs} ms");
+            long readBytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            Console.WriteLine($"EBX YAML 100,000 Int32 values: {bytes.Length} bytes, " +
+                $"write {writeMs} ms / {writeBytes} bytes allocated, read {readMs} ms / {readBytes} bytes allocated");
             dynamic copy = loaded.RootObject;
             Check(loaded.TransientEdit && loaded.FileGuid == asset.FileGuid && loaded.RootInstanceGuid == asset.RootInstanceGuid,
                 "File or root identity changed.");
@@ -187,6 +236,65 @@ namespace Frosty.Core.Projects
             Check((string)reloaded.BoneNames[1] == "external", "External string edit ignored.");
         }
 
+        private static void OrdinaryBinaryOrder()
+        {
+            // Large type groups expose the unstable same-type sort that changed
+            // detached instances after merging Repairville into a single file.
+            dynamic root = TypeLibrary.CreateObject("BattlepackPoolList");
+            root.Name = new CString("ordered");
+            var graph = new EbxAsset((object)root);
+            for (int i = 1; i <= 40; i++)
+            {
+                dynamic node = TypeLibrary.CreateObject("BattlepackPool");
+                node.Name = new CString("detached" + i);
+                node.SetInstanceGuid(new AssetClassGuid(i));
+                graph.AddObject(node);
+            }
+            graph = EbxGraphAccess.Restore(graph.FileGuid, graph.Objects, new int[41], []);
+            var state = new ProjectState
+            {
+                Profile = ProfilesLibrary.ProfileName,
+                Assets = { new ProjectAsset { Kind = "ebx", Name = "ordered", Id = graph.FileGuid, Added = true, Graph = graph } }
+            };
+            var dir = Directory.CreateTempSubdirectory("frosty-order-");
+            try
+            {
+                string path = Path.Combine(dir.FullName, "ordered.fbproject");
+                var storage = new SingleFileProjectStorage();
+                storage.Write(path, state, true);
+                var before = File.ReadAllBytes(path);
+                var restored = storage.Read(path);
+                var names = restored.Assets.Single().Graph.Objects.Skip(1).Select(o => (string)((dynamic)o).Name);
+                Check(names.SequenceEqual(Enumerable.Range(1, 40).Select(i => "detached" + i)),
+                    "Ordinary binary save reordered same-type detached objects.");
+                storage.Write(path, restored, false);
+                Check(before.SequenceEqual(File.ReadAllBytes(path)), "Binary object order drifted on repeated save.");
+            }
+            finally { dir.Delete(true); }
+        }
+
+        private static void DetachedRoots()
+        {
+            var graph = new EbxAsset(TypeLibrary.CreateObject("SkeletonAsset"));
+            for (int i = 1; i <= 2; i++)
+            {
+                dynamic node = TypeLibrary.CreateObject("SkeletonAsset");
+                node.Name = new CString("root" + i);
+                node.SetInstanceGuid(new AssetClassGuid(i));
+                graph.AddObject(node);
+            }
+            var objects = graph.Objects.ToArray();
+            graph = EbxGraphAccess.Restore(graph.FileGuid, objects, [0, 0, 0], []);
+            object[] order = [objects[0], objects[2], objects[1]];
+            var reordered = EbxGraphAccess.Restore(graph.FileGuid, order, [0, 0, 0], []);
+            var decoded = ProjectEbxYaml.Read(ProjectEbxYaml.Write(reordered));
+            BinaryGraphVerifier.Verify(graph, decoded, order);
+            ((dynamic)decoded.Objects.Last()).Name = new CString("changed");
+            try { BinaryGraphVerifier.Verify(graph, decoded, order); }
+            catch (InvalidDataException) { return; }
+            throw new InvalidOperationException("Accepted a changed detached root.");
+        }
+
         private static void References()
         {
             dynamic a = TypeLibrary.CreateObject("Achievement");
@@ -201,7 +309,8 @@ namespace Frosty.Core.Projects
             Guid file = Guid.NewGuid(), instance = Guid.NewGuid();
             b.OriginData = new PointerRef(new EbxImportReference { FileGuid = file, ClassGuid = instance });
             asset.AddDependency(file);
-            asset.AddDependency(Guid.NewGuid());
+            Guid supplemental = Guid.NewGuid();
+            asset.AddDependency(supplemental);
             byte[] bytes = ProjectEbxYaml.Write(asset);
             EbxAsset loaded = ProjectEbxYaml.Read(bytes);
             var nodes = loaded.Objects.ToArray();
@@ -217,6 +326,11 @@ namespace Frosty.Core.Projects
                 asset.Dependencies.SequenceEqual(loaded.Dependencies), "External reference or dependencies changed.");
             string yaml = Encoding.UTF8.GetString(bytes);
             Reject(yaml.Replace("ref: \"i:42\"", "ref: \"i:999\""));
+            foreach (string entry in new[] { $"- \"{file}\"", $"- supplemental: \"{supplemental}\"" })
+            {
+                string line = yaml.Split('\n').Single(line => line.TrimStart() == entry);
+                Reject(yaml.Replace(line, $"{line}\n{line}"));
+            }
             Guid replacement = Guid.NewGuid();
             Reject(yaml.Replace($"file: \"{file}\"", $"file: \"{replacement}\""));
             EbxAsset edited = ProjectEbxYaml.Read(Encoding.UTF8.GetBytes(yaml.Replace(file.ToString(), replacement.ToString())));
@@ -253,6 +367,25 @@ namespace Frosty.Core.Projects
             Reject(yaml.Replace("i:7:2", "i:7"));
             Reject(yaml.Replace("i:7:2", "e:" + asset.RootInstanceGuid));
             Reject(yaml.Replace("refs: 1", "refs: -1"));
+
+            const string retainedId = "i:7:29";
+            loaded = ProjectEbxYaml.Read(Encoding.UTF8.GetBytes(yaml.Replace("i:7:2", retainedId)));
+            Check(Encoding.UTF8.GetString(ProjectEbxYaml.Write(loaded)).Contains($"id: \"{retainedId}\""),
+                "A persisted local ID was rewritten.");
+            first = loaded.RootObject;
+            loaded.RemoveObject((object)first.PS4Data.Internal);
+            dynamic replacement = TypeLibrary.CreateObject("Achievement");
+            replacement.SetInstanceGuid(new AssetClassGuid(7));
+            loaded.AddObject(replacement);
+            first.PS4Data = new PointerRef((object)replacement);
+            byte[] edited = ProjectEbxYaml.Write(loaded);
+            Check(Encoding.UTF8.GetString(edited).Contains($"ref: \"{retainedId}\""),
+                "Changing a different object rewrote a surviving pointer's local ID.");
+            var editedGraph = ProjectEbxYaml.Read(edited);
+            dynamic editedRoot = editedGraph.RootObject;
+            Check(ReferenceEquals(editedRoot.XboxOneData.Internal, editedGraph.Objects.ElementAt(1)) &&
+                ReferenceEquals(editedRoot.PS4Data.Internal, editedGraph.Objects.ElementAt(2)) &&
+                edited.SequenceEqual(ProjectEbxYaml.Write(editedGraph)), "Editing duplicate local indices changed identity.");
         }
 
         private static void BoxedValues()

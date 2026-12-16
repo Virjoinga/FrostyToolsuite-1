@@ -53,27 +53,86 @@ namespace FrostyEditor.Windows
                 name = name.Replace(invalid, '_');
 
             string directory = Path.Combine(RecoveryRoot, name + "-" + key);
-            int slots = Math.Max(1, Config.Get("AutosaveMaxCount", 10));
-            if (label == null && m_saveIndex == 0 && Directory.Exists(directory))
+            string slot;
+            if (label == null)
             {
-                // Resume after the most recent slot rather than overwriting the only good
-                // snapshot each time the application restarts.
-                string latest = Directory.EnumerateFileSystemEntries(directory, "Snapshot-*")
-                    .Where(p => m_project.Format == ProjectFormat.SingleFile
-                        ? p.EndsWith(".fbproject", StringComparison.OrdinalIgnoreCase)
-                        : Directory.Exists(p))
-                    .OrderByDescending(File.GetLastWriteTimeUtc)
-                    .FirstOrDefault();
-                if (latest != null && int.TryParse(Path.GetFileNameWithoutExtension(latest).Substring(9), out int index)
-                    && index > 0)
-                    m_saveIndex = index % slots;
+                int slots = Math.Max(1, Config.Get("AutosaveMaxCount", 10));
+                int index = (m_nextSnapshotSlot ?? LastSnapshotSlot(directory, m_project.Format)) % slots;
+                slot = "Snapshot-" + (index + 1).ToString("D3");
+                // A corrupt or locked snapshot must not block every subsequent autosave.
+                m_nextSnapshotSlot = (index + 1) % slots;
+                if (m_project.Format == ProjectFormat.Folder && Directory.Exists(directory))
+                {
+                    // Reuse the latest replacement after a failed slot was preserved.
+                    string replacement = Directory.EnumerateDirectories(directory, slot + "-*")
+                        .Where(path => SnapshotSlotNumber(path) == index + 1 &&
+                            File.Exists(Path.Combine(path, "project.yaml")))
+                        .OrderByDescending(File.GetLastWriteTimeUtc)
+                        .FirstOrDefault();
+                    if (replacement != null)
+                        slot = Path.GetFileName(replacement);
+                }
+            }
+            else
+            {
+                slot = label + "-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff");
             }
 
-            string slot = label != null ? label + "-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")
-                : "Snapshot-" + (m_saveIndex % slots + 1).ToString("D3");
             return m_project.Format == ProjectFormat.SingleFile
                 ? Path.Combine(directory, slot + ".fbproject")
                 : Path.Combine(directory, slot, "project.yaml");
+        }
+
+        private static int LastSnapshotSlot(string directory, ProjectFormat format)
+        {
+            if (!Directory.Exists(directory))
+                return 0;
+
+            // Resume after the most recent slot rather than overwriting the only good
+            // snapshot each time the application restarts.
+            foreach (string path in Directory.EnumerateFileSystemEntries(directory, "Snapshot-*")
+                .Where(path => format == ProjectFormat.SingleFile
+                    ? path.EndsWith(".fbproject", StringComparison.OrdinalIgnoreCase) && File.Exists(path)
+                    : File.Exists(Path.Combine(path, "project.yaml")))
+                .OrderByDescending(File.GetLastWriteTimeUtc))
+            {
+                int slot = SnapshotSlotNumber(path);
+                if (slot > 0)
+                    return slot;
+            }
+            return 0;
+        }
+
+        private static int SnapshotSlotNumber(string path)
+        {
+            string[] name = Path.GetFileNameWithoutExtension(path).Split('-', 3);
+            return name.Length >= 2 && string.Equals(name[0], "Snapshot", StringComparison.OrdinalIgnoreCase) &&
+                (name.Length == 2 || Guid.TryParseExact(name[2], "N", out _)) &&
+                int.TryParse(name[1], out int slot) && slot > 0 ? slot : 0;
+        }
+
+        private static string ReplacementSnapshotPath(string path)
+        {
+            string slotPath = Path.GetDirectoryName(path);
+            return Path.Combine(Path.GetDirectoryName(slotPath),
+                $"Snapshot-{SnapshotSlotNumber(slotPath):D3}-{Guid.NewGuid():N}", "project.yaml");
+        }
+
+        private static void RecordSnapshotWrite(string path)
+        {
+            if (!string.Equals(Path.GetFileName(path), "project.yaml", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            // Incremental saves may only replace files deep inside the snapshot and
+            // leave the root timestamp unchanged. Keep rotation accurate on restart.
+            try
+            {
+                Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(path), DateTime.UtcNow);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                App.Logger.LogWarning("Could not record recovery snapshot time for {0}. {1}", path, ex.Message);
+            }
         }
 
         private void Autosave_Tick(object sender, EventArgs e)
@@ -90,8 +149,22 @@ namespace FrostyEditor.Windows
             try
             {
                 string path = SnapshotPath();
-                RunProjectTask("Saving recovery snapshot", path, () => m_project.Save(path, false));
-                m_saveIndex++;
+                RunProjectTask("Saving recovery snapshot", path, () =>
+                {
+                    bool occupiedFolder = m_project.Format == ProjectFormat.Folder &&
+                        Directory.Exists(Path.GetDirectoryName(path));
+                    try
+                    {
+                        m_project.Save(path, false);
+                    }
+                    catch (Exception ex) when (occupiedFolder && ex is (InvalidDataException or IOException))
+                    {
+                        App.Logger.LogWarning("Could not reuse recovery snapshot {0}. Saving a separate copy. {1}", path, ex.Message);
+                        path = ReplacementSnapshotPath(path);
+                        m_project.Save(path, false);
+                    }
+                });
+                RecordSnapshotWrite(path);
                 App.Logger.Log("Project autosaved to {0}", path);
             }
             catch (Exception ex)
@@ -114,7 +187,7 @@ namespace FrostyEditor.Windows
                 RunProjectTask("Saving recovery copy", path, () => m_project.Save(path, false));
                 App.Logger.Log("Saved recovery copy to {0}", path);
                 FrostyMessageBox.Show($"Saved a copy of your in-memory edits at {path}\n\n" +
-                    "Use File → Recover Autosave to open this copy.", "Recovery copy saved");
+                    "Press Ctrl+Shift+O to open this copy.", "Recovery copy saved");
             });
         }
 
@@ -150,14 +223,17 @@ namespace FrostyEditor.Windows
         private void WatchProject()
         {
             StopWatching();
-            if (m_project.Format != ProjectFormat.Folder || string.IsNullOrEmpty(m_project.Filename))
+            if (string.IsNullOrEmpty(m_project.Filename))
                 return;
 
             try
             {
+                bool folder = m_project.Format == ProjectFormat.Folder;
+                string filename = Path.GetFileName(m_project.Filename);
                 var watcher = new FileSystemWatcher(Path.GetDirectoryName(m_project.Filename))
                 {
-                    IncludeSubdirectories = true,
+                    Filter = folder ? "*" : filename,
+                    IncludeSubdirectories = folder,
                     NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size
                 };
 
@@ -175,13 +251,15 @@ namespace FrostyEditor.Windows
                         watcher.EnableRaisingEvents = false;
                         m_externalChanges = true;
                         UpdateWindowTitle();
-                        App.NotificationManager.Show("Project changed on disk. Choose File → Reload Project to review.");
+                        App.NotificationManager.Show("Project changed on disk. Press Ctrl+Shift+R to reload.");
                     });
                 }
 
                 void ProjectFileChanged(object sender, FileSystemEventArgs e)
                 {
-                    if (Managed(e.Name) || (e is RenamedEventArgs renamed && Managed(renamed.OldName)))
+                    bool AffectsProject(string name) => folder ? Managed(name) :
+                        string.Equals(name, filename, StringComparison.OrdinalIgnoreCase);
+                    if (AffectsProject(e.Name) || (e is RenamedEventArgs renamed && AffectsProject(renamed.OldName)))
                         Notify();
                 }
 

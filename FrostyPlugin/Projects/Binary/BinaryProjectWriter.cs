@@ -138,7 +138,7 @@ namespace Frosty.Core.Projects
             {
                 try
                 {
-                    if (m_strictConversion)
+                    if (m_strictConversion || asset.HasData)
                         CheckMetadata(asset);
                     if (asset.RemovedBundles.Count != 0)
                         throw new InvalidDataException("Bundle removals cannot be represented in .fbproject.");
@@ -210,13 +210,16 @@ namespace Frosty.Core.Projects
                 throw new InvalidDataException("Expected an EBX graph with a root object.");
 
             using var stream = new MemoryStream();
-            using (var writer = EbxBaseWriter.CreateProjectWriter(stream, EbxWriteFlags.IncludeTransient, leaveOpen: true))
-                writer.WriteAsset(asset.Graph);
+            var flags = EbxWriteFlags.IncludeTransient | EbxWriteFlags.PreserveProjectOrder;
+            if (m_strictConversion)
+                flags |= EbxWriteFlags.DoNotSort;
+            using var writer = EbxBaseWriter.CreateProjectWriter(stream, flags, leaveOpen: true);
+            writer.WriteAsset(asset.Graph);
 
             if (m_strictConversion)
             {
                 EbxAsset roundTrip = BinaryProjectReader.DecodeGraph(stream.ToArray(), m_fileSystem);
-                BinaryGraphVerifier.Verify(asset.Graph, roundTrip);
+                BinaryGraphVerifier.Verify(asset.Graph, roundTrip, writer.WrittenObjects);
             }
             Write(checked((int)stream.Length));
             stream.WriteTo(BaseStream);

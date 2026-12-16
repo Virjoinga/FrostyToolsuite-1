@@ -17,10 +17,16 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          submodules: recursive
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Build complete solution and run native regressions
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./Tests/Build-Windows.ps1
       - name: Build editor and project plugins
+        if: runner.os == 'Linux'
         shell: pwsh
         run: |
           foreach ($p in @(
@@ -29,12 +35,14 @@ jobs:
             "Plugins/BlueprintEditorPlugin/BlueprintEditorPlugin",
             "Plugins/MeshSetPlugin/MeshSetPlugin",
             "Plugins/TestPlugin/TestPlugin",
+            "Plugins/SkeletonImportFromXmlPlugin/SkeletonImportFromXmlPlugin",
             "Plugins/FsLocalizationPlugin/FsLocalizationPlugin"
           )) {
             dotnet build "$p.csproj" -m:1 -c "Release - Final" -p:Platform=x64 -p:EnableWindowsTargeting=true "-p:SolutionDir=$pwd/"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
       - name: Run project tests and SDK sweeps
+        if: runner.os == 'Linux'
         shell: pwsh
         run: |
           dotnet run --project Tests/ProjectCompatibility -c Release -- --sweep

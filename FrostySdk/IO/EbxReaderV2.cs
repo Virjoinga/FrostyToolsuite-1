@@ -180,6 +180,8 @@ namespace FrostySdk.IO
             {
                 Guid key = classGuids[inst.ClassRef];
                 Type objType = EbxClass.IsSharedTypeDescriptorKey(key) ? TypeLibrary.GetType(key) : ParseClass(ClassTypes[inst.ClassRef]);
+                if (objType == null && inst.Count != 0)
+                    throw new InvalidDataException($"SDK {ProfilesLibrary.SDKFilename} cannot resolve type {key} (name hash 0x{ClassTypes[inst.ClassRef].NameHash:X8}) in EBX {fileGuid}.");
                 for (int i = 0; i < inst.Count; i++)
                 {
                     objects.Add(TypeLibrary.CreateObject(objType));

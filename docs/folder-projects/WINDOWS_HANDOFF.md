@@ -1,6 +1,6 @@
 # Windows handoff for dual-format Frosty projects
 
-**Start here.** The feature is implemented and has passed Linux cross-builds and headless regression tests. Windows release approval is still open. Use a fresh checkout, keep an unmodified comparison build, and test on copies. Leave `1.0.7` untouched.
+**Historical cloud handoff.** See the [Windows audit](FINAL_AUDIT.md) for current results. The following instructions describe the state at transfer. The feature is implemented and has passed Linux cross-builds and headless regression tests. Windows release approval is still open. Use a fresh checkout, keep an unmodified comparison build, and test on copies. Leave `1.0.7` untouched.
 
 | Reference | Value |
 |---|---|

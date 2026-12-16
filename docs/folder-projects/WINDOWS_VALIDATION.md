@@ -1,6 +1,6 @@
 # Windows editor acceptance checks
 
-These are pending integration checks. A successful cross-build or portable codec test does not exercise WPF, native codecs or an installed game. Record results by exact commit, Windows build, SDK and runtime, game profile and game head, plugin versions, case, result, elapsed time and log location. Keep all inputs and outputs private.
+Use this as the release checklist. [Local Windows results](TESTING.md#native-windows-results) and the [compatibility matrix](COMPATIBILITY_MATRIX.md) distinguish executed tests from outstanding interactive checks. A successful cross-build or portable codec test does not exercise WPF, native codecs or an installed game. Record results by exact commit, Windows build, SDK and runtime, game profile and game head, plugin versions, case, result, elapsed time and log location. Keep all inputs and outputs private.
 
 ## Preparation
 

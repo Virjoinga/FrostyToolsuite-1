@@ -111,7 +111,15 @@ namespace Frosty.Core.Projects
                     File.WriteAllBytes(path, bytes);
                     if (store.Probe(path) != null || LegacyProjectReader.Probe(path) != "game")
                         throw new InvalidOperationException($"Incorrect DB routing v{v}.");
-                    var state = LegacyProjectReader.Read(path, null);
+                    var state = store.Read(path, true);
+                    File.AppendAllText(path, "external");
+                    try
+                    {
+                        store.Write(path, state, false);
+                        throw new InvalidOperationException($"External DB change overwritten for v{v}.");
+                    }
+                    catch (IOException) { }
+                    File.WriteAllBytes(path, bytes);
                     var chunk = state.Assets.Single(a => a.Kind == "chunk");
                     var res = state.Assets.Single(a => a.Kind == "res");
                     if (state.CreatedTicks != 123 || state.ModifiedTicks != 456 || state.GameVersion != uint.MaxValue ||

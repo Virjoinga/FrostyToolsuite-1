@@ -18,7 +18,12 @@ namespace Frosty.Core.Projects
         private const string Sidecar = ".meta.yaml";
         private string m_root;
         private Dictionary<string, string> m_baseline;
+        private IReadOnlyDictionary<string, string> m_graphDigests;
         private long m_modifiedTicks;
+
+        private bool IsOpenRoot(ProjectPathMap paths) =>
+            m_baseline != null && string.Equals(paths.Root, m_root,
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
         private static string AssetStem(ProjectAsset a) => a.Kind switch
         {
@@ -95,7 +100,7 @@ namespace Frosty.Core.Projects
         internal void CheckForExternalChanges(string path)
         {
             var paths = new ProjectPathMap(path);
-            if (paths.Root != m_root || m_baseline == null)
+            if (!IsOpenRoot(paths))
                 throw new IOException("Reopen the folder project to check its current contents.");
             using var tx = new FolderSaveTransaction(paths, m_baseline);
             tx.CheckInventory();
@@ -215,6 +220,7 @@ namespace Frosty.Core.Projects
                 m_root = paths.Root;
                 m_modifiedTicks = state.ModifiedTicks;
                 m_baseline = hashes;
+                m_graphDigests = null;
                 return state;
             }
             catch (Exception ex)
@@ -342,9 +348,9 @@ namespace Frosty.Core.Projects
         public void Write(string path, ProjectState state, bool saveAs)
         {
             var paths = new ProjectPathMap(path);
-            bool existing = paths.Root == m_root && m_baseline != null;
+            bool existing = IsOpenRoot(paths);
             var baseline = existing ? m_baseline : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            using var tx = new FolderSaveTransaction(paths, baseline);
+            using var tx = new FolderSaveTransaction(paths, baseline, existing ? m_graphDigests : null);
             if (!existing && File.Exists(paths.Resolve(Manifest)))
                 throw new IOException($"A project already exists at '{path}'. Select a different folder.");
             tx.CheckInventory();
@@ -444,6 +450,7 @@ namespace Frosty.Core.Projects
             m_modifiedTicks = validated.ModifiedTicks;
             m_root = paths.Root;
             m_baseline = tx.Next;
+            m_graphDigests = tx.NextGraphDigests;
         }
 
         private static void CreateGitFile(string path, string content)

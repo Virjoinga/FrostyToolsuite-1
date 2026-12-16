@@ -19,7 +19,7 @@ namespace FrostyEditor.Windows
         private readonly DispatcherTimer m_autoSaveTimer = new DispatcherTimer(DispatcherPriority.Background);
         private FileSystemWatcher m_projectWatcher;
         private Guid m_sessionId = Guid.NewGuid();
-        private int m_saveIndex;
+        private int? m_nextSnapshotSlot;
         private bool m_projectBusy;
         private bool m_recovering;
         private bool m_externalChanges;
@@ -74,7 +74,6 @@ namespace FrostyEditor.Windows
                 if (m_externalChanges)
                     Title += " [Changed on disk]";
             }
-            reloadMenuItem.IsEnabled = !string.IsNullOrEmpty(m_project.Filename);
         }
 
         private void NewFolderProject_Click(object sender, RoutedEventArgs e) => NewProject(ProjectFormat.Folder);
@@ -97,7 +96,7 @@ namespace FrostyEditor.Windows
         {
             m_project = project;
             m_sessionId = Guid.NewGuid();
-            m_saveIndex = 0;
+            m_nextSnapshotSlot = null;
             m_recovering = recovering;
             m_externalChanges = false;
             ResetItemsSources();
@@ -213,6 +212,8 @@ namespace FrostyEditor.Windows
                     RunProjectTask("Saving Project", target, Persist);
                 m_externalChanges = false;
                 m_recovering = false;
+                if (select)
+                    m_nextSnapshotSlot = null;
             }
             finally
             {
@@ -236,7 +237,7 @@ namespace FrostyEditor.Windows
 
             string message = $"Save changes to {m_project.DisplayName}?";
             if (m_externalChanges)
-                message += "\n\nFiles may have changed on disk. To preserve both versions, cancel and choose File → Save Recovery Copy. Choose No to discard unsaved edits.";
+                message += "\n\nFiles may have changed on disk. To preserve both versions, cancel and press Ctrl+Shift+K to save a recovery copy. Choose No to discard unsaved edits.";
             MessageBoxResult answer = FrostyMessageBox.Show(message, "Frosty Editor", MessageBoxButton.YesNoCancel);
             if (answer == MessageBoxResult.Yes && !SaveProject(false, isSilent))
                 return MessageBoxResult.Cancel;
@@ -269,7 +270,7 @@ namespace FrostyEditor.Windows
             });
         }
 
-        void IProjectMergeHost.ImportProject(string path, bool overwrite)
+        public void ImportProject(string path, bool overwrite)
         {
             ProjectOperation("Project import failed", () =>
             {
@@ -289,7 +290,7 @@ namespace FrostyEditor.Windows
                 return false;
             return !m_externalChanges || FrostyMessageBox.Show(
                 "Files may have changed on disk. Continue only if the project still matches the saved files? " +
-                "To keep local edits first choose File → Save Recovery Copy, then Reload Project.",
+                "Press Ctrl+Shift+K to save a recovery copy of local edits, then Ctrl+Shift+R to reload.",
                 "Check project before export", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
         }
 

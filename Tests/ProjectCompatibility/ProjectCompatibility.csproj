@@ -14,9 +14,9 @@
     <PackageReference Include="HashifyNET" Version="7.1.1" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <Content Include="$(EditorOutput)/Plugins/MeshSetPlugin.dll;$(EditorOutput)/Plugins/TestPlugin.dll;$(EditorOutput)/Plugins/FsLocalizationPlugin.dll"
+    <Content Include="$(EditorOutput)/Plugins/MeshSetPlugin.dll;$(EditorOutput)/Plugins/TestPlugin.dll;$(EditorOutput)/Plugins/FsLocalizationPlugin.dll;$(EditorOutput)/Plugins/SkeletonImportFromXmlPlugin.dll"
              Link="Plugins/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../../FrostyModSupport/ThirdParty/liblz4.so.1.8.0.dll" Condition="'$(OS)' == 'Windows_NT'"
+    <Content Include="../../FrostyModSupport/ThirdParty/liblz4.so.1.8.0.dll;../../FrostyModSupport/ThirdParty/zlibwapi.dll;../../FrostyModSupport/ThirdParty/libzstd*.dll" Condition="'$(OS)' == 'Windows_NT'"
              Link="thirdparty/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../FrostySdk/Profiles/PVZ1SDK.dll;../../FrostySdk/Profiles/PVZ2SDK.dll;../../FrostySdk/Profiles/PVZ3SDK.dll"
              Link="Profiles/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

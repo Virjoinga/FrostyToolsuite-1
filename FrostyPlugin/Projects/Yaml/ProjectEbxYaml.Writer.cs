@@ -19,6 +19,7 @@ namespace Frosty.Core.Projects
             private readonly Dictionary<object, string> ids = new(ReferenceEqualityComparer.Instance);
             private readonly HashSet<Guid> imports = new();
             private readonly StructSchema structs = new();
+            private readonly Dictionary<Type, string> objectTypes = new();
             private int remaining = MaxNodes;
             private int depth;
 
@@ -33,25 +34,7 @@ namespace Frosty.Core.Projects
                 var objects = asset.Objects.ToList();
                 if (objects.Count == 0)
                     throw new InvalidDataException("EBX has no root object.");
-                var used = new HashSet<string>(StringComparer.Ordinal);
-                var indices = new List<int>(objects.Count);
-                foreach (dynamic instance in objects)
-                {
-                    AssetClassGuid identity = instance.GetInstanceGuid();
-                    string id = identity.IsExported ? "e:" + identity.ExportedGuid
-                        : "i:" + identity.InternalId.ToString(Invariant);
-                    if (!used.Add(id))
-                    {
-                        if (identity.IsExported)
-                            throw new InvalidDataException($"Duplicate exported EBX instance {id}.");
-                        // IDs can be reused when objects are removed and a new object is appended.
-                        id += ":" + indices.Count.ToString(Invariant);
-                        used.Add(id);
-                    }
-                    if (!ids.TryAdd((object)instance, id))
-                        throw new InvalidDataException($"Repeated object in EBX instance table at {id}.");
-                    indices.Add(identity.InternalId);
-                }
+                int[] indices = AssignIds(asset, objects);
 
                 emitter.Emit(new StreamStart());
                 emitter.Emit(new DocumentStart());
@@ -64,9 +47,13 @@ namespace Frosty.Core.Projects
                 {
                     object instance = objects[i];
                     Type type = instance.GetType();
-                    string name = SdkName(type);
-                    if (Resolve(name, EbxFieldType.Pointer) != type)
-                        throw new InvalidDataException($"Wrong SDK for EBX type {name}.");
+                    if (!objectTypes.TryGetValue(type, out string name))
+                    {
+                        name = SdkName(type);
+                        if (Resolve(name, EbxFieldType.Pointer) != type)
+                            throw new InvalidDataException($"Wrong SDK for EBX type {name}.");
+                        objectTypes.Add(type, name);
+                    }
                     Map();
                     Plain("id"); Quote(ids[instance]);
                     Plain("index"); Value(indices[i]);
@@ -82,6 +69,58 @@ namespace Frosty.Core.Projects
                 emitter.Emit(new StreamEnd());
             }
 
+            public void RememberIds(EbxAsset asset) => RememberLocalIds(asset, ids);
+
+            private int[] AssignIds(EbxAsset asset, List<object> objects)
+            {
+                var used = new HashSet<string>(StringComparer.Ordinal);
+                int[] indices = new int[objects.Count];
+                LocalIds.TryGetValue(asset, out var prior);
+                ids.EnsureCapacity(objects.Count);
+
+                // IDs can be reused when objects are removed and a new object is appended.
+                // Reserve existing IDs before assigning any new local IDs.
+                for (int i = 0; i < objects.Count; i++)
+                {
+                    object instance = objects[i];
+                    AssetClassGuid identity = ((dynamic)instance).GetInstanceGuid();
+                    indices[i] = identity.InternalId;
+                    string id = null;
+                    if (identity.IsExported)
+                    {
+                        id = "e:" + identity.ExportedGuid;
+                        if (!used.Add(id))
+                            throw new InvalidDataException($"Duplicate exported EBX instance {id}.");
+                    }
+                    else if (prior != null && prior.TryGetValue(instance, out string previous))
+                    {
+                        string prefix = "i:" + identity.InternalId.ToString(Invariant);
+                        if ((previous == prefix || previous.StartsWith(prefix + ":", StringComparison.Ordinal)) &&
+                            used.Add(previous))
+                            id = previous;
+                    }
+                    if (!ids.TryAdd(instance, id))
+                        throw new InvalidDataException($"Repeated object in EBX instance table at position {i}.");
+                }
+                var nextSuffix = new Dictionary<int, int>();
+                for (int i = 0; i < objects.Count; i++)
+                {
+                    object instance = objects[i];
+                    if (ids[instance] != null)
+                        continue;
+                    string id = "i:" + indices[i].ToString(Invariant);
+                    if (!used.Add(id))
+                    {
+                        string prefix = id + ":";
+                        int suffix = Math.Max(i, nextSuffix.GetValueOrDefault(indices[i]));
+                        do { id = prefix + (suffix++).ToString(Invariant); } while (!used.Add(id));
+                        nextSuffix[indices[i]] = suffix;
+                    }
+                    ids[instance] = id;
+                }
+                return indices;
+            }
+
             // The SDK list can include extra dependencies supplied by an editor, or omit
             // imports (e.g. RIFF). Preserve these differences explicitly so editing a pointer
             // without updating its dependency can never silently change the loaded graph.
@@ -91,10 +130,11 @@ namespace Frosty.Core.Projects
                 var tracked = new HashSet<Guid>();
                 foreach (Guid file in asset.Dependencies)
                 {
+                    if (!tracked.Add(file))
+                        throw new InvalidDataException($"Duplicate dependency {file}.");
                     if (imports.Contains(file))
                     {
                         Quote(file.ToString());
-                        tracked.Add(file);
                     }
                     else
                     {

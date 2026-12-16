@@ -28,6 +28,21 @@ namespace FrostySdk.Managers
             m_fileSystem = inFileSystem;
         }
 
+        public void CloseCachedReaders()
+        {
+            lock (m_sbdataLock)
+            {
+                m_sbdataReader?.Dispose();
+                m_sbdataReader = null;
+            }
+            lock (m_readerCacheLock)
+            {
+                foreach (NativeReader reader in m_openReaders.Values)
+                    reader.Dispose();
+                m_openReaders.Clear();
+            }
+        }
+
         // initialize manager
         public void Initialize()
         {

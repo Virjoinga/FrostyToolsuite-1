@@ -13,19 +13,28 @@ namespace Frosty.Core.Projects
     {
         internal const string Journal = ".frosty/pending.json";
         private const string Backup = ".frosty/backup.json";
+        private const string Staging = ".frosty/staging";
+        private const string StagingMarker = Staging + "/.owner";
+        private const string StagingSignature = "Frosty folder save staging v1\n";
         internal record Change(string Key, string Token, string Before, string After);
         private readonly List<Change> m_changes = new();
         private readonly ProjectPathMap m_paths;
         private readonly FileStream m_lock;
         private readonly Dictionary<string, string> m_baseline;
+        private readonly IReadOnlyDictionary<string, string> m_baselineGraphDigests;
         private readonly HashSet<string> m_priorPaths;
         private readonly HashSet<string> m_directories = new(StringComparer.OrdinalIgnoreCase);
+        private bool m_pending;
+        private bool m_stagingReady;
         public readonly Dictionary<string, string> Next = new(StringComparer.OrdinalIgnoreCase);
+        public readonly Dictionary<string, string> NextGraphDigests = new(StringComparer.OrdinalIgnoreCase);
 
-        public FolderSaveTransaction(ProjectPathMap paths, Dictionary<string, string> baseline)
+        public FolderSaveTransaction(ProjectPathMap paths, Dictionary<string, string> baseline,
+            IReadOnlyDictionary<string, string> baselineGraphDigests = null)
         {
             m_paths = paths;
             m_baseline = baseline;
+            m_baselineGraphDigests = baselineGraphDigests;
             m_priorPaths = baseline?.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (baseline != null)
                 foreach (string key in baseline.Keys)
@@ -44,6 +53,7 @@ namespace Frosty.Core.Projects
                 }
                 if (File.Exists(paths.Resolve(Journal)))
                     Rollback();
+                ClearStaging();
             }
             catch
             {
@@ -83,9 +93,44 @@ namespace Frosty.Core.Projects
         }
 
         private static string Temp(string token, string suffix) => ".frosty/" + token + suffix;
+        private static string Staged(string token, string suffix) => Staging + "/" + token + suffix;
+
+        private bool OwnsStaging()
+        {
+            var marker = new FileInfo(m_paths.Resolve(StagingMarker));
+            return marker.Exists && marker.Length == StagingSignature.Length &&
+                File.ReadAllText(marker.FullName) == StagingSignature;
+        }
+
+        private void ClearStaging()
+        {
+            // The writer lock is held, and recovery of any published journal has succeeded.
+            if (!OwnsStaging())
+                return;
+            foreach (string path in Directory.EnumerateFiles(m_paths.Resolve(Staging)))
+            {
+                string file = Path.GetFileName(path);
+                if (Path.GetExtension(file) is ".new" or ".json" &&
+                    Guid.TryParseExact(Path.GetFileNameWithoutExtension(file), "N", out _))
+                    TryClean(Staging + "/" + file);
+            }
+            m_stagingReady = true;
+        }
 
         private void Stage(string path, byte[] data)
         {
+            if (!m_stagingReady)
+            {
+                string directory = m_paths.Resolve(Staging);
+                Directory.CreateDirectory(directory);
+                if (Directory.EnumerateFileSystemEntries(directory).Any())
+                    throw new IOException($"Unrecognized staging directory '{directory}'. Choose a different folder or move the existing files.");
+                byte[] marker = System.Text.Encoding.ASCII.GetBytes(StagingSignature);
+                using var owner = new FileStream(m_paths.Resolve(StagingMarker), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                owner.Write(marker);
+                owner.Flush(true);
+                m_stagingReady = true;
+            }
             var stream = new FileStream(m_paths.Resolve(path), FileMode.CreateNew, FileAccess.Write, FileShare.None);
             try
             {
@@ -133,19 +178,31 @@ namespace Frosty.Core.Projects
                 if (key.EndsWith(".yaml", StringComparison.Ordinal))
                 {
                     // Retain comments, custom formatting and key order for semantically unchanged files.
-                    byte[] old = File.ReadAllBytes(m_paths.Resolve(key));
                     bool graph = key.StartsWith("EBX/", StringComparison.Ordinal) &&
                                  !key.EndsWith(".meta.yaml", StringComparison.Ordinal);
-                    bool unchanged = graph
-                        ? ProjectEbxYaml.Write(ProjectEbxYaml.Read(old)).AsSpan().SequenceEqual(bytes)
-                        : ProjectMetadata.Parse(old).SameFields(ProjectMetadata.Parse(bytes));
-                    if (unchanged)
+                    if (graph)
+                    {
+                        // Cache canonical digests only across verified saves. Always serialize the
+                        // live graph, because a plugin can change it without setting a dirty flag.
+                        if (m_baselineGraphDigests?.TryGetValue(key, out string canonical) != true)
+                        {
+                            byte[] old = File.ReadAllBytes(m_paths.Resolve(key));
+                            canonical = ProjectPathMap.Digest(ProjectEbxYaml.Write(ProjectEbxYaml.Read(old)));
+                        }
+                        if (canonical == digest)
+                        {
+                            NextGraphDigests.Add(key, digest);
+                            return Next[key] = before;
+                        }
+                    }
+                    else if (ProjectMetadata.Parse(File.ReadAllBytes(m_paths.Resolve(key)))
+                        .SameFields(ProjectMetadata.Parse(bytes)))
                         return Next[key] = before;
                 }
             }
 
             var change = new Change(key, Guid.NewGuid().ToString("N"), before, digest);
-            Stage(Temp(change.Token, ".new"), bytes);
+            Stage(Staged(change.Token, ".new"), bytes);
             m_changes.Add(change);
             return digest;
         }
@@ -170,16 +227,29 @@ namespace Frosty.Core.Projects
             return entries;
         }
 
+        private bool NeedsRollback(Change c)
+        {
+            string aborted = Temp(c.Token, ".aborted");
+            if (Hash(aborted) is string displaced && displaced != c.After)
+                throw new IOException($"Concurrent edit to '{c.Key}' during recovery. Inspect '{aborted}' before proceeding.");
+            string current = Hash(c.Key);
+            if (current == c.Before)
+                return false;
+            if (current != c.After)
+                throw new IOException($"Interrupted save and conflicting external changes to '{c.Key}'. Review .frosty before recovery.");
+            if (c.Before != null)
+                Verify(Temp(c.Token, ".old"), c.Before);
+            return true;
+        }
+
         private void Rollback(IEnumerable<Change> applied = null)
         {
-            var changes = applied ?? ReadJournal(Journal);
-            foreach (Change c in changes.Reverse())
+            Change[] changes = (applied ?? ReadJournal(Journal)).Reverse().ToArray();
+            // Check every backup and target before modifying any file during recovery.
+            foreach (Change c in changes.Where(NeedsRollback).ToArray())
             {
-                string current = Hash(c.Key);
-                if (current == c.Before)
+                if (!NeedsRollback(c))
                     continue;
-                if (current != c.After)
-                    throw new IOException($"Interrupted save and conflicting external changes to '{c.Key}'. Review .frosty before recovery.");
                 string target = m_paths.Resolve(c.Key);
                 string aborted = Temp(c.Token, ".aborted");
                 if (c.Before == null)
@@ -187,7 +257,6 @@ namespace Frosty.Core.Projects
                 else
                 {
                     string old = Temp(c.Token, ".old");
-                    Verify(old, c.Before);
                     // Moving the original in place also works if a failed save exhausted free space.
                     if (c.After == null)
                         File.Move(m_paths.Resolve(old), target);
@@ -199,6 +268,12 @@ namespace Frosty.Core.Projects
                     throw new IOException($"Concurrent edit to '{c.Key}' during recovery. Inspect '{aborted}' before proceeding.");
             }
             File.Delete(m_paths.Resolve(Journal));
+            m_pending = false;
+            foreach (Change c in changes.Where(c => c.After != null))
+            {
+                TryClean(Temp(c.Token, ".new"), c.After);
+                TryClean(Temp(c.Token, ".aborted"), c.After);
+            }
         }
 
         public void Commit()
@@ -214,12 +289,17 @@ namespace Frosty.Core.Projects
 
             Change[] previous = ReadJournal(Backup);
             var changes = m_changes.OrderBy(c => c.Key == ProjectPathMap.Manifest).ToArray();
-            string pending = Temp(Guid.NewGuid().ToString("N"), ".json");
+            string pending = Staged(Guid.NewGuid().ToString("N"), ".json");
             byte[] data = JsonSerializer.SerializeToUtf8Bytes(changes);
             if (data.Length > 128 * 1024 * 1024)
                 throw new IOException("The transaction exceeds the 128 MiB journal limit.");
             Stage(pending, data);
-            File.Move(m_paths.Resolve(pending), m_paths.Resolve(Journal));
+            try
+            {
+                File.Move(m_paths.Resolve(pending), m_paths.Resolve(Journal));
+                m_pending = true;
+            }
+            finally { TryClean(pending); }
             int applied = 0;
             try
             {
@@ -229,7 +309,7 @@ namespace Frosty.Core.Projects
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     Verify(c.Key, c.Before);
                     string backup = m_paths.Resolve(Temp(c.Token, ".old"));
-                    string staged = m_paths.Resolve(Temp(c.Token, ".new"));
+                    string staged = m_paths.Resolve(Staged(c.Token, ".new"));
                     if (c.After == null)
                         File.Move(path, backup);
                     else if (c.Before == null)
@@ -245,6 +325,7 @@ namespace Frosty.Core.Projects
                 // Catch edits or additions during staging, including files that we never wrote.
                 CheckInventory(Next);
                 File.Move(m_paths.Resolve(Journal), m_paths.Resolve(Backup), true);
+                m_pending = false;
             }
             catch
             {
@@ -255,22 +336,30 @@ namespace Frosty.Core.Projects
 
             foreach (Change entry in previous)
                 if (entry.Before != null)
-                    TryClean(Temp(entry.Token, ".old"));
+                    TryClean(Temp(entry.Token, ".old"), entry.Before);
         }
 
-        private void TryClean(string path)
+        private void TryClean(string path, string expected = null)
         {
-            try { File.Delete(m_paths.Resolve(path)); }
+            try
+            {
+                if (expected == null || Hash(path) == expected)
+                    File.Delete(m_paths.Resolve(path));
+            }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
 
         public void Dispose()
         {
-            foreach (Change c in m_changes)
-                if (c.After != null)
-                    TryClean(Temp(c.Token, ".new"));
-            m_lock.Dispose();
+            try
+            {
+                if (!m_pending)
+                    foreach (Change c in m_changes)
+                        if (c.After != null)
+                            TryClean(Staged(c.Token, ".new"));
+            }
+            finally { m_lock.Dispose(); }
         }
     }
 }

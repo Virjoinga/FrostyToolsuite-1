@@ -690,10 +690,8 @@ namespace FrostySdk
                     FileInfo srcFi = new FileInfo("TmpProfiles/" + ProfilesLibrary.SDKFilename + ".dll");
                     FileInfo dstFi = new FileInfo("Profiles/" + ProfilesLibrary.SDKFilename + ".dll");
 
-                    File.Delete(dstFi.FullName);
-                    File.Move(srcFi.FullName, dstFi.FullName);
-
-                    File.Delete(srcFi.FullName);
+                    dstFi.Directory.Create();
+                    File.Move(srcFi.FullName, dstFi.FullName, overwrite: true);
                 }
 
                 // now try to load SDK

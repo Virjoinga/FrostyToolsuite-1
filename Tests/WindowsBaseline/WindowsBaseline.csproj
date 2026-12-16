@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <DefineConstants Condition="'$(FeatureBuild)' == 'true'">$(DefineConstants);FROSTY_FEATURE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="FrostyEditor" HintPath="$(EditorDirectory)/FrostyEditor.dll" />
+    <Reference Include="FrostyCore" HintPath="$(EditorDirectory)/FrostyCore.dll" />
+    <Reference Include="FrostySdk" HintPath="$(EditorDirectory)/FrostySdk.dll" />
+    <Reference Include="FrostyHash" HintPath="$(EditorDirectory)/FrostyHash.dll" />
+    <Reference Include="FrostyControls" HintPath="$(EditorDirectory)/FrostyControls.dll" />
+  </ItemGroup>
+</Project>
