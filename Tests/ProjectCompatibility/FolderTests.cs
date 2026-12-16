@@ -207,6 +207,49 @@ namespace Frosty.Core.Projects
             Invalid(sidecar, "name: one\n  kind: two", "line 2");
             Invalid(sidecar, File.ReadAllText(Path.Combine(Path.GetDirectoryName(manifest), sidecar)) + "unknown: 1\n",
                 "unknown fields");
+
+            string root = Path.GetDirectoryName(manifest);
+            var faults = new Dictionary<string, string>
+            {
+                ["project.yaml"] = "format: frosty-folder\nschema: \"broken",
+                ["ModSettings/settings.yaml"] = "title: 1\ntitle: 2",
+                ["Bundles/changes.yaml"] = "names: [unfinished",
+                [sidecar] = "name: asset\n  kind: ebx",
+                ["EBX/Gameplay/Example.yaml"] = "schema: 1\nobjects: [",
+                ["EBX/Gameplay/Unchanged.yaml"] = "schema: 1\nschema: 1"
+            };
+            var saved = faults.Keys.ToDictionary(k => k, k => File.ReadAllBytes(Path.Combine(root, k)));
+            void ExpectBatch(Action read, IEnumerable<string> expected)
+            {
+                try { read(); }
+                catch (InvalidDataException ex) when (ex.InnerException is AggregateException batch)
+                {
+                    var keys = expected.ToArray();
+                    Check(batch.InnerExceptions.Count == keys.Length && ex.Message.Contains($"{keys.Length} YAML files"),
+                        $"Unexpected YAML error count. {ex}");
+                    foreach (string key in keys)
+                    {
+                        string path = Path.GetFullPath(key, root);
+                        Check(batch.InnerExceptions.Count(e => e.Message.Contains(path) && e.Message.Contains("column")) == 1,
+                            $"Expected exactly one error with a location for {path}. {ex}");
+                        Check(File.ReadAllText(path) == faults[key], $"Rewrote malformed YAML in {key}");
+                    }
+                    return;
+                }
+                throw new Exception("Accepted a project containing multiple invalid YAML files.");
+            }
+
+            foreach (var (key, text) in faults)
+                File.WriteAllText(Path.Combine(root, key), text);
+            ExpectBatch(() => storage.Probe(manifest), faults.Keys);
+            ExpectBatch(() => storage.Read(manifest), faults.Keys);
+            File.WriteAllBytes(manifest, saved["project.yaml"]);
+            Check(storage.Probe(manifest) == ProfilesLibrary.ProfileName, "Could not probe the repaired manifest.");
+            ExpectBatch(() => storage.Read(manifest), faults.Keys.Skip(1));
+            foreach (var (key, bytes) in saved)
+                File.WriteAllBytes(Path.Combine(root, key), bytes);
+            Check(storage.Read(manifest).Assets.Count == 2, "A corrected project failed to reload.");
+            Console.WriteLine("PASS batch YAML diagnostics with six faults, five after partial repair, then successful reload.");
         }
 
         private static void GraphEdits(string root)

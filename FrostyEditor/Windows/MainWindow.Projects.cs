@@ -35,7 +35,13 @@ namespace FrostyEditor.Windows
 
         private static void ReportProjectError(string title, Exception error)
         {
-            App.Logger.LogError("{0}. {1}", title, error);
+            if (error is InvalidDataException { InnerException: AggregateException batch })
+            {
+                foreach (var failure in batch.InnerExceptions)
+                    App.Logger.LogError("{0}. {1}", title, failure.Message);
+            }
+            else
+                App.Logger.LogError("{0}. {1}", title, error);
             FrostyMessageBox.Show(error.Message, title);
         }
 

@@ -147,3 +147,5 @@ The fresh SDK read an embedded CameraIntegerAsset with a synthetic DefaultValue 
 ### YAML diagnostics
 
 FolderTests checks malformed manifests, settings, bundle lists, EBX graphs and metadata sidecars. It verifies paths, parser locations, duplicate keys, missing values, indentation errors, invalid field types and preservation of the rejected file. WindowsEditor opens a manifest with an unterminated quote and checks that the dialog and error log identify the same file and location while the active project remains unchanged.
+
+Batch tests corrupt six documents simultaneously, including a manifest and a paired graph and sidecar. Repairing the manifest leaves five errors. Restoring all six files allows the same storage instance to load successfully. WindowsEditor checks that the dialog count and individual log entries match before and after repairing a manifest. IntegrationTests checks that rejected loads and imports preserve unsaved settings, project binding and live asset identity.

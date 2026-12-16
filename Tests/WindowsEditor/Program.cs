@@ -198,18 +198,59 @@ internal static class Program
         string file = Path.GetFullPath("Invalid/project.yaml");
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllText(file, "format: frosty-folder\nschema: \"broken");
-        string? message = null;
-        window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+        string OpenInvalid(out string log)
         {
-            var dialog = Application.Current.Windows.OfType<Frosty.Controls.FrostyMessageBox>().Single();
-            message = (string)dialog.GetValue(Frosty.Controls.FrostyMessageBox.TextProperty);
-            dialog.Close();
-        }));
-        Invoke(window, "OpenProject", (Func<string>)(() => file), false);
-        var log = ((FrostyCore.FrostyLogger)EditorApp.Logger).LogText;
-        Check(window.Project == current && message != null && message.Contains(file) &&
-            message.Contains("line 2, column 9") && log.Contains("(ERROR)") && log.Contains(message),
+            var logger = (FrostyCore.FrostyLogger)EditorApp.Logger;
+            int start = logger.LogText.Length;
+            string? message = null;
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
+            timer.Tick += (_, _) =>
+            {
+                var dialog = Application.Current.Windows.OfType<Frosty.Controls.FrostyMessageBox>().SingleOrDefault();
+                if (dialog == null)
+                    return;
+                message = (string)dialog.GetValue(Frosty.Controls.FrostyMessageBox.TextProperty);
+                dialog.Close();
+            };
+            timer.Start();
+            try { Invoke(window, "OpenProject", (Func<string>)(() => file), false); }
+            finally { timer.Stop(); }
+            log = logger.LogText[start..];
+            Check(window.Project == current && message != null, "A failed open replaced the active project or omitted the dialog.");
+            return message!;
+        }
+
+        string message = OpenInvalid(out string log);
+        Check(message.Contains(file) && message.Contains("line 2, column 9") && log.Contains("(ERROR)") && log.Contains(message),
             $"The error dialog and log must identify the faulty YAML file and location. Got {message}");
+
+        string[] files = [file, Path.GetFullPath("Invalid/EBX/test.yaml"),
+            Path.GetFullPath("Invalid/EBX/test.meta.yaml"), Path.GetFullPath("Invalid/ModSettings/settings.yaml")];
+        foreach (var path in files.Skip(1))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, "key: 1\nkey: 2\n");
+        }
+        message = OpenInvalid(out log);
+        var entries = log.Split('\n').Where(line => line.Contains("(ERROR)")).ToArray();
+        Check(message.Contains("4 YAML files") && entries.Length == files.Length, $"Wrong batch summary or log count. {message} {log}");
+        foreach (var path in files)
+            Check(entries.Count(line => line.Contains(path) && line.Contains("line 2, column")) == 1,
+                $"Missing or duplicated log entry for {path}. {log}");
+        // Once the manifest is repaired, the other faults must also cross the WPF worker boundary.
+        File.WriteAllText(file, $"format: frosty-folder\nschema: 1\nprofile: {Profile}\ngameHead: 0\ncreatedTicks: 0\nmodifiedTicks: 0\n");
+        var owner = new Window { TaskbarItemInfo = new System.Windows.Shell.TaskbarItemInfo() };
+        new System.Windows.Interop.WindowInteropHelper(owner).EnsureHandle();
+        Application.Current.MainWindow = owner;
+        try { message = OpenInvalid(out log); }
+        finally
+        {
+            Application.Current.MainWindow = null;
+            owner.Close();
+        }
+        Check(message.Contains("3 YAML files") && log.Split('\n').Count(line => line.Contains("(ERROR)")) == 3 &&
+            files.Skip(1).All(log.Contains), $"Incorrect worker diagnostics. {message} {log}");
+        Console.WriteLine("PASS one summary dialog and individual YAML log entries before and after manifest repair.");
     }
 
     private static void TestSdkDescriptors()

@@ -90,7 +90,11 @@ namespace Frosty.Core.Projects
             return output.ToArray();
         }
 
-        public static EbxAsset Read(byte[] yaml)
+        public static EbxAsset Read(byte[] yaml) => Read(yaml, false);
+
+        internal static void ValidateDocument(byte[] yaml) => Read(yaml, true);
+
+        private static EbxAsset Read(byte[] yaml, bool documentOnly)
         {
             ArgumentNullException.ThrowIfNull(yaml);
             if (yaml.Length > MaxBytes)
@@ -99,7 +103,7 @@ namespace Frosty.Core.Projects
             {
                 using var stream = new MemoryStream(yaml, writable: false);
                 using var text = new StreamReader(stream, Utf8, detectEncodingFromByteOrderMarks: false);
-                return new GraphReader().ReadGraph(text);
+                return new GraphReader().ReadGraph(text, documentOnly);
             }
             catch (YamlDotNet.Core.YamlException ex)
             {

@@ -301,6 +301,29 @@ namespace Frosty.Core.Projects
             Verify();
             project.SaveAs(manifest);
             Check(project.Format == ProjectFormat.Folder && File.ReadAllBytes(binary).SequenceEqual(source), "source modified");
+            // A failed reload or import must not replace an unsaved edit or any live catalog entries.
+            string broken = Folder("broken");
+            project.SaveAs(broken);
+            project = Open(manifest);
+            project.ModSettings.Title = "Unsaved title";
+            var beforeFailure = manager.GetEbxEntry(graph.FileGuid);
+            File.WriteAllText(FileAt("broken/ModSettings/settings.yaml"), "title: [");
+            File.WriteAllText(FileAt("broken/EBX/Gameplay/Example.yaml"), "schema: 1\nobjects: [");
+            void RejectBatch(Action operation)
+            {
+                try { operation(); }
+                catch (InvalidDataException ex) when (ex.InnerException is AggregateException batch && batch.InnerExceptions.Count == 2)
+                {
+                    Check(project.Filename == manifest && project.IsDirty && project.ModSettings.Title == "Unsaved title" &&
+                        manager.GetEbxEntry(graph.FileGuid) == beforeFailure, "Batch validation changed the live session.");
+                    return;
+                }
+                throw new InvalidOperationException("Expected two YAML faults.");
+            }
+            RejectBatch(() => project.LoadState(broken, new FolderProjectStorage()));
+            RejectBatch(() => project.Merge(broken, true));
+            Console.WriteLine("PASS failed YAML load and merge preserved the active project, dirty edits and catalog.");
+
             project = Open(manifest);
             Verify();
             project.Save();

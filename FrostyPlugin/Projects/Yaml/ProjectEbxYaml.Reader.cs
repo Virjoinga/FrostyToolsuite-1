@@ -58,7 +58,7 @@ namespace Frosty.Core.Projects
             private readonly Dictionary<string, Type> objectTypes = new(StringComparer.Ordinal);
             private int remaining = MaxNodes;
 
-            public EbxAsset ReadGraph(TextReader text)
+            public EbxAsset ReadGraph(TextReader text, bool documentOnly)
             {
                 var parser = new Parser(text);
                 parser.Consume<StreamStart>();
@@ -71,8 +71,8 @@ namespace Frosty.Core.Projects
                     throw root.Error("Unsupported EBX schema, expected 1.");
                 Guid file = root["fileGuid"].GuidValue();
                 var records = root["objects"].Sequence;
-                var objects = new List<object>(records.Count);
-                var counts = new List<int>(records.Count);
+                var objects = new List<object>(documentOnly ? 0 : records.Count);
+                var counts = new List<int>(documentOnly ? 0 : records.Count);
                 instances.EnsureCapacity(records.Count);
                 var exported = new HashSet<Guid>();
                 foreach (Node record in records)
@@ -97,6 +97,13 @@ namespace Frosty.Core.Projects
                             throw record.Error($"Invalid internal instance ID '{id}', expected {expected}.");
                     }
                     string name = record["type"].Text();
+                    if (documentOnly)
+                    {
+                        _ = record["fields"].Map;
+                        if (!instances.TryAdd(id, null))
+                            throw record.Error($"Duplicate object ID '{id}'.");
+                        continue;
+                    }
                     if (!objectTypes.TryGetValue(name, out Type type))
                     {
                         type = Resolve(name, EbxFieldType.Pointer);
@@ -110,6 +117,12 @@ namespace Frosty.Core.Projects
                     ((dynamic)instance).SetInstanceGuid(new AssetClassGuid(guid, index));
                     objects.Add(instance);
                     counts.Add(refs);
+                }
+                if (documentOnly)
+                {
+                    _ = Value(root["transientEdit"], typeof(bool));
+                    _ = root["dependencies"].Sequence;
+                    return null;
                 }
                 for (int i = 0; i < records.Count; i++)
                     ReadFields(records[i]["fields"], objects[i]);

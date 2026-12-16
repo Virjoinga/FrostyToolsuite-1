@@ -100,7 +100,10 @@ namespace Frosty.Core.Projects
             }
             catch (Exception ex) when (ex is InvalidDataException or ArgumentOutOfRangeException)
             {
-                throw FileError(paths, Manifest, ex);
+                // A malformed manifest prevents profile selection. Check the remaining documents
+                // without constructing any SDK objects, under the same folder lock.
+                ReadDocuments(paths, null, ex);
+                throw;
             }
         }
 
@@ -121,33 +124,79 @@ namespace Frosty.Core.Projects
             var paths = Locate(path);
             var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             using var tx = new FolderSaveTransaction(paths, hashes);
+            var state = ReadDocuments(paths, hashes);
+            tx.CheckInventory();
+            m_root = paths.Root;
+            m_modifiedTicks = state.ModifiedTicks;
+            m_baseline = hashes;
+            m_graphDigests = null;
+            return state;
+        }
+
+        private static ProjectState ReadDocuments(ProjectPathMap paths, Dictionary<string, string> hashes,
+            Exception manifestFailure = null)
+        {
             var inventory = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string key in paths.Files())
                 if (!inventory.Add(key))
                     throw new InvalidDataException($"Duplicate file path '{key}'.");
-            string current = Manifest;
+
+            var errors = new List<InvalidDataException>();
+            var graphs = new Dictionary<string, ProjectAsset>(StringComparer.OrdinalIgnoreCase);
+            var payloads = new List<Action>();
+            string missing = null;
+            ProjectState state = null;
 
             byte[] Take(string key, bool metadata = false, string expected = null)
             {
                 if (!inventory.TryGetValue(key, out string physical) || !inventory.Remove(key))
                     throw new InvalidDataException($"Missing or duplicate project file '{key}'.");
-                key = physical;
-                byte[] bytes = ReadFile(paths, key, metadata);
-                string hash = Digest(bytes);
-                if (expected != null && hash != expected)
-                    throw new InvalidDataException($"Checksum mismatch for '{key}'. Restore the file or fetch its Git LFS content.");
-                hashes.Add(key, hash);
+                byte[] bytes = ReadFile(paths, physical, metadata);
+                if (hashes != null)
+                {
+                    string hash = Digest(bytes);
+                    if (expected != null && hash != expected)
+                        throw new InvalidDataException($"Checksum mismatch for '{physical}'. Restore the file or fetch its Git LFS content.");
+                    hashes.Add(physical, hash);
+                }
                 return bytes;
             }
 
-            ProjectMetadata Metadata(string key) => ProjectMetadata.Parse(Take(current = key, true));
-
-            try
+            // Isolate failures per document. Never install partial state or mistake a missing
+            // companion file for another YAML error.
+            void Visit(string key, Action read)
             {
-                ProjectState state = Header(Metadata(Manifest));
-                var settings = Metadata(Settings);
-                byte[] Image(string name) => settings.Optional(name) is string digest
-                    ? Take("ModSettings/" + name + ".bin", expected: digest) : null;
+                if (!inventory.Contains(key))
+                {
+                    missing ??= key;
+                    return;
+                }
+                try { read(); }
+                catch (Exception ex) when (ex is InvalidDataException or FormatException or ArgumentException
+                    or OverflowException or IOException or UnauthorizedAccessException)
+                {
+                    errors.Add(FileError(paths, key, ex));
+                }
+            }
+
+            if (manifestFailure != null)
+            {
+                inventory.Remove(Manifest);
+                errors.Add(FileError(paths, Manifest, manifestFailure));
+            }
+            else
+                Visit(Manifest, () => state = Header(ProjectMetadata.Parse(Take(Manifest, true))));
+
+            bool hasHeader = state != null;
+            state ??= new ProjectState();
+            Visit(Settings, () =>
+            {
+                var settings = ProjectMetadata.Parse(Take(Settings, true));
+                void Image(string name, Action<byte[]> set)
+                {
+                    if (settings.Optional(name) is string digest)
+                        payloads.Add(() => set(Take("ModSettings/" + name + ".bin", expected: digest)));
+                }
                 state.Settings = new ModSettings
                 {
                     Title = settings.Text("title"),
@@ -156,15 +205,20 @@ namespace Frosty.Core.Projects
                     SelectedCategory = settings.Number<int>("selectedCategory"),
                     Version = settings.Text("version"),
                     Description = settings.Text("description"),
-                    Link = settings.Text("link"),
-                    Icon = Image("icon")
+                    Link = settings.Text("link")
                 };
+                Image("icon", bytes => state.Settings.Icon = bytes);
                 for (int i = 0; i < 4; i++)
-                    state.Settings.SetScreenshot(i, Image("screenshot" + i));
-                state.Settings.ClearDirtyFlag();
+                {
+                    int slot = i;
+                    Image("screenshot" + slot, bytes => state.Settings.SetScreenshot(slot, bytes));
+                }
                 settings.Finish();
+            });
 
-                var bundles = Metadata(Bundles);
+            Visit(Bundles, () =>
+            {
+                var bundles = ProjectMetadata.Parse(Take(Bundles, true));
                 state.SuperBundles = bundles.List("superBundles");
                 var parents = bundles.List("parents");
                 var types = bundles.List("types");
@@ -179,20 +233,31 @@ namespace Frosty.Core.Projects
                     state.Bundles.Add(new ProjectBundle(names[i], parents[i], type));
                 }
                 bundles.Finish();
+            });
 
-                foreach (string key in inventory.Where(k => k.EndsWith(Sidecar, StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray())
+            int sectionIndex = 0;
+            foreach (string key in inventory.Where(k => k.EndsWith(Sidecar, StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray())
+            {
+                // Count the physical slot even when an earlier section fails to parse.
+                int index = key.StartsWith("CustomAssets/", StringComparison.Ordinal) ? sectionIndex++ : -1;
+                Visit(key, () =>
                 {
-                    var meta = Metadata(key);
+                    var meta = ProjectMetadata.Parse(Take(key, true));
                     string stem = key[..^Sidecar.Length];
-                    if (key.StartsWith("CustomAssets/", StringComparison.Ordinal))
+                    if (index >= 0)
                     {
                         string type = meta.Text("type");
-                        if (!string.Equals(stem, SectionStem(state.Sections.Count, type), StringComparison.OrdinalIgnoreCase))
+                        if (!string.Equals(stem, SectionStem(index, type), StringComparison.OrdinalIgnoreCase))
                             throw new InvalidDataException("Missing or misnamed handler section.");
-                        var section = new ProjectSection(type, meta.Number<uint>("version"),
-                            Take(stem + ".bin", expected: meta.Text("sha256")), meta.Number<int>("count"));
-                        ValidateSection(section);
-                        state.Sections.Add(section);
+                        uint version = meta.Number<uint>("version");
+                        int count = meta.Number<int>("count");
+                        string digest = meta.Text("sha256");
+                        payloads.Add(() =>
+                        {
+                            var section = new ProjectSection(type, version, Take(stem + ".bin", expected: digest), count);
+                            ValidateSection(section);
+                            state.Sections.Add(section);
+                        });
                     }
                     else
                     {
@@ -203,8 +268,7 @@ namespace Frosty.Core.Projects
                         switch (payload)
                         {
                             case "graph" when asset.Kind == "ebx":
-                                current = stem + ".yaml";
-                                asset.Graph = ProjectEbxYaml.Read(Take(current));
+                                graphs.Add(stem + ".yaml", asset);
                                 break;
                             case "custom":
                             case "binary" when asset.Kind != "ebx":
@@ -212,32 +276,67 @@ namespace Frosty.Core.Projects
                                 if (asset.Custom)
                                     foreach (string dependency in meta.OptionalList("customDependencies"))
                                         asset.CustomDependencies.Add(Guid.ParseExact(dependency, "D"));
-                                asset.Data = Take(stem + PayloadExtension(asset), expected: meta.Text("sha256"));
+                                string digest = meta.Text("sha256");
+                                payloads.Add(() =>
+                                {
+                                    asset.Data = Take(stem + PayloadExtension(asset), expected: digest);
+                                    Validate(asset);
+                                });
                                 break;
                             case "none":
+                                Validate(asset);
                                 break;
                             default:
                                 throw new InvalidDataException($"Unsupported payload for {asset.Kind}.");
                         }
-                        Validate(asset);
                         state.Assets.Add(asset);
                     }
-                    current = key;
                     meta.Finish();
-                }
-                if (inventory.Count > 0)
-                    throw new InvalidDataException($"Unpaired project file '{inventory.First()}'.");
-                tx.CheckInventory();
-                m_root = paths.Root;
-                m_modifiedTicks = state.ModifiedTicks;
-                m_baseline = hashes;
-                m_graphDigests = null;
-                return state;
+                });
             }
-            catch (Exception ex)
+
+            // Discover graphs independently so a broken sidecar cannot hide a broken graph.
+            string unpaired = null;
+            foreach (string key in inventory.Where(k => k.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).ToArray())
             {
-                throw FileError(paths, current, ex);
+                Visit(key, () =>
+                {
+                    if (!graphs.Remove(key, out var asset))
+                        unpaired ??= key;
+                    if (!key.StartsWith("EBX/", StringComparison.Ordinal) || key.EndsWith(Sidecar, StringComparison.OrdinalIgnoreCase))
+                        ProjectMetadata.Parse(Take(key, true));
+                    else if (!hasHeader)
+                        ProjectEbxYaml.ValidateDocument(Take(key));
+                    else
+                    {
+                        var graph = ProjectEbxYaml.Read(Take(key));
+                        if (asset != null)
+                        {
+                            asset.Graph = graph;
+                            Validate(asset);
+                        }
+                    }
+                });
             }
+
+            if (errors.Count == 1)
+                throw errors[0];
+            if (errors.Count > 1)
+                throw new InvalidDataException($"{errors.Count} YAML files failed validation. See the editor log for the file paths and errors.",
+                    new AggregateException(errors));
+
+            missing ??= graphs.Keys.FirstOrDefault();
+            if (missing != null)
+                throw new InvalidDataException($"Missing project file '{missing}'.");
+            if (unpaired != null)
+                throw new InvalidDataException($"Unpaired project file '{unpaired}'.");
+
+            foreach (var load in payloads)
+                load();
+            state.Settings.ClearDirtyFlag();
+            if (inventory.Count > 0)
+                throw new InvalidDataException($"Unpaired project file '{inventory.First()}'.");
+            return state;
         }
 
         private static void Validate(ProjectAsset a)
