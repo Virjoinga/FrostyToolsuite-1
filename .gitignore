@@ -296,3 +296,5 @@ __pycache__/
 /FrostyEditor/MigrationBackup
 /Plugins/LevelEditorOldPlugin
 /Plugins/zstash
+/Tests/
+/docs/
