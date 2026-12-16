@@ -15,6 +15,7 @@
         Height="720" Width="1280"
         FrostyLoaded="FrostyWindow_Loaded" WindowState="Maximized"
         Title="Frosty Editor"
+        AllowDrop="True" PreviewDragOver="Project_DragOver" PreviewDrop="Project_Drop"
         Closing="FrostyWindow_Closing">
 
     <ctrl2:FrostyWindow.Resources>
@@ -51,11 +52,16 @@
                             <Image Source="/FrostyEditor;component/Images/New.png" RenderOptions.BitmapScalingMode="Fant"/>
                         </MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="New Folder Project" Height="22" Click="NewFolderProject_Click"/>
                     <MenuItem x:Name="OpenModMenuItem" Header="Open" Height="22" InputGestureText="Ctrl+O" Click="openModMenuItem_Click">
                         <MenuItem.Icon>
                             <Image Source="/FrostyEditor;component/Images/Open.png" RenderOptions.BitmapScalingMode="Fant"/>
                         </MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="Open Project Folder..." Height="22" Click="OpenFolderProject_Click"/>
+                    <MenuItem x:Name="reloadMenuItem" Header="Reload Project" Height="22" Click="ReloadProject_Click" IsEnabled="False"/>
+                    <MenuItem Header="Save Recovery Copy" Height="22" Click="SaveRecoveryCopy_Click"/>
+                    <MenuItem Header="Recover Autosave..." Height="22" Click="RecoverProject_Click"/>
                     <MenuItem x:Name="recentProjectsMenuItem" Header="Recent Projects" Height="22" InputGestureText="Ctrl+R">
                         <MenuItem.Icon>
                             <Image Source="/FrostyEditor;component/Images/Recent.png" RenderOptions.BitmapScalingMode="Fant"/>
@@ -72,12 +78,14 @@
                         </MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
+                    <MenuItem Header="Project Properties..." Height="22" Click="ProjectProperties_Click"/>
                     <MenuItem x:Name="ExportModMenuItem" Header="Export to Mod" Height="22" Command="{StaticResource exportModMenuItemCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}">
                         <MenuItem.Icon>
                             <Image Source="/FrostyEditor;component/Images/Compile.png" RenderOptions.BitmapScalingMode="Fant"/>
                         </MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
+                    <MenuItem Header="Close Project" Height="22" Click="newModMenuItem_Click"/>
                     <MenuItem x:Name="ExitMenuItem" Header="Exit" InputGestureText="Alt+F4" Height="22" Click="exitMenuItem_Click">
                         <MenuItem.Icon>
                             <Image Source="/FrostyEditor;component/Images/Exit.png" RenderOptions.BitmapScalingMode="Fant"/>

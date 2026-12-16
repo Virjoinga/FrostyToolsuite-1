@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(OriginalRoot)/FrostyPlugin/FrostyProject.cs" Link="FrostyProject.cs" />
+    <Compile Include="$(OriginalRoot)/FrostyPlugin/Mod/ModSettings.cs" Link="ModSettings.cs" />
+    <Reference Include="FrostySdk" HintPath="$(OriginalRoot)/FrostySdk/bin/Release/Final/FrostySdk.dll" />
+    <Reference Include="FrostyHash" HintPath="$(OriginalRoot)/FrostySdk/bin/Release/Final/FrostyHash.dll" />
+    <PackageReference Include="HashifyNET" Version="7.1.1" />
+  </ItemGroup>
+</Project>

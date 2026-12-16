@@ -47,6 +47,7 @@ namespace FrostyEditor
         public static string LaunchArgs { get; private set; }
 
         private static bool m_openProject;
+        private readonly string m_launchDirectory = Environment.CurrentDirectory;
 
         private FrostyConfiguration m_defaultConfig;
 
@@ -87,17 +88,7 @@ namespace FrostyEditor
         private void App_DispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
             if (MainWindow is MainWindow win)
-            {
-                FrostyProject project = win.Project;
-                if (project.IsDirty)
-                {
-                    string name = project.DisplayName.Replace(".fbproject", "");
-                    DateTime timeStamp = DateTime.Now;
-
-                    project.Filename = "Autosave/" + name + "_" + timeStamp.Day.ToString("D2") + timeStamp.Month.ToString("D2") + timeStamp.Year.ToString("D4") + "_" + timeStamp.Hour.ToString("D2") + timeStamp.Minute.ToString("D2") + timeStamp.Second.ToString("D2") + ".fbproject";
-                    project.Save();
-                }
-            }
+                win.TryEmergencySave();
 
             Exception exp = e.Exception;
 
@@ -112,16 +103,14 @@ namespace FrostyEditor
             if (commaIndex is not -1)
                 dllName = dllName.Slice(0, commaIndex);
 
-            FileInfo fileInfo = new(typeof(App).Assembly.FullName);
-
             if (dllName is "EbxClasses")
             {
                 return AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(
-                    fileInfo.DirectoryName, $"Profiles/{ProfilesLibrary.SDKFilename}.dll"));
+                    AppContext.BaseDirectory, $"Profiles/{ProfilesLibrary.SDKFilename}.dll"));
             }
 
             /* Otherwise, check if we've got an existing assembly within the ThirdParty directory. */
-            string thirdPartyPath = Path.Combine(fileInfo.DirectoryName, $"ThirdParty/{dllName}.dll");
+            string thirdPartyPath = Path.Combine(AppContext.BaseDirectory, $"ThirdParty/{dllName}.dll");
             if (File.Exists(thirdPartyPath))
                 return AssemblyLoadContext.Default.LoadFromAssemblyPath(thirdPartyPath);
 
@@ -142,12 +131,15 @@ namespace FrostyEditor
                 largeImageText = "Frosty Editor v" + Frosty.Core.App.Version.Replace(" (Developer)", "")
             };
 
-            if (Current.MainWindow is MainWindow)
+            if (Current.MainWindow is MainWindow window)
             {
                 if (ProfilesLibrary.EnableExecution)
                 {
                     discordPresence.smallImageKey = "frostyprojectsmall";
-                    discordPresence.smallImageText = (App.Current.MainWindow as MainWindow)?.Project.DisplayName.Replace(".fbproject", "");
+                    var project = window.Project;
+                    discordPresence.smallImageText = project.Format == Frosty.Core.Projects.ProjectFormat.Folder
+                        ? project.DisplayName
+                        : Path.GetFileNameWithoutExtension(project.DisplayName);
                 }
                 else
                 {
@@ -215,14 +207,21 @@ namespace FrostyEditor
                 }
             }
 
-            //check args to see if it is loading a project
-            if (e.Args.Length > 0) {
-                string arg = e.Args[0];
-                
-                if (arg.Contains(".fbproject"))
+            // Resolve relative paths against the caller's original working directory.
+            if (e.Args.Length > 0 && !string.IsNullOrWhiteSpace(e.Args[0]))
+            {
+                try
                 {
-                    m_openProject = true;
-                    LaunchArgs = arg;
+                    string path = Path.GetFullPath(e.Args[0], m_launchDirectory);
+                    if (FrostyEditor.Windows.MainWindow.IsProjectPath(path))
+                    {
+                        LaunchArgs = path;
+                        m_openProject = true;
+                    }
+                }
+                catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException)
+                {
+                    Logger.LogError("Invalid startup path. {0}", ex.Message);
                 }
             }
         }

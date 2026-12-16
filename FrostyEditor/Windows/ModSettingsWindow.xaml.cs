@@ -38,16 +38,38 @@ namespace FrostyEditor.Windows
             Loaded += ModSettingsWindow_Loaded;
         }
 
+        internal void ShowProjectProperties()
+        {
+            Title = "Project Properties — " + project.DisplayName;
+            string location = string.IsNullOrEmpty(project.Filename) ? "Unsaved project" : project.Filename;
+            string format = project.Format == Frosty.Core.Projects.ProjectFormat.Folder ? "Folder" : "Single file";
+            projectDetails.Text = $"{FrostySdk.ProfilesLibrary.DisplayName}  ·  {format}\r\n{location}";
+            projectDetails.Visibility = System.Windows.Visibility.Visible;
+            Height += 60;
+            ShowDialog();
+        }
+
         private void ModSettingsWindow_Loaded(object sender, System.Windows.RoutedEventArgs e)
         {
             modCategoryComboBox.ItemsSource = categories;
             
             modTitleTextBox.Text = ModSettings.Title;
             modAuthorTextBox.Text = ModSettings.Author;
-            modCategoryComboBox.SelectedIndex = ModSettings.SelectedCategory;
+            int category = ModSettings.SelectedCategory;
+            if (category < 0 || category >= categories.Count ||
+                (category > 0 && categories[category] != ModSettings.Category) ||
+                project.Format == Frosty.Core.Projects.ProjectFormat.SingleFile)
+                category = Math.Max(0, categories.IndexOf(ModSettings.Category));
+            modCategoryComboBox.SelectedIndex = category;
+            modPageLinkTextBox.Text = ModSettings.Link;
+            modPageLinkTextBox.IsReadOnly = project.Format == Frosty.Core.Projects.ProjectFormat.SingleFile;
+            if (modPageLinkTextBox.IsReadOnly)
+                modPageLinkTextBox.ToolTip = "The .fbproject format does not store a link.";
             modVersionTextBox.Text = ModSettings.Version;
             modDescriptionTextBox.Text = ModSettings.Description;
 
+            if (modCategoryComboBox.SelectedItem == null)
+                return;
             if (modCategoryComboBox.SelectedItem.ToString() == "Custom")
             {
                 modCategoryTextBox.Text = ModSettings.Category;
@@ -55,7 +77,7 @@ namespace FrostyEditor.Windows
             }
             else
             {
-                modCategoryTextBox.Text = categories[ModSettings.SelectedCategory];
+                modCategoryTextBox.Text = categories[category];
                 modCategoryTextBox.IsEnabled = false;
             }
 
@@ -79,7 +101,8 @@ namespace FrostyEditor.Windows
             string mCTB = modCategoryTextBox.Text;
             string mVTB = modVersionTextBox.Text;
 
-            if (string.IsNullOrWhiteSpace(mTTB) || string.IsNullOrWhiteSpace(mATB) || string.IsNullOrWhiteSpace(mCTB) || string.IsNullOrWhiteSpace(mVTB))
+            if (projectDetails.Visibility != System.Windows.Visibility.Visible &&
+                (string.IsNullOrWhiteSpace(mTTB) || string.IsNullOrWhiteSpace(mATB) || string.IsNullOrWhiteSpace(mCTB) || string.IsNullOrWhiteSpace(mVTB)))
             {
                 FrostyMessageBox.Show("Title, Author, Category and Version are mandatory fields", "Frosty Editor");
                 return;
@@ -99,11 +122,16 @@ namespace FrostyEditor.Windows
             ModSettings.SelectedCategory = modCategoryComboBox.SelectedIndex;
             ModSettings.Version = modVersionTextBox.Text;
             ModSettings.Description = modDescriptionTextBox.Text;
-            ModSettings.Icon = iconImageButton.GetImage();
-            ModSettings.SetScreenshot(0, ssImageButton1.GetImage());
-            ModSettings.SetScreenshot(1, ssImageButton2.GetImage());
-            ModSettings.SetScreenshot(2, ssImageButton3.GetImage());
-            ModSettings.SetScreenshot(3, ssImageButton4.GetImage());
+            ModSettings.Link = modPageLinkTextBox.Text;
+            // Each button retains the original array until the user chooses or clears an image.
+            if (ModSettings.Icon != iconImageButton.GetImage())
+                ModSettings.Icon = iconImageButton.GetImage();
+            FrostyImageButton[] screenshots = { ssImageButton1, ssImageButton2, ssImageButton3, ssImageButton4 };
+            for (int i = 0; i < screenshots.Length; i++)
+            {
+                if (ModSettings.GetScreenshot(i) != screenshots[i].GetImage())
+                    ModSettings.SetScreenshot(i, screenshots[i].GetImage());
+            }
 
             DialogResult = true;
             Close();
@@ -134,6 +162,8 @@ namespace FrostyEditor.Windows
 
         private void modCategoryComboBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
+            if (modCategoryComboBox.SelectedItem == null)
+                return;
             if (modCategoryComboBox.SelectedItem.ToString() == "Custom")
             {
                 modCategoryTextBox.Text = "";

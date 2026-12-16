@@ -334,10 +334,13 @@ namespace FrostySdk.IO
 
                         Write(arrayData[i]);
                         if (i != arrays.Count - 1)
+                        {
+                            // Reserve the next count before its aligned data. Rewinding
+                            // on the last array can overwrite its last four bytes.
                             Write(0x00);
-
-                        WritePadding(16);
-                        Position -= 4;
+                            WritePadding(16);
+                            Position -= 4;
+                        }
 
                         arrays[i] = array;
                     }

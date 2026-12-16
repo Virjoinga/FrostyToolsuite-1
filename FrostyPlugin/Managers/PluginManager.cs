@@ -194,15 +194,16 @@ namespace Frosty.Core
         private Type m_localizedStringDatabaseType;
         private readonly PluginManagerType m_managerType;
 
+        // Start with an empty registry for non-UI hosts, without loading WPF extension attributes.
+        internal PluginManager(PluginManagerType context) => m_managerType = context;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="PluginManager"/> class with the specified logger and context.
         /// </summary>
         /// <param name="logger">The logging interface the plugin manager should use.</param>
         /// <param name="context">The context which this plugin should load for.</param>
-        public PluginManager(ILogger logger, PluginManagerType context)
+        public PluginManager(ILogger logger, PluginManagerType context) : this(context)
         {
-            m_managerType = context;
-
             logger.Log("");
             logger.Log($"Scanning '{new FileInfo(Assembly.GetEntryAssembly().Location).DirectoryName}\\Plugins' for plugins");
 

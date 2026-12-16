@@ -78,6 +78,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="5.0.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <PackageReference Include="Newtonsoft.Json" ExcludeAssets="runtime" Version="13.0.4" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" ExcludeAssets="none" />
     <PackageReference Include="SharpGen.Runtime" Version="2.4.2-beta" />
     <PackageReference Include="SharpGen.Runtime.COM" Version="2.4.2-beta" />
     <PackageReference Include="Vortice.D3DCompiler" ExcludeAssets="runtime" Version="3.8.2" />
@@ -209,5 +210,8 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Assets\StatFileType.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ProjectCompatibility" />
   </ItemGroup>
 </Project>

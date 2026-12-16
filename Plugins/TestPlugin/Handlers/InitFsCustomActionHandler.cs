@@ -67,8 +67,8 @@ namespace TestPlugin.Handlers
             for (int i = 0; i < numItems; i++)
             {
                 DbObject fileStub = null;
-                using (DbReader dbReader = new DbReader(reader.BaseStream, null))
-                    fileStub = dbReader.ReadDbObject();
+                // The calling project reader owns the stream across all stubs and subsequent handlers.
+                fileStub = new DbReader(reader.BaseStream, null).ReadDbObject();
 
                 DbObject file = fileStub.GetValue<DbObject>("$file");
                 string name = file.GetValue<string>("name");
@@ -114,7 +114,6 @@ namespace TestPlugin.Handlers
                 {
                     bdWriter.Write(fsEntry.ModifiedEntry.DataObject as DbObject);
                     count++;
-                    fsEntry.IsDirty = false;
                 }
             }
 

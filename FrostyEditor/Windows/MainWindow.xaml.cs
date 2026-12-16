@@ -17,7 +17,6 @@ using FrostySdk.Managers.Entries;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Media;
@@ -35,7 +34,7 @@ namespace FrostyEditor.Windows
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : IEditorWindow
+    public partial class MainWindow : IEditorWindow, IProjectMergeHost
     {
         private static ImageSourceConverter m_imageSourceConverter = new ImageSourceConverter();
 
@@ -59,7 +58,6 @@ namespace FrostyEditor.Windows
         public FrostyProject Project => m_project;
         
         private FrostyProject m_project;
-        private System.Timers.Timer m_autoSaveTimer;
         private FrostyDataExplorer m_currentExplorer;
 
         public ItemDoubleClickCommand BookmarkItemDoubleClickCommand { get; private set; }
@@ -82,6 +80,7 @@ namespace FrostyEditor.Windows
 
             RoutedCommand newCmd = new RoutedCommand();
             RoutedCommand openCmd = new RoutedCommand();
+            RoutedCommand recentCmd = new RoutedCommand();
             RoutedCommand saveCmd = new RoutedCommand();
             RoutedCommand saveAsCmd = new RoutedCommand();
             RoutedCommand addBookmarkCmd = new RoutedCommand();
@@ -91,6 +90,7 @@ namespace FrostyEditor.Windows
 
             newCmd.InputGestures.Add(new KeyGesture(Key.N, ModifierKeys.Control));
             openCmd.InputGestures.Add(new KeyGesture(Key.O, ModifierKeys.Control));
+            recentCmd.InputGestures.Add(new KeyGesture(Key.R, ModifierKeys.Control));
             saveCmd.InputGestures.Add(new KeyGesture(Key.S, ModifierKeys.Control));
             saveAsCmd.InputGestures.Add(new KeyGesture(Key.S, ModifierKeys.Control | ModifierKeys.Shift));
             addBookmarkCmd.InputGestures.Add(new KeyGesture(Key.B, ModifierKeys.Control));
@@ -100,6 +100,13 @@ namespace FrostyEditor.Windows
 
             CommandBindings.Add(new CommandBinding(newCmd, newModMenuItem_Click));
             CommandBindings.Add(new CommandBinding(openCmd, openModMenuItem_Click));
+            CommandBindings.Add(new CommandBinding(recentCmd, (sender, e) =>
+            {
+                if (!recentProjectsMenuItem.IsEnabled || recentProjectsMenuItem.Parent is not MenuItem fileMenu)
+                    return;
+                fileMenu.IsSubmenuOpen = true;
+                recentProjectsMenuItem.IsSubmenuOpen = true;
+            }));
             CommandBindings.Add(new CommandBinding(saveCmd, saveModMenuItem_Click));
             CommandBindings.Add(new CommandBinding(saveAsCmd, saveAsModMenuItem_Click));
             CommandBindings.Add(new CommandBinding(addBookmarkCmd, BookmarkAddButton_Click));
@@ -129,11 +136,7 @@ namespace FrostyEditor.Windows
 
             m_clearRecentsMenuItem.Click += delegate (object sender, RoutedEventArgs e) {
                 m_recentProjects.Clear();
-                recentProjectsMenuItem.Items.Clear();
-                recentProjectsMenuItem.IsEnabled = false;
-
-                Config.Add("RecentProjects", m_recentProjects, ConfigScope.Game);
-                Config.Save();
+                SaveRecents();
             };
 
             RefreshRecentProjects();
@@ -276,8 +279,8 @@ namespace FrostyEditor.Windows
                 {
                     AssetEntry ebx = App.AssetManager.GetEbxEntry(tabId) ?? App.AssetManager.GetCustomAssetEntry("legacy", tabId);
 
-                    state = "Viewing " + ebx.Filename;
-                    if (ebx.IsDirty && ProfilesLibrary.EnableExecution)
+                    state = ebx == null ? "" : "Viewing " + ebx.Filename;
+                    if (ebx != null && ebx.IsDirty && ProfilesLibrary.EnableExecution)
                         state = "Editing " + ebx.Filename;
                 }
                 else
@@ -310,55 +313,17 @@ namespace FrostyEditor.Windows
             m_currentExplorer = Equals(explorerTabControl.SelectedItem, dataExplorerTabItem) ? dataExplorer : legacyExplorer;
         }
 
-        private void UpdateWindowTitle()
-        {
-            if (ProfilesLibrary.HasLoadedProfile)
-            {
-                Title = "Frosty Editor - " + Frosty.Core.App.Version + " (" + ProfilesLibrary.DisplayName + ") ";
-
-                if (ProfilesLibrary.EnableExecution)
-                    Title += "[" + m_project.DisplayName + "]";
-                else
-                    Title += "[Read Only]";
-            }
-            else
-            {
-                Title = "Frosty Editor - " + Frosty.Core.App.Version;
-            }
-        }
-
         private void FrostyWindow_Loaded(object sender, EventArgs e)
         {
             (App.Logger as FrostyLogger)?.AddBinding(tb, TextBox.TextProperty);
 
-            // kick off autosave timer
-            bool enabled = Config.Get<bool>("AutosaveEnabled", true);
-            if (enabled)
-            {
-                int timerInterval = Config.Get<int>("AutosavePeriod", 5) * 60 * 1000;
-                if (timerInterval > 0)
-                {
-                    m_autoSaveTimer = new System.Timers.Timer {Interval = timerInterval};
-                    m_autoSaveTimer.Elapsed += AutoSaveTimer_Elapsed;
-                    m_autoSaveTimer.AutoReset = false;
-                    m_autoSaveTimer.Start();
-                }
-            }
+            // Command-line launches use the same menu extensions and game data as interactive opens.
+            if (ProfilesLibrary.HasLoadedProfile)
+                InitialUILoad();
 
-            // load profile through the project if it's apart of the launch args, if not choose on startup
+            ConfigureAutosave();
             if (App.OpenProject)
-            {
-                LoadProject(App.LaunchArgs, false);
-            }
-            else
-            {
-                if (ProfilesLibrary.HasLoadedProfile)
-                {
-                    NewProject();
-                    
-                    InitialUILoad();
-                }
-            }
+                OpenProject(() => App.LaunchArgs);
         }
 
         private void logTextBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -366,28 +331,6 @@ namespace FrostyEditor.Windows
             if (tb.IsFocused)
                 tb.MoveFocus(new TraversalRequest(FocusNavigationDirection.Previous));
             tb.ScrollToEnd();
-        }
-
-        private int lastSaveIndex;
-        private void AutoSaveTimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
-        {
-            if (m_project.IsDirty)
-            {
-                ++lastSaveIndex;
-                if (lastSaveIndex > Config.Get<int>("AutosaveMaxCount", 10)) // Config.Get<int>("Autosave", "MaxCount", 10)
-                    lastSaveIndex = 1;
-
-                string projectName = m_project.DisplayName.Remove(m_project.DisplayName.Length - 10);
-                FileInfo fi = new FileInfo("Autosave/" + projectName + "_" + lastSaveIndex.ToString("D3") + ".fbproject");
-
-                App.Logger.Log("Initiated autosave of project to " + fi.FullName);
-
-                // save project but dont update dirty state
-                m_project.Save(overrideFilename: fi.FullName, updateDirtyState: false);
-            }
-
-            // begin timer again
-            m_autoSaveTimer?.Start();
         }
 
         private void exitMenuItem_Click(object sender, RoutedEventArgs e)
@@ -400,10 +343,23 @@ namespace FrostyEditor.Windows
             if (!ProfilesLibrary.EnableExecution)
                 return;
 
-            // setup ability to cancel the process
-            CancellationTokenSource cancelToken = new CancellationTokenSource();
+            if (!ConfirmExport())
+                return;
 
             LaunchButton.IsEnabled = false;
+            try
+            {
+                ProjectOperation("Launch failed", LaunchProject);
+            }
+            finally
+            {
+                LaunchButton.IsEnabled = true;
+            }
+        }
+
+        private void LaunchProject()
+        {
+            using CancellationTokenSource cancelToken = new CancellationTokenSource();
 
             // get all mods
             List<string> modPaths = new List<string>();
@@ -436,7 +392,7 @@ namespace FrostyEditor.Windows
             try
             {
                 // run mod applying process
-                FrostyTaskWindow.Show("Launching", "", (task) => 
+                FrostyTaskWindow.ShowProjectTask("Launching", "", (task) =>
                 {
                     try
                     {
@@ -482,12 +438,10 @@ namespace FrostyEditor.Windows
                     }
                     catch (OperationCanceledException)
                     {
-                        // swollow
-
                         foreach (ExecutionAction executionAction in App.PluginManager.ExecutionActions)
                             executionAction.PostLaunchAction(task.TaskLogger, PluginManagerType.ModManager, cancelToken.Token);
+                        throw;
                     }
-
                 }, showCancelButton: true, cancelCallback: (task) => cancelToken.Cancel());
             }
             catch (OperationCanceledException)
@@ -496,13 +450,12 @@ namespace FrostyEditor.Windows
                 App.Logger.Log("Launch Cancelled");
                 App.NotificationManager.Show("Launch Cancelled");
             }
-
-            // remove editor mod
-            FileInfo editorMod = new FileInfo($"Mods/{ProfilesLibrary.ProfileName}/{editorModName}");
-            if (editorMod.Exists)
-                editorMod.Delete();
-
-            LaunchButton.IsEnabled = true;
+            finally
+            {
+                FileInfo editorMod = new FileInfo($"Mods/{ProfilesLibrary.ProfileName}/{editorModName}");
+                if (editorMod.Exists)
+                    editorMod.Delete();
+            }
 
             GC.Collect();
         }
@@ -549,191 +502,6 @@ namespace FrostyEditor.Windows
                 legacyExplorer.ItemsSource = null;
             dataExplorer.ItemsSource = App.AssetManager.EnumerateEbx();
             legacyExplorer.ItemsSource = App.AssetManager.EnumerateCustomAssets("legacy");
-        }
-
-        private void NewProject()
-        {
-            m_autoSaveTimer?.Stop();
-
-            if (m_project.IsDirty)
-            {
-                MessageBoxResult result = FrostyMessageBox.Show("Do you wish to save changes to " + m_project.DisplayName + "?", "Frosty Editor", MessageBoxButton.YesNoCancel);
-                if (result == MessageBoxResult.Cancel)
-                    return;
-
-                if (result == MessageBoxResult.Yes)
-                {
-                    if (SaveProject(false))
-                    {
-                        FrostyTaskWindow.Show("Saving Project", m_project.Filename, (task) => m_project.Save());
-                        App.Logger.Log("Project saved to {0}", m_project.Filename);
-                    }
-                }
-            }
-
-            // close all open tabs
-            RemoveAllTabs();
-
-            // clear all modifications
-            App.AssetManager.Reset();
-            ResetItemsSources();
-
-            // create a new blank project
-            m_project = new FrostyProject();
-
-            App.Logger.Log("New project started");
-            App.NotificationManager.Show("New project started");
-
-            UpdateWindowTitle();
-            UpdateDiscordState();
-
-            // reset show only modified flag
-            dataExplorer.ShowOnlyModified = false;
-            legacyExplorer.ShowOnlyModified = false;
-
-            m_autoSaveTimer?.Start();
-        }
-
-        private void openModMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            bool savePrevProject = false;
-            FrostyOpenFileDialog ofd = new FrostyOpenFileDialog("Open Project", "*.fbproject (Frosty Project)|*.fbproject", "Project");
-
-            if (!ofd.ShowDialog())
-                return; 
-            
-            if (m_project.IsDirty)
-            {
-                MessageBoxResult result = FrostyMessageBox.Show("Do you wish to save changes to " + m_project.DisplayName + "?", "Frosty Editor", MessageBoxButton.YesNoCancel);
-                switch (result)
-                {
-                    case MessageBoxResult.Cancel:
-                        return;
-                    case MessageBoxResult.Yes:
-                        savePrevProject = SaveProject(false);
-                        break;
-                    case MessageBoxResult.None:
-                        break;
-                    case MessageBoxResult.OK:
-                        break;
-                    case MessageBoxResult.No:
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-            }
-
-            LoadProject(ofd.FileName, savePrevProject);
-        }
-
-        private void saveModMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            m_autoSaveTimer?.Stop();
-            if (SaveProject(false))
-            {
-                FrostyTaskWindow.Show("Saving Project", m_project.Filename, (task) => m_project.Save());
-
-                AddRecentProject(m_project.Filename);
-
-                dataExplorer.RefreshItems();
-                legacyExplorer.RefreshItems();
-                RefreshTabs();
-
-                App.Logger.Log("Project saved to {0}", m_project.Filename);
-
-                UpdateWindowTitle();
-                UpdateDiscordState();
-            }
-            m_autoSaveTimer?.Start();
-        }
-
-        private void saveAsModMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            m_autoSaveTimer?.Stop();
-            if (SaveProject(true))
-            {
-                FrostyTaskWindow.Show("Saving Project", m_project.Filename, (task) => m_project.Save());
-
-                AddRecentProject(m_project.Filename);
-
-                dataExplorer.RefreshItems();
-                legacyExplorer.RefreshItems();
-                RefreshTabs();
-
-                App.Logger.Log("Project saved to {0}", m_project.Filename);
-
-                UpdateWindowTitle();
-                UpdateDiscordState();
-            }
-            m_autoSaveTimer?.Start();
-        }
-
-        private void LoadProject(string filename, bool saveProject)
-        {
-            m_autoSaveTimer?.Stop();
-
-            if (saveProject)
-            {
-                m_project.Save();
-                App.Logger.Log("Project saved to {0}", m_project.Filename);
-            }
-
-            // load project
-            FrostyProject newProject = new FrostyProject();
-            if (!newProject.Load(filename))
-            {
-                if (ProfilesLibrary.DataVersion != newProject.gameVersion) //user loaded project for different game
-                {
-                    App.Logger.LogWarning("Project {0} is not for {1}.", filename, ProfilesLibrary.DisplayName);
-                }
-                else //corrupt or not a frosty project
-                {
-                    App.Logger.LogWarning("Failed to load {0}", filename);
-                }
-
-                newProject = null;
-            }
-
-            if (newProject != null)
-            {
-                // close all open tabs
-                RemoveAllTabs();
-                
-                m_project = newProject;
-
-                ResetItemsSources();
-
-                legacyExplorer.ShowOnlyModified = false;
-                legacyExplorer.ShowOnlyModified = true;
-
-                dataExplorer.ShowOnlyModified = false;
-                dataExplorer.ShowOnlyModified = true;
-
-                // report success
-                App.Logger.Log("Loaded {0}", m_project.Filename);
-                App.NotificationManager.Show($"Loaded {m_project.Filename}");
-
-                UpdateWindowTitle();
-                UpdateDiscordState();
-
-                AddRecentProject(m_project.Filename);
-            }
-
-            m_autoSaveTimer?.Start();
-        }
-
-        private bool SaveProject(bool forceSaveAs)
-        {
-            if (m_project.Filename == "" || forceSaveAs)
-            {
-                FrostySaveFileDialog sfd = new FrostySaveFileDialog("Save Project As", "*.fbproject (Frosty Project)|*.fbproject", "Project");
-                if (!sfd.ShowDialog())
-                    return false;
-
-                m_project.Filename = sfd.FileName;
-            }
-
-            return true;
         }
 
         private void hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
@@ -902,18 +670,30 @@ namespace FrostyEditor.Windows
             }
         }
 
-        private void RemoveAllTabs()
+        private void RemoveAllTabs(bool catalogReplaced = false)
         {
             while (TabControl.Items.Count > 1)
             {
                 FrostyTabItem tabItem = TabControl.Items[1] as FrostyTabItem;
-                if (tabItem.Content is FrostyAssetEditor editor)
+                try
                 {
-                    ShutdownEditorAndRemoveTab(editor, tabItem);
+                    if (tabItem.Content is FrostyAssetEditor editor)
+                        ShutdownEditorAndRemoveTab(editor, tabItem);
+                    else
+                        RemoveTab(tabItem);
                 }
-                else
+                catch (Exception ex) when (catalogReplaced)
                 {
-                    RemoveTab(tabItem);
+                    // A failed plugin shutdown must not leave editable references to the old catalog.
+                    App.Logger.LogWarning("Error closing project tab {0}. {1}", tabItem.Header, ex);
+                    App.NotificationManager.Show("A previous editor failed to close cleanly. See the log for details.");
+                    TabControl.Items.Remove(tabItem);
+                    AssetEditorToolbarItems.ItemsSource = null;
+                    if (TabControl.Items.Count == 1 && TabControl.Items[0] is FrostyTabItem welcome)
+                    {
+                        welcome.Visibility = Visibility.Visible;
+                        welcome.IsSelected = true;
+                    }
                 }
             }
         }
@@ -960,33 +740,6 @@ namespace FrostyEditor.Windows
         {
             AboutWindow win = new AboutWindow();
             win.ShowDialog();
-        }
-
-        private void FrostyWindow_Closing(object sender, CancelEventArgs e)
-        {
-            if (m_project.IsDirty)
-            {
-                MessageBoxResult result = FrostyMessageBox.Show("Do you wish to save changes to " + m_project.DisplayName + "?", "Frosty Editor", MessageBoxButton.YesNo);
-                if (result == MessageBoxResult.Yes)
-                {
-                    if (SaveProject(false))
-                    {
-                        FrostyTaskWindow.Show("Saving Project", "", (task) => m_project.Save());
-                        App.Logger.Log("Project saved to {0}", m_project.Filename);
-                    }
-                }
-                else if (result == MessageBoxResult.Cancel)
-                {
-                    // user hit the close button, so presumably wants to cancel the request
-                    e.Cancel = true;
-                    return;
-                }
-            }
-
-            if (ProfilesLibrary.HasLoadedProfile)
-            {
-                Bookmarks.BookmarkDb.SaveDb();
-            }
         }
 
         private void dataExplorer_SelectedAssetDoubleClick(object sender, RoutedEventArgs e)
@@ -1539,6 +1292,7 @@ namespace FrostyEditor.Windows
         {
             OptionsWindow win = new OptionsWindow();
             win.ShowDialog();
+            ConfigureAutosave();
         }
 
         private void MiscTabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1569,152 +1323,5 @@ namespace FrostyEditor.Windows
             RemoveAllTabs();
         }
 
-        /// <summary>
-        /// Adds a specified project path to the list of recent projects.
-        /// </summary>
-        /// <param name="path">The *.fbproject path to be used.</param>
-        public void AddRecentProject(string path)
-        {
-            // check if the collection of recent projects already contains the loaded project
-            if (m_recentProjects.Contains(path))
-            {
-                // remove the project from the list temporarily, as this will allow for it to be moved to the top
-                m_recentProjects.Remove(path);
-            }
-
-            m_recentProjects.Insert(0, path);
-
-            if (m_recentProjects.Count > 10)
-            {
-                // remove the last project from the list of recent projects, accommodating for the new project
-                m_recentProjects.Remove(m_recentProjects.Last());
-            }
-
-            Config.Add("RecentProjects", m_recentProjects, ConfigScope.Game);
-            Config.Save();
-            RefreshRecentProjects();
-        }
-
-        /// <summary>
-        /// If the project is modified, asks the user if they would like to save it. This is ideal for scenarios in which the project will be automatically switched or unloaded.
-        /// </summary>
-        /// <param name="isSilent">An optional bool determining whether or not the save should be made silently.</param>
-        /// <returns>A <see cref="MessageBoxResult"/> representing the user's choice.</returns>
-        public MessageBoxResult AskIfShouldSaveProject(bool isSilent = false)
-        {
-            // check if the project is modified, which determines whether or not execution should proceed
-            if (!m_project.IsDirty)
-            {
-                return MessageBoxResult.None;
-            }
-
-            MessageBoxResult saveQuestionResult = FrostyMessageBox.Show("Do you wish to save changes to " + m_project.DisplayName + "?", "Frosty Editor", MessageBoxButton.YesNoCancel);
-
-            // check if the user wishes to save the project
-            if (saveQuestionResult == MessageBoxResult.Yes)
-            {
-                // check if the project should be saved
-                if (SaveProject(forceSaveAs: false))
-                {
-                    if (isSilent)
-                    {
-                        m_project.Save();
-                        AddRecentProject(m_project.Filename);
-                        return saveQuestionResult;
-                    }
-
-                    // begin a FrostyTask to indicate the project is being saved
-                    FrostyTaskWindow.Show("Saving Project", m_project.Filename, delegate {
-                        m_project.Save();
-                        AddRecentProject(m_project.Filename);
-                    });
-
-                    App.Logger.Log("Project saved to {0}", m_project.Filename);
-                }
-            }
-
-            return saveQuestionResult;
-        }
-
-        /// <summary>
-        /// Ensures the <see cref="recentProjectsMenuItem"/> and its associated list of recent projects in the config are up-to-date.
-        /// </summary>
-        public void RefreshRecentProjects()
-        {
-            recentProjectsMenuItem.Items.Clear();
-
-            // check if there are no recent projects to display
-            if (m_recentProjects.Count == 0)
-            {
-                recentProjectsMenuItem.IsEnabled = false;
-                return;
-            }
-
-            MenuItem currentMenuItem;
-            int projectIndex = 1;
-
-            // create a new list containing the current recent projects and iterate over that, which avoids any "collection modified" exceptions
-            foreach (string recentProject in new List<string>(m_recentProjects))
-            {
-                // check if the current project does not exist
-                if (!File.Exists(recentProject))
-                {
-                    m_recentProjects.Remove(recentProject);
-
-                    // save the modified list of recent projects to the config
-                    Config.Add("RecentProjects", m_recentProjects, ConfigScope.Game);
-                    Config.Save();
-
-                    continue;
-                }
-
-                currentMenuItem = new MenuItem
-                {
-                    Header = string.Format("{0}: {1}...\\{2}", new object[]
-                    {
-                        projectIndex,
-                        Path.GetPathRoot(recentProject),
-                        Path.GetFileName(recentProject)
-                    }),
-                    Height = 22
-                };
-
-                currentMenuItem.Click += delegate (object sender, RoutedEventArgs e) {
-                    // check if the recent project no longer exists
-                    if (!File.Exists(recentProject))
-                    {
-                        FrostyMessageBox.Show("The selected project does not exist.", "Frosty Editor");
-
-                        // refresh the displayed recent projects to accommodate for the missing project
-                        RefreshRecentProjects();
-                        return;
-                    }
-
-                    // check if the user does not wish to load the selected recent project
-                    if (AskIfShouldSaveProject() == MessageBoxResult.Cancel)
-                    {
-                        return;
-                    }
-
-                    // load the recent project
-                    LoadProject(recentProject, false);
-                };
-
-                recentProjectsMenuItem.Items.Add(currentMenuItem);
-                projectIndex++;
-            }
-
-            // check if all recent projects did not exist by checking if the quantity of projects is zero
-            if (m_recentProjects.Count == 0)
-            {
-                // execute RefreshRecentProjects within itself to handle the lack of projects
-                RefreshRecentProjects();
-                return;
-            }
-
-            recentProjectsMenuItem.Items.Add(new Separator());
-            recentProjectsMenuItem.Items.Add(m_clearRecentsMenuItem);
-            recentProjectsMenuItem.IsEnabled = true;
-        }
     }
 }

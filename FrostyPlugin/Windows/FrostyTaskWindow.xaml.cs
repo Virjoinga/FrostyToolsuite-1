@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Data;
@@ -112,16 +113,56 @@ namespace Frosty.Core.Windows
             _cancelCallback(this);
         }
 
+        private bool _waitForCompletion;
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            // Alt+F4 must not let ShowDialog return while a project operation still
+            // owns the catalog. The caller commits its UI state on modal return.
+            if (_waitForCompletion)
+                e.Cancel = true;
+        }
+
+        public static void ShowProjectTask(string task, string initialStatus, FrostyTaskCallback callback,
+            bool showCancelButton = false, FrostyTaskCancelCallback cancelCallback = null)
+        {
+            // The Loaded handler runs callbacks on a worker. Propagate failures through
+            // the synchronous caller rather than the dispatcher's unhandled event.
+            ExceptionDispatchInfo failure = null;
+            void Run(FrostyTaskWindow owner)
+            {
+                try
+                {
+                    callback(owner);
+                }
+                catch (Exception error)
+                {
+                    failure = ExceptionDispatchInfo.Capture(error);
+                }
+            }
+
+            var window = new FrostyTaskWindow(Application.Current.MainWindow, task, initialStatus, Run,
+                showCancelButton, cancelCallback)
+            {
+                _waitForCompletion = true
+            };
+            window.ShowDialog();
+            failure?.Throw();
+        }
+
         private async void FrostyTaskWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            await Task.Run(() =>
+            try
             {
-                _callback(this);
-            });
-
-            Application.Current.MainWindow.TaskbarItemInfo.ProgressState = System.Windows.Shell.TaskbarItemProgressState.None;
-
-            Close();
+                await Task.Run(() => _callback(this));
+            }
+            finally
+            {
+                _waitForCompletion = false;
+                Application.Current.MainWindow.TaskbarItemInfo.ProgressState = System.Windows.Shell.TaskbarItemProgressState.None;
+                Close();
+            }
         }
 
         public void Update(string status = null, double? progress = null)

@@ -1,5 +1,7 @@
 # Research Summary
 
+> These numbered chapters describe the unmodified 1.0.7 baseline and the original proposal. For the feature branch, start with [Implementation status](IMPLEMENTATION_STATUS.md), [Architecture](ARCHITECTURE.md) and the [User guide](USER_GUIDE.md).
+
 ## Decision
 
 Keep `.fbproject` as the default and a permanent peer. Add an independent folder provider behind the current `FrostyProject` API. Share the game catalog, editing session, validated change records, merge policy and existing mod writer. Store ordinary EBX graphs as typed YAML, binary changes verbatim and plugin changes in bounded envelopes. Open never converts. Save follows the current location. Save As is the explicit conversion operation.

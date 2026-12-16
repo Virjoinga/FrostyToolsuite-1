@@ -21,6 +21,25 @@ namespace FrostySdk.Managers.Entries
         public bool TocChunkSpecialHack;
         public List<int> SuperBundles = new List<int>();
         public List<int> AddedSuperBundles = new List<int>();
+        private (int H32, int FirstMip)? m_originalMetadata;
+        public override bool IsDirectlyModified => AddedSuperBundles.Count != 0 || m_originalMetadata.HasValue || base.IsDirectlyModified;
+
+        public void SetProjectMetadata(int h32, int firstMip)
+        {
+            m_originalMetadata ??= (H32, FirstMip);
+            H32 = h32;
+            FirstMip = firstMip;
+        }
+
+        public override void ClearModifications()
+        {
+            base.ClearModifications();
+            if (m_originalMetadata.HasValue)
+            {
+                (H32, FirstMip) = m_originalMetadata.Value;
+                m_originalMetadata = null;
+            }
+        }
 
         /// <summary>
         /// Adds the current asset to the specified superbundle

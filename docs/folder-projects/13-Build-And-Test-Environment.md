@@ -90,6 +90,8 @@ The solution retry then failed only at the PVZ/PvZ project path during restore. 
 
 ## Executed synthetic SDK experiment
 
+> Correction from implementation testing. The original PVZ1-labelled probe used the PVZ1 profile with a PVZ3 assembly. The raw sizes below describe that experiment only. Use the isolated processes in [Testing](TESTING.md), which print the actual SDK path. The real PVZ1 SDK reproduced the reader issue and exposed a separate final-array alignment problem. Both now have regression coverage in [Binary compatibility](BINARY_COMPATIBILITY.md).
+
 The fork already tracks PVZ1SDK, PVZ2SDK and PVZ3SDK under FrostySdk/Profiles. The following diagnostic steps use these locally with synthetic values only. Run a fresh console process per profile because the modules share assembly identity.
 
 1. Initialize ProfilesLibrary as above and select `PVZ.Main_Win64_Retail` or `PVZBattleforNeighborville`. Resolve ProfilesLibrary.SDKFilename (PVZ1SDK and PVZ3SDK respectively). Load that DLL using Assembly.LoadFrom and obtain type `FrostySdk.Ebx.SkeletonAsset`. System.Reflection.Metadata also confirmed Hierarchy and BoneNames on PVZ3SDK. Instantiate it, construct `new EbxAsset(instance)`, add CString("root") through BoneNames. One object, one root and one exported instance were observed. `EbxXmlWriter(asset, stream, null, 2, false).WriteObjects()` produced 793 bytes including root text for both profiles without game files.

@@ -29,6 +29,8 @@
             <DockPanel LastChildFill="True">
                 <Grid DockPanel.Dock="Top" Margin="5">
                     <StackPanel>
+                        <TextBox x:Name="projectDetails" Visibility="Collapsed" IsReadOnly="True"
+                                 BorderThickness="0" Margin="5,0,5,6" HorizontalScrollBarVisibility="Auto"/>
                         <DockPanel LastChildFill="True">
                             <Label Content="Title " FontFamily="Global User Interface" Width="75"/>
                             <TextBox x:Name="modTitleTextBox" VerticalContentAlignment="Center" Text="Testing" Margin="1" BorderThickness="1" Style="{StaticResource TextBoxValidate}"/>

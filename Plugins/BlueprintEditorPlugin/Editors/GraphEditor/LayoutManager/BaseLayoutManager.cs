@@ -36,8 +36,10 @@ namespace BlueprintEditorPlugin.Editors.GraphEditor.LayoutManager
                     frosty = Application.Current.MainWindow as MainWindow;
                 });
                 
-                //Get the name of the project(make sure to remove .fbproject)
-                string projectName = frosty.Project.DisplayName.Split('.')[0];
+                // Preserve existing binary layout keys. Folder names can contain periods.
+                string projectName = frosty.Project.Format == Frosty.Core.Projects.ProjectFormat.Folder
+                    ? frosty.Project.DisplayName + ".folder"
+                    : frosty.Project.DisplayName.Split('.')[0];
                 return $@"{AppDomain.CurrentDomain.BaseDirectory}BlueprintEditor\BlueprintLayouts\{ProfilesLibrary.ProfileName}\{projectName}\";
             }
         }

@@ -543,14 +543,20 @@ namespace FrostySdk.Managers
                     RevertAsset(entry, suppressOnModify: false);
                 }
 
-                m_bundles.RemoveAll(b => b.Added);
             }
+            m_bundles.RemoveAll(b => b.Added);
+            m_superBundles.RemoveAll(sb => sb.Added);
+            HasProjectChanges = false;
         }
+        // Records structural edits (including removals with no remaining dirty entry).
+        public bool HasProjectChanges { get; set; }
+
         public void RevertBundle(BundleEntry entry)
         {
             if (entry.Added)
             {
                 m_bundles.Remove(entry);
+                HasProjectChanges = true;
             }
         }
 
@@ -558,11 +564,10 @@ namespace FrostySdk.Managers
 
         public void RevertAsset(AssetEntry entry, bool dataOnly = false, bool suppressOnModify = true)
         {
-            if (!entry.IsModified)
-            {
+            if (!entry.IsModified && !entry.IsAdded && entry.LinkedAssets.Count == 0 && !entry.IsDirty)
                 return;
-            }
 
+            HasProjectChanges = true;
             foreach (AssetEntry linkedEntry in entry.LinkedAssets)
             {
                 RevertAsset(linkedEntry, dataOnly, suppressOnModify);
@@ -582,6 +587,8 @@ namespace FrostySdk.Managers
                 entry.LinkedAssets.Clear();
                 entry.AddedBundles.Clear();
                 entry.RemBundles.Clear();
+                if (entry is ChunkAssetEntry chunk)
+                    chunk.AddedSuperBundles.Clear();
 
                 if (entry.IsAdded)
                 {
@@ -594,7 +601,7 @@ namespace FrostySdk.Managers
                     else if (entry is ResAssetEntry resEntry)
                     {
                         m_resRidList.Remove(resEntry.ResRid);
-                        m_resList.Remove(resEntry.Name);
+                        m_resList.Remove(resEntry.Name.ToLower());
                     }
                     else if (entry is ChunkAssetEntry chunkEntry)
                     {
@@ -653,6 +660,7 @@ namespace FrostySdk.Managers
                 Added = true
             };
             m_bundles.Add(bentry);
+            HasProjectChanges = true;
 
             return bentry;
         }
@@ -674,6 +682,7 @@ namespace FrostySdk.Managers
                 Added = true
             };
             m_superBundles.Add(sbentry);
+            HasProjectChanges = true;
 
             return sbentry;
         }
@@ -2385,7 +2394,7 @@ namespace FrostySdk.Managers
                 else if (entry is ResAssetEntry resEntry)
                 {
                     m_resRidList.Remove(resEntry.ResRid);
-                    m_resList.Remove(resEntry.Name);
+                    m_resList.Remove(resEntry.Name.ToLower());
                 }
                 else if (entry is ChunkAssetEntry chunkEntry)
                 {
