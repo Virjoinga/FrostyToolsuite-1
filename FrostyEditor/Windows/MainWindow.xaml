@@ -58,7 +58,6 @@
                             <Image Source="/FrostyEditor;component/Images/Open.png" RenderOptions.BitmapScalingMode="Fant"/>
                         </MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="Open Project Folder..." Height="22" Click="OpenFolderProject_Click"/>
                     <MenuItem x:Name="recentProjectsMenuItem" Header="Recent Projects" Height="22" InputGestureText="Ctrl+R">
                         <MenuItem.Icon>
                             <Image Source="/FrostyEditor;component/Images/Recent.png" RenderOptions.BitmapScalingMode="Fant"/>

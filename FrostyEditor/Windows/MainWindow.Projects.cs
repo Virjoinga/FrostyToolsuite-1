@@ -26,11 +26,7 @@ namespace FrostyEditor.Windows
 
         private static void RunProjectTask(string title, string path, Action action)
         {
-            FrostyTaskWindow.ShowProjectTask(title, path, task =>
-            {
-                task.SetIndeterminate(true);
-                action();
-            });
+            FrostyTaskWindow.ShowProjectTask(title, path, _ => action());
         }
 
         private static void ReportProjectError(string title, Exception error)
@@ -122,9 +118,6 @@ namespace FrostyEditor.Windows
 
         private void openModMenuItem_Click(object sender, RoutedEventArgs e) =>
             OpenProject(() => ProjectDialogs.Open("Open Project"));
-
-        private void OpenFolderProject_Click(object sender, RoutedEventArgs e) =>
-            OpenProject(() => ProjectDialogs.SelectFolder(false));
 
         private void ReloadProject_Click(object sender, RoutedEventArgs e)
         {

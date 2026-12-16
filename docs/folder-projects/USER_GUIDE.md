@@ -9,7 +9,6 @@ Start Frosty Editor with the matching game profile and plugins. Use copies when 
 | New single-file project | **New** (Ctrl+N) remains the default. |
 | New folder project | **New Folder Project**. On first save, create or select an empty folder. Its name becomes the project name. |
 | Open either format | **Open** (Ctrl+O) and select the `.fbproject` file or the folder's `project.yaml`. |
-| Open by directory | **Open Project Folder** and select the directory containing `project.yaml`. |
 | Return to a saved project | **Recent Projects** lists paths for the current game, with folder entries labeled. |
 | See the path, format and profile or edit mod details | **Ctrl+Shift+P** for Project Properties. Save the project to persist those edits. |
 | Return to an empty default project | **New** (Ctrl+N). If prompted, Yes saves edits, No discards them and Cancel keeps the project open. |

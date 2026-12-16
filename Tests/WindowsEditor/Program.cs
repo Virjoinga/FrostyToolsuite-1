@@ -141,8 +141,8 @@ internal static class Program
         _ = Command(window, Key.S, ModifierKeys.Control | ModifierKeys.Shift);
         var fileMenu = ((Menu)window.FindName("menu")).Items.OfType<MenuItem>().Single(item => Equals(item.Header, "File"));
         var newFolder = Item(fileMenu, "New Folder Project");
-        _ = Item(fileMenu, "Open Project Folder...");
-        foreach (var header in new[] { "Reload Project", "Save Recovery Copy", "Recover Autosave...", "Project Properties...", "Close Project" })
+        _ = Item(fileMenu, "Open");
+        foreach (var header in new[] { "Open Project Folder...", "Reload Project", "Save Recovery Copy", "Recover Autosave...", "Project Properties...", "Close Project" })
             Check(!fileMenu.Items.OfType<MenuItem>().Any(item => Equals(item.Header, header)), $"Unexpected File entry {header}");
         const ModifierKeys projectKeys = ModifierKeys.Control | ModifierKeys.Shift;
         Check(!Command(window, Key.R, projectKeys).CanExecute(null, window), "Reload enabled on an unsaved project.");
