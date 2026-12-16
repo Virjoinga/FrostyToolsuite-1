@@ -94,8 +94,18 @@ namespace Frosty.Core.Projects
         {
             var paths = Locate(path);
             using var tx = new FolderSaveTransaction(paths, null);
-            return Header(ProjectMetadata.Parse(ReadFile(paths, Manifest, true))).Profile;
+            try
+            {
+                return Header(ProjectMetadata.Parse(ReadFile(paths, Manifest, true))).Profile;
+            }
+            catch (Exception ex) when (ex is InvalidDataException or ArgumentOutOfRangeException)
+            {
+                throw FileError(paths, Manifest, ex);
+            }
         }
+
+        private static InvalidDataException FileError(ProjectPathMap paths, string key, Exception error) =>
+            new($"Could not load {Path.GetFullPath(key, paths.Root)}. {error.Message}", error);
 
         internal void CheckForExternalChanges(string path)
         {
@@ -212,6 +222,7 @@ namespace Frosty.Core.Projects
                         Validate(asset);
                         state.Assets.Add(asset);
                     }
+                    current = key;
                     meta.Finish();
                 }
                 if (inventory.Count > 0)
@@ -225,7 +236,7 @@ namespace Frosty.Core.Projects
             }
             catch (Exception ex)
             {
-                throw new InvalidDataException($"Could not load {current}: {ex.Message}", ex);
+                throw FileError(paths, current, ex);
             }
         }
 

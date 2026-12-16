@@ -143,3 +143,7 @@ ClassesSdkCreator loads patch descriptors first. Each distinct GUID is registere
 For the installed-game check on BFN head 809574, the editor's SDK generation stages ran in an isolated output tree against a running game. The fresh assembly contained 4,775 unique GUID-to-class mappings, exactly matching both the older working installation and the bundled 1.0.7 SDK. All 4,562 prior mappings remained intact. The 213 additions are base GUIDs for classes with patch layouts. Compare TypeInfoGuidAttribute values by class across assemblies, checking for duplicate GUIDs. Compare the type names, inheritance, field and property signatures and their metadata separately from the GUID attributes. These matched the pre-fix generated SDK.
 
 The fresh SDK read an embedded CameraIntegerAsset with a synthetic DefaultValue of 1234567. The BFN sweep passed 10,047 graph round trips. The WindowsEditor run with -BfnGame and -BfnSdk reported the same 11 assets with missing exports as the older working SDK. All 17 extra type-resolution failures disappeared. Only the synthetic descriptor test runs automatically without a game.
+
+### YAML diagnostics
+
+FolderTests checks malformed manifests, settings, bundle lists, EBX graphs and metadata sidecars. It verifies paths, parser locations, duplicate keys, missing values, indentation errors, invalid field types and preservation of the rejected file. WindowsEditor opens a manifest with an unterminated quote and checks that the dialog and error log identify the same file and location while the active project remains unchanged.

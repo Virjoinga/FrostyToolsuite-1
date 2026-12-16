@@ -20,7 +20,7 @@ namespace Frosty.Core.Projects
         {
             public bool IsNull => !quoted && content is "null";
             public bool Quoted => quoted;
-            public InvalidDataException Error(string message) => new($"EBX YAML at {start}: {message}");
+            public InvalidDataException Error(string message) => ProjectYaml.Error(start, message);
             public string Text(bool requireQuotes = true)
             {
                 if (content is not string text || quoted != requireQuotes)
@@ -166,11 +166,12 @@ namespace Frosty.Core.Projects
                 if (--remaining < 0 || depth > MaxDepth)
                     throw new InvalidDataException("Exceeded EBX YAML size or nesting limit.");
                 if (parser.Current is not NodeEvent node || !node.Anchor.IsEmpty || !node.Tag.IsEmpty)
-                    throw new InvalidDataException($"EBX YAML at {parser.Current?.Start}: expected untagged data without anchors or aliases.");
+                    throw ProjectYaml.Error(parser.Current?.Start ?? Mark.Empty, "Expected untagged data without anchors or aliases.");
                 if (parser.TryConsume(out Scalar scalar))
                 {
+                    ProjectYaml.CheckScalar(scalar);
                     if (scalar.Value.Length > MaxScalar)
-                        throw new InvalidDataException($"EBX YAML at {node.Start}: oversized scalar.");
+                        throw ProjectYaml.Error(node.Start, "Oversized scalar.");
                     return new Node(scalar.Value, node.Start, scalar.Style != ScalarStyle.Plain);
                 }
                 if (parser.TryConsume(out MappingStart _))
@@ -181,7 +182,7 @@ namespace Frosty.Core.Projects
                         var key = parser.Consume<Scalar>();
                         if (--remaining < 0 || key.Value.Length > 4096 || key.Value is "" or "<<" ||
                             !key.Tag.IsEmpty || !key.Anchor.IsEmpty || fields.ContainsKey(key.Value))
-                            throw new InvalidDataException($"EBX YAML at {key.Start}: invalid or duplicate key.");
+                            throw ProjectYaml.Error(key.Start, $"Invalid or duplicate key '{key.Value[..Math.Min(key.Value.Length, 80)]}'.");
                         fields.Add(key.Value, Parse(parser, depth + 1));
                     }
                     return new Node(fields, node.Start);

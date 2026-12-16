@@ -134,6 +134,7 @@ internal static class Program
         Check(window.Project.Format == ProjectFormat.SingleFile && window.Title.Contains("[New Project.fbproject]"),
             "The default project or its title changed.");
 
+        TestYamlAlert(window);
         var newProject = Command(window, Key.N, ModifierKeys.Control);
         _ = Command(window, Key.O, ModifierKeys.Control);
         _ = Command(window, Key.S, ModifierKeys.Control);
@@ -189,6 +190,26 @@ internal static class Program
         {
             Invoke(window, "StopWatching");
         }
+    }
+
+    private static void TestYamlAlert(MainWindow window)
+    {
+        var current = window.Project;
+        string file = Path.GetFullPath("Invalid/project.yaml");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, "format: frosty-folder\nschema: \"broken");
+        string? message = null;
+        window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+        {
+            var dialog = Application.Current.Windows.OfType<Frosty.Controls.FrostyMessageBox>().Single();
+            message = (string)dialog.GetValue(Frosty.Controls.FrostyMessageBox.TextProperty);
+            dialog.Close();
+        }));
+        Invoke(window, "OpenProject", (Func<string>)(() => file), false);
+        var log = ((FrostyCore.FrostyLogger)EditorApp.Logger).LogText;
+        Check(window.Project == current && message != null && message.Contains(file) &&
+            message.Contains("line 2, column 9") && log.Contains("(ERROR)") && log.Contains(message),
+            $"The error dialog and log must identify the faulty YAML file and location. Got {message}");
     }
 
     private static void TestSdkDescriptors()

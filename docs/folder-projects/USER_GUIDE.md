@@ -32,6 +32,8 @@ A project can contain changes that the original single-file specification cannot
 
 Commit the entire folder project, including its manifest, settings, bundles, assets, sidecars and Git defaults. Keep `.frosty/` local. For large binaries, configure Git LFS before adding them, and fetch LFS content before opening a checkout. Use separate local working trees. Avoid editing or switching branches during a save.
 
+When Frosty encounters invalid YAML during open, reload or import, the error dialog and editor log identify the affected file. Syntax errors include the line and column reported by the parser. Check the preceding line too if a quote or bracket is missing. Use spaces for indentation. Write an empty string as `""` and an empty list as `[]`. After correcting the file, retry the operation. A failed reload leaves the active project in place.
+
 For a text edit, start with a clean project. Edit the graph in `EBX/.../<name>.yaml`, keeping the identity, references, types and array order intact. Do not rename or edit the metadata sidecar just to change a field. Save in UTF-8 with LF endings. Use **Ctrl+Shift+R** to read the changes and check the asset. Both formats watch for outside changes and check file content before replacing a saved project. A change notification is a hint, so reload after external edits even when the title has no warning. Extra comments and custom formatting may disappear when the asset is rewritten. Binary payloads have integrity metadata. Use the corresponding Frosty importer to edit those assets.
 
 When the editor and disk both have edits, avoid discarding either version.

@@ -177,27 +177,34 @@ namespace Frosty.Core.Projects
 
                 if (key.EndsWith(".yaml", StringComparison.Ordinal))
                 {
-                    // Retain comments, custom formatting and key order for semantically unchanged files.
-                    bool graph = key.StartsWith("EBX/", StringComparison.Ordinal) &&
-                                 !key.EndsWith(".meta.yaml", StringComparison.Ordinal);
-                    if (graph)
+                    try
                     {
-                        // Cache canonical digests only across verified saves. Always serialize the
-                        // live graph, because a plugin can change it without setting a dirty flag.
-                        if (m_baselineGraphDigests?.TryGetValue(key, out string canonical) != true)
+                        // Retain comments, custom formatting and key order for semantically unchanged files.
+                        bool graph = key.StartsWith("EBX/", StringComparison.Ordinal) &&
+                                     !key.EndsWith(".meta.yaml", StringComparison.Ordinal);
+                        if (graph)
                         {
-                            byte[] old = File.ReadAllBytes(m_paths.Resolve(key));
-                            canonical = ProjectPathMap.Digest(ProjectEbxYaml.Write(ProjectEbxYaml.Read(old)));
+                            // Cache canonical digests only across verified saves. Always serialize the
+                            // live graph, because a plugin can change it without setting a dirty flag.
+                            if (m_baselineGraphDigests?.TryGetValue(key, out string canonical) != true)
+                            {
+                                byte[] old = File.ReadAllBytes(m_paths.Resolve(key));
+                                canonical = ProjectPathMap.Digest(ProjectEbxYaml.Write(ProjectEbxYaml.Read(old)));
+                            }
+                            if (canonical == digest)
+                            {
+                                NextGraphDigests.Add(key, digest);
+                                return Next[key] = before;
+                            }
                         }
-                        if (canonical == digest)
-                        {
-                            NextGraphDigests.Add(key, digest);
+                        else if (ProjectMetadata.Parse(File.ReadAllBytes(m_paths.Resolve(key)))
+                            .SameFields(ProjectMetadata.Parse(bytes)))
                             return Next[key] = before;
-                        }
                     }
-                    else if (ProjectMetadata.Parse(File.ReadAllBytes(m_paths.Resolve(key)))
-                        .SameFields(ProjectMetadata.Parse(bytes)))
-                        return Next[key] = before;
+                    catch (InvalidDataException ex)
+                    {
+                        throw new InvalidDataException($"Could not validate {m_paths.Resolve(key)}. {ex.Message}", ex);
+                    }
                 }
             }
 

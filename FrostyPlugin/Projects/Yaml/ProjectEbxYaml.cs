@@ -103,7 +103,7 @@ namespace Frosty.Core.Projects
             }
             catch (YamlDotNet.Core.YamlException ex)
             {
-                throw new InvalidDataException($"EBX YAML at {ex.Start}: {ex.Message}", ex);
+                throw ProjectYaml.SyntaxError(ex);
             }
             catch (Exception ex) when (ex is DecoderFallbackException or FormatException or OverflowException)
             {

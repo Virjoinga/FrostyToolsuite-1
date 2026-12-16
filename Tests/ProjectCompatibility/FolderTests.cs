@@ -169,6 +169,46 @@ namespace Frosty.Core.Projects
                 "Missing long path fallback");
         }
 
+        private static void CheckYamlDiagnostics(string manifest, FolderProjectStorage storage)
+        {
+            void Invalid(string relative, string text, string detail, bool probe = false)
+            {
+                string file = Path.GetFullPath(relative, Path.GetDirectoryName(manifest));
+                byte[] original = File.ReadAllBytes(file);
+                try
+                {
+                    File.WriteAllText(file, text);
+                    try
+                    {
+                        if (probe) storage.Probe(manifest);
+                        else storage.Read(manifest);
+                        throw new Exception($"Accepted malformed YAML in {relative}");
+                    }
+                    catch (InvalidDataException error)
+                    {
+                        Check(error.Message.Contains(file) && error.Message.Contains(detail, StringComparison.OrdinalIgnoreCase),
+                            $"Incorrect YAML diagnostic for {relative}: {error.Message}");
+                    }
+                    Check(File.ReadAllText(file) == text, $"Rewrote malformed YAML in {relative}");
+                }
+                finally { File.WriteAllBytes(file, original); }
+            }
+
+            Invalid("project.yaml", "format: frosty-folder\nschema: \"broken", "line 2, column 9", true);
+            Invalid("project.yaml", "schema: 1\nschema: 2", "line 2, column 1");
+            Invalid("project.yaml", "format: frosty-folder\nschema: invalid", "line 2, column 1", true);
+            Invalid("Bundles/changes.yaml", "superBundles: wrong", "line 1, column 1");
+            Invalid("ModSettings/settings.yaml", "title: one\n\tauthor: two", "indentation");
+            Invalid("ModSettings/settings.yaml", "title:\nauthor: two", "missing value");
+            Invalid("Bundles/changes.yaml", "names: [one, two", "column");
+            Invalid("EBX/Gameplay/Example.yaml", "schema: 1\nobjects: [", "column");
+            Invalid("EBX/Gameplay/Example.yaml", "schema: 1\nschema: 1", "line 2, column 1");
+            const string sidecar = "EBX/Gameplay/Example.meta.yaml";
+            Invalid(sidecar, "name: one\n  kind: two", "line 2");
+            Invalid(sidecar, File.ReadAllText(Path.Combine(Path.GetDirectoryName(manifest), sidecar)) + "unknown: 1\n",
+                "unknown fields");
+        }
+
         private static void GraphEdits(string root)
         {
             string manifest = Path.Combine(root, "project.yaml");
@@ -184,6 +224,7 @@ namespace Frosty.Core.Projects
             var storage = new FolderProjectStorage();
             storage.Write(manifest, project, true);
             var reopened = storage.Read(manifest);
+            CheckYamlDiagnostics(manifest, storage);
             var tracked = new ProjectPathMap(manifest).Files()
                 .ToDictionary(k => k, k => File.ReadAllBytes(Path.Combine(root, k)));
             var asset = reopened.Assets.Single(a => a.Name == "Gameplay/Example");
