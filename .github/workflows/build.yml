@@ -19,47 +19,56 @@ on:
           - "Release - Alpha"
           - "Developer - Debug"
 
+permissions:
+  contents: read
+
 env:
-  SOLUTION_FILE: FrostyEditor/FrostyEditor.sln
   CONFIGURATION: ${{ github.event.inputs.configuration || 'Release - Final' }}
 
 jobs:
   build:
-    strategy:
-      matrix:
-        project: [
-          FrostyEditor,
-          FrostyModManager
-        ]
-
-    runs-on: windows-latest
-
+    runs-on: windows-2025-vs2026
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
         with:
           msbuild-architecture: x64
 
-      - name: Build Solution
-        run: >-
-          msbuild "${{ env.SOLUTION_FILE }}"
-          -t:restore,${{ matrix.project }}
-          -p:Configuration="${{ env.CONFIGURATION }}"
-          -p:OutputPath="${{ matrix.project }}-${{ github.sha }}"
-          -p:RestorePackagesConfig=true
-          -p:BuildProjectReferences=true
-          -maxcpucount
-          -verbosity:normal
+      - name: Build solution and verify outputs
+        shell: pwsh
+        run: |
+          msbuild FrostyEditor.slnx /restore /m:1 "/p:Configuration=$env:CONFIGURATION" /p:Platform=x64 /verbosity:minimal /clp:Summary
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $output = 'bin/' + $env:CONFIGURATION.Replace(' - ', '/')
+          foreach ($project in 'FrostyEditor', 'FrostyModManager') {
+            if (!(Test-Path -LiteralPath "$project/$output/$project.exe" -PathType Leaf)) {
+              throw "Missing $project executable in $project/$output"
+            }
+          }
+          "OUTPUT_DIR=$output" >> $env:GITHUB_ENV
 
-      - name: Upload build artifact
+      - name: Upload FrostyEditor
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.project }}.${{ env.CONFIGURATION }}.Nightly
-          path: ${{ matrix.project }}/${{ matrix.project }}-${{ github.sha }}
+          name: FrostyEditor.${{ env.CONFIGURATION }}.Nightly
+          path: FrostyEditor/${{ env.OUTPUT_DIR }}
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Upload FrostyModManager
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrostyModManager.${{ env.CONFIGURATION }}.Nightly
+          path: FrostyModManager/${{ env.OUTPUT_DIR }}
           retention-days: 90
           if-no-files-found: error
