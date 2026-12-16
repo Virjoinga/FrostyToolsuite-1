@@ -2,7 +2,6 @@ using Frosty.Core.IO;
 using Frosty.Core.Mod;
 using Frosty.Hash;
 using FrostySdk;
-using FrostySdk;
 using FrostySdk.Managers;
 using FrostySdk.Managers.Entries;
 using FrostySdk.IO;
