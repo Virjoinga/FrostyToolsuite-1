@@ -107,25 +107,31 @@ namespace Frosty.Core.Projects
             (Roots.Any(d => relative.StartsWith(d + "/", StringComparison.Ordinal)) &&
              Extensions.Any(e => relative.EndsWith(e, StringComparison.OrdinalIgnoreCase)));
 
-        public IEnumerable<string> Files()
+        public IEnumerable<string> Files() => FileInfos().Select(f => f.Key);
+
+        // Directory enumeration already returns attributes, length and write time, so callers can
+        // compare file fingerprints without opening or stat-ing every file again.
+        public IEnumerable<(string Key, FileInfo Info)> FileInfos()
         {
             CheckRoots();
-            if (File.Exists(Resolve(Manifest)))
-                yield return Manifest;
+            var manifest = new FileInfo(Resolve(Manifest));
+            if (manifest.Exists)
+                yield return (Manifest, manifest);
             var pending = new Stack<string>(Roots);
             while (pending.TryPop(out string prefix))
             {
-                string path = Resolve(prefix);
-                if (!Directory.Exists(path))
+                var directory = new DirectoryInfo(Resolve(prefix));
+                if (!directory.Exists)
                     continue;
-                foreach (string child in Directory.EnumerateFileSystemEntries(path))
+                foreach (FileSystemInfo child in directory.EnumerateFileSystemInfos())
                 {
-                    CheckLink(child);
-                    string key = prefix + "/" + Path.GetFileName(child);
-                    if (Directory.Exists(child))
+                    if ((child.Attributes & FileAttributes.ReparsePoint) != 0)
+                        throw new IOException($"Project paths cannot contain symbolic links or junctions: {child.FullName}");
+                    string key = prefix + "/" + child.Name;
+                    if (child is DirectoryInfo)
                         pending.Push(key);
                     else if (Managed(key))
-                        yield return key;
+                        yield return (key, (FileInfo)child);
                 }
             }
         }

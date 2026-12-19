@@ -38,6 +38,10 @@ namespace Frosty.Core
 
         private static readonly object OperationGate = new();
         private IProjectStorage m_storage;
+        // True while every asset change since m_storage's last load or save is still marked dirty.
+        // Clearing dirty flags after writing somewhere else breaks that, so the next save of the
+        // active folder project must serialize every graph.
+        private bool m_dirtyFlagsMatchStorage;
 
         public ProjectFormat Format { get; private set; }
         public string DisplayName => Format == ProjectFormat.Folder
@@ -142,6 +146,7 @@ namespace Frosty.Core
                 filename = path;
                 Format = FormatOf(path);
                 m_storage = storage;
+                m_dirtyFlagsMatchStorage = true;
             }
         }
 
@@ -209,7 +214,13 @@ namespace Frosty.Core
                 var provider = same && m_storage != null ? m_storage : Storage(target, target != Format);
                 bool overwriteSnapshot = detached && target == ProjectFormat.Folder && File.Exists(path);
                 if (overwriteSnapshot)
-                    provider.Read(path);
+                {
+                    // The snapshot is replaced wholesale, so hash its files instead of decoding them.
+                    if (provider is FolderProjectStorage snapshotFolder)
+                        snapshotFolder.ReadBaseline(path);
+                    else
+                        provider.Read(path);
+                }
 
                 var catalog = Catalog();
                 var state = catalog.Capture();
@@ -222,18 +233,28 @@ namespace Frosty.Core
                 if (target == ProjectFormat.SingleFile && state.Assets.Any(a => a.RemovedBundles.Count != 0))
                     throw new InvalidDataException("Bundle removals cannot be stored in .fbproject. Save as a folder or revert those removals.");
 
-                provider.Write(path, state, !same && !overwriteSnapshot);
+                bool saveAsTarget = !same && !overwriteSnapshot;
+                // Dirty flags describe changes since the active project's last load or save. Snapshots
+                // never clear them, so only the active folder storage can trust them.
+                if (provider is FolderProjectStorage folderStorage && same && ReferenceEquals(provider, m_storage) &&
+                    m_dirtyFlagsMatchStorage)
+                    folderStorage.Write(path, state, saveAsTarget, true);
+                else
+                    provider.Write(path, state, saveAsTarget);
                 if (!detached)
                 {
                     filename = path;
                     Format = target;
                     m_storage = provider;
+                    m_dirtyFlagsMatchStorage = true;
                     gameProfile = state.Profile;
                     gameVersion = state.GameVersion;
                     modifiedDate = new DateTime(state.ModifiedTicks);
                 }
                 if (updateDirtyState)
                 {
+                    if (detached)
+                        m_dirtyFlagsMatchStorage = false;
                     catalog.AcceptChanges();
                     modSettings.ClearDirtyFlag();
                 }

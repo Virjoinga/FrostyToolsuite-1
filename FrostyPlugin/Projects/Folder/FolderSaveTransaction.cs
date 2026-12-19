@@ -17,10 +17,14 @@ namespace Frosty.Core.Projects
         private const string StagingMarker = Staging + "/.owner";
         private const string StagingSignature = "Frosty folder save staging v1\n";
         internal record Change(string Key, string Token, string Before, string After);
+        // Length and last write time observed before a file's SHA-256 was computed. A matching
+        // fingerprint lets inventory checks skip rereading unchanged files.
+        internal readonly record struct FileStamp(long Length, long WriteTicks, string Hash);
         private readonly List<Change> m_changes = new();
         private readonly ProjectPathMap m_paths;
         private readonly FileStream m_lock;
         private readonly Dictionary<string, string> m_baseline;
+        private readonly Dictionary<string, FileStamp> m_stamps;
         private readonly IReadOnlyDictionary<string, string> m_baselineGraphDigests;
         private readonly HashSet<string> m_priorPaths;
         private readonly HashSet<string> m_directories = new(StringComparer.OrdinalIgnoreCase);
@@ -30,10 +34,11 @@ namespace Frosty.Core.Projects
         public readonly Dictionary<string, string> NextGraphDigests = new(StringComparer.OrdinalIgnoreCase);
 
         public FolderSaveTransaction(ProjectPathMap paths, Dictionary<string, string> baseline,
-            IReadOnlyDictionary<string, string> baselineGraphDigests = null)
+            IReadOnlyDictionary<string, string> baselineGraphDigests = null, Dictionary<string, FileStamp> stamps = null)
         {
             m_paths = paths;
             m_baseline = baseline;
+            m_stamps = stamps;
             m_baselineGraphDigests = baselineGraphDigests;
             m_priorPaths = baseline?.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (baseline != null)
@@ -77,19 +82,53 @@ namespace Frosty.Core.Projects
                 throw new IOException($"'{key}' changed outside Frosty. Reopen the project to review changes before saving.");
         }
 
+        internal static FileStamp Stamp(FileInfo info, string hash) =>
+            new(info.Length, info.LastWriteTimeUtc.Ticks, hash);
+
+        // Hash a file unless its fingerprint matches one recorded for the same digest.
+        private string Fingerprint(string key, FileInfo info)
+        {
+            if (m_stamps != null && m_stamps.TryGetValue(key, out FileStamp stamp) &&
+                stamp.Length == info.Length && stamp.WriteTicks == info.LastWriteTimeUtc.Ticks)
+                return stamp.Hash;
+            string hash;
+            using (var stream = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.Read))
+                hash = Convert.ToHexString(SHA256.HashData(stream));
+            // Record the length and time observed before reading. A later write changes them.
+            if (m_stamps != null)
+                m_stamps[key] = Stamp(info, hash);
+            return hash;
+        }
+
         public void CheckInventory() => CheckInventory(m_baseline);
 
         private void CheckInventory(Dictionary<string, string> expected)
         {
             var remaining = expected.Keys.ToHashSet(StringComparer.Ordinal);
-            foreach (string key in m_paths.Files())
+            foreach (var (key, info) in m_paths.FileInfos())
             {
                 if (!remaining.Remove(key))
                     throw new IOException($"Unexpected file '{key}'. Reopen the project before saving.");
-                Verify(key, expected[key]);
+                if (Fingerprint(key, info) != expected[key])
+                    throw new IOException($"'{key}' changed outside Frosty. Reopen the project to review changes before saving.");
             }
             if (remaining.Count > 0)
                 throw new IOException($"Missing project file '{remaining.First()}'. Restore or reopen the project.");
+            if (m_stamps != null)
+                foreach (string key in m_stamps.Keys.Where(k => !expected.ContainsKey(k)).ToArray())
+                    m_stamps.Remove(key);
+        }
+
+        // Record every file on disk as the baseline without parsing it. Used to save into an
+        // existing recovery snapshot whose contents are replaced rather than loaded.
+        public void Scan()
+        {
+            m_baseline.Clear();
+            foreach (var (key, info) in m_paths.FileInfos())
+            {
+                if (!m_baseline.TryAdd(key, Fingerprint(key, info)))
+                    throw new InvalidDataException($"Duplicate file path '{key}'.");
+            }
         }
 
         private static string Temp(string token, string suffix) => ".frosty/" + token + suffix;
@@ -162,6 +201,21 @@ namespace Frosty.Core.Projects
             if (m_directories.Contains(key))
                 throw new IOException($"File '{key}' conflicts with a project directory.");
             return m_priorPaths.TryGetValue(key, out string physical) ? physical : key;
+        }
+
+        // Carry an unchanged file forward without serializing or hashing its content. The inventory
+        // check confirms that the file on disk still matches the recorded digest. Returns null when
+        // the key has no baseline entry, so the caller must Put the content instead.
+        public string Keep(string key)
+        {
+            key = PhysicalPath(key);
+            if (!m_baseline.TryGetValue(key, out string before))
+                return null;
+            if (!Next.TryAdd(key, before))
+                throw new InvalidDataException($"Duplicate project path: {key}");
+            if (m_baselineGraphDigests?.TryGetValue(key, out string canonical) == true)
+                NextGraphDigests.Add(key, canonical);
+            return before;
         }
 
         public string Put(string key, byte[] bytes)

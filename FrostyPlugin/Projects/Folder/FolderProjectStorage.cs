@@ -19,7 +19,11 @@ namespace Frosty.Core.Projects
         private string m_root;
         private Dictionary<string, string> m_baseline;
         private IReadOnlyDictionary<string, string> m_graphDigests;
+        private Dictionary<string, FolderSaveTransaction.FileStamp> m_stamps;
         private long m_modifiedTicks;
+
+        private static Dictionary<string, FolderSaveTransaction.FileStamp> NewStamps() =>
+            new(StringComparer.OrdinalIgnoreCase);
 
         private bool IsOpenRoot(ProjectPathMap paths) =>
             m_baseline != null && string.Equals(paths.Root, m_root,
@@ -51,9 +55,13 @@ namespace Frosty.Core.Projects
                 throw new InvalidDataException($"Invalid plugin section '{section.Type}'.");
         }
 
-        private static byte[] ReadFile(ProjectPathMap paths, string key, bool metadata)
+        private static byte[] ReadFile(ProjectPathMap paths, string key, bool metadata) =>
+            ReadFile(paths, key, metadata, out _);
+
+        private static byte[] ReadFile(ProjectPathMap paths, string key, bool metadata, out FileInfo file)
         {
-            var file = new FileInfo(paths.Resolve(key));
+            // Exists refreshes the length and write time before the content is read.
+            file = new FileInfo(paths.Resolve(key));
             if (!file.Exists)
                 throw new FileNotFoundException($"Missing project file '{file.FullName}'.", file.FullName);
             long limit = metadata ? ProjectMetadata.MaxBytes :
@@ -115,7 +123,7 @@ namespace Frosty.Core.Projects
             var paths = new ProjectPathMap(path);
             if (!IsOpenRoot(paths))
                 throw new IOException("Reopen the folder project to check its current contents.");
-            using var tx = new FolderSaveTransaction(paths, m_baseline);
+            using var tx = new FolderSaveTransaction(paths, m_baseline, null, m_stamps);
             tx.CheckInventory();
         }
 
@@ -123,18 +131,37 @@ namespace Frosty.Core.Projects
         {
             var paths = Locate(path);
             var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            using var tx = new FolderSaveTransaction(paths, hashes);
-            var state = ReadDocuments(paths, hashes);
+            var stamps = NewStamps();
+            using var tx = new FolderSaveTransaction(paths, hashes, null, stamps);
+            var state = ReadDocuments(paths, hashes, stamps: stamps);
             tx.CheckInventory();
             m_root = paths.Root;
             m_modifiedTicks = state.ModifiedTicks;
             m_baseline = hashes;
             m_graphDigests = null;
+            m_stamps = stamps;
             return state;
         }
 
+        // Bind to an existing folder, such as a recovery snapshot, whose contents the next Write
+        // replaces. Only the manifest is parsed. Other files are hashed but not decoded.
+        internal void ReadBaseline(string path)
+        {
+            var paths = Locate(path);
+            var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var stamps = NewStamps();
+            using var tx = new FolderSaveTransaction(paths, hashes, null, stamps);
+            var header = Header(ProjectMetadata.Parse(ReadFile(paths, Manifest, true)));
+            tx.Scan();
+            m_root = paths.Root;
+            m_modifiedTicks = header.ModifiedTicks;
+            m_baseline = hashes;
+            m_graphDigests = null;
+            m_stamps = stamps;
+        }
+
         private static ProjectState ReadDocuments(ProjectPathMap paths, Dictionary<string, string> hashes,
-            Exception manifestFailure = null)
+            Exception manifestFailure = null, Dictionary<string, FolderSaveTransaction.FileStamp> stamps = null)
         {
             var inventory = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string key in paths.Files())
@@ -151,13 +178,15 @@ namespace Frosty.Core.Projects
             {
                 if (!inventory.TryGetValue(key, out string physical) || !inventory.Remove(key))
                     throw new InvalidDataException($"Missing or duplicate project file '{key}'.");
-                byte[] bytes = ReadFile(paths, physical, metadata);
+                byte[] bytes = ReadFile(paths, physical, metadata, out FileInfo file);
                 if (hashes != null)
                 {
                     string hash = Digest(bytes);
                     if (expected != null && hash != expected)
                         throw new InvalidDataException($"Checksum mismatch for '{physical}'. Restore the file or fetch its Git LFS content.");
                     hashes.Add(physical, hash);
+                    if (stamps != null)
+                        stamps[physical] = FolderSaveTransaction.Stamp(file, hash);
                 }
                 return bytes;
             }
@@ -455,12 +484,19 @@ namespace Frosty.Core.Projects
             return meta;
         }
 
-        public void Write(string path, ProjectState state, bool saveAs)
+        public void Write(string path, ProjectState state, bool saveAs) => Write(path, state, saveAs, false);
+
+        // incremental: the caller guarantees that this storage holds the baseline of the live
+        // session's last load or save, and that asset dirty flags were cleared only by that
+        // operation. Clean EBX graphs then keep their files without being serialized again.
+        internal void Write(string path, ProjectState state, bool saveAs, bool incremental)
         {
             var paths = new ProjectPathMap(path);
             bool existing = IsOpenRoot(paths);
+            incremental &= existing && !saveAs;
             var baseline = existing ? m_baseline : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            using var tx = new FolderSaveTransaction(paths, baseline, existing ? m_graphDigests : null);
+            var stamps = existing && m_stamps != null ? m_stamps : NewStamps();
+            using var tx = new FolderSaveTransaction(paths, baseline, existing ? m_graphDigests : null, stamps);
             if (!existing && File.Exists(paths.Resolve(Manifest)))
                 throw new IOException($"A project already exists at '{path}'. Select a different folder.");
             tx.CheckInventory();
@@ -527,8 +563,11 @@ namespace Frosty.Core.Projects
                     if (asset.Graph != null)
                     {
                         meta.Add("payload", "graph");
-                        // IsDirty is advisory. Plugins can edit a previously loaded object in place.
-                        tx.Put(stem + ".yaml", ProjectEbxYaml.Write(asset.Graph));
+                        // Serializing every graph dominates save time on large projects. On an
+                        // ordinary save of the open project, keep clean graphs as they are on disk.
+                        // An edit made in place without marking the asset dirty is not detected.
+                        if (!incremental || asset.Dirty || tx.Keep(stem + ".yaml") == null)
+                            tx.Put(stem + ".yaml", ProjectEbxYaml.Write(asset.Graph));
                     }
                     else if (asset.Data != null)
                     {
@@ -561,6 +600,7 @@ namespace Frosty.Core.Projects
             m_root = paths.Root;
             m_baseline = tx.Next;
             m_graphDigests = tx.NextGraphDigests;
+            m_stamps = stamps;
         }
 
         private static void CreateGitFile(string path, string content)
