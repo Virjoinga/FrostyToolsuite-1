@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -25,6 +26,41 @@ namespace Frosty.Core.Projects
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
         private static readonly UTF8Encoding Utf8 = new(false, true);
         private static readonly ConcurrentDictionary<Type, Field[]> Fields = new();
+        // Attributes of a loaded type never change, so checking them once per type is safe even
+        // across SDKs. The name lookup itself still goes through TypeLibrary every time.
+        private static readonly ConcurrentDictionary<Type, EbxFieldType?> ClassKinds = new();
+        private static readonly ConcurrentDictionary<Type, Action<object, AssetClassGuid>> GuidSetters = new();
+        private static readonly ConcurrentDictionary<Type, Func<object, AssetClassGuid>> GuidGetters = new();
+
+        private static EbxFieldType? ClassKind(Type type) =>
+            ClassKinds.GetOrAdd(type, t => t.GetCustomAttribute<EbxClassMetaAttribute>()?.Type);
+
+        // Generated SDK root classes declare these methods. A compiled delegate per type avoids
+        // rebinding a dynamic call site for every object.
+        private static MethodInfo InstanceGuidMethod(Type type, string name, Type[] parameters) =>
+            type.GetMethod(name, BindingFlags.Public | BindingFlags.Instance, parameters)
+            ?? throw new InvalidDataException($"EBX type {type.Name} has no {name} method.");
+
+        private static void SetInstanceGuid(object instance, AssetClassGuid guid) =>
+            GuidSetters.GetOrAdd(instance.GetType(), t =>
+            {
+                var target = Expression.Parameter(typeof(object));
+                var value = Expression.Parameter(typeof(AssetClassGuid));
+                var method = InstanceGuidMethod(t, "SetInstanceGuid", [typeof(AssetClassGuid)]);
+                return Expression.Lambda<Action<object, AssetClassGuid>>(
+                    Expression.Call(Expression.Convert(target, t), method, value), target, value).Compile();
+            })(instance, guid);
+
+        private static AssetClassGuid GetInstanceGuid(object instance) =>
+            GuidGetters.GetOrAdd(instance.GetType(), t =>
+            {
+                var target = Expression.Parameter(typeof(object));
+                var method = InstanceGuidMethod(t, "GetInstanceGuid", Type.EmptyTypes);
+                if (method.ReturnType != typeof(AssetClassGuid))
+                    throw new InvalidDataException($"EBX type {t.Name} has an unexpected GetInstanceGuid method.");
+                return Expression.Lambda<Func<object, AssetClassGuid>>(
+                    Expression.Call(Expression.Convert(target, t), method), target).Compile();
+            })(instance);
         private static readonly ConditionalWeakTable<EbxAsset, ConditionalWeakTable<object, string>> LocalIds = new();
 
         private static void RememberLocalIds(EbxAsset asset, IEnumerable<KeyValuePair<object, string>> ids)
@@ -187,7 +223,7 @@ namespace Frosty.Core.Projects
                 throw new InvalidDataException($"Invalid SDK type name '{name}'.");
             Type type = TypeLibrary.GetType(name);
             if (type == null || type.IsAbstract || type.IsGenericType ||
-                SdkName(type) != name || type.GetCustomAttribute<EbxClassMetaAttribute>()?.Type != expected)
+                SdkName(type) != name || ClassKind(type) != expected)
                 throw new InvalidDataException($"Unknown {expected} type '{name}' for the active SDK.");
             return type;
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,6 +15,9 @@ namespace Frosty.Core.Projects
         private static readonly HashSet<string> ReservedRoots = new(Roots.Append(Manifest).Append(".frosty"), StringComparer.OrdinalIgnoreCase);
         private static readonly string[] Extensions = [".yaml", ".bin", ".chunk", ".res"];
         public readonly string Root;
+        // Directories already confirmed to exist and not be links. One instance serves a single
+        // read or save under the project lock, so each directory is checked once, not per file.
+        private readonly ConcurrentDictionary<string, byte> m_checkedDirectories = new(StringComparer.OrdinalIgnoreCase);
 
         public ProjectPathMap(string path)
         {
@@ -52,17 +56,41 @@ namespace Frosty.Core.Projects
         public string Resolve(string relative)
         {
             string path = Root;
-            CheckLink(path);
-            foreach (string part in relative.Split('/'))
+            CheckDirectory(path);
+            string[] parts = relative.Split('/');
+            for (int i = 0; i < parts.Length; i++)
             {
+                string part = parts[i];
                 if (part.Length is 0 or > 240 || part.EndsWith('.') || part.EndsWith(' ') ||
                     part.Equals(".git", StringComparison.OrdinalIgnoreCase) || IsDevice(part) ||
                     part.IndexOfAny(['\\', ':', '\0', '*', '?', '"', '|', '<', '>']) >= 0)
                     throw new InvalidDataException($"Unsafe project path: {relative}");
                 path = Path.Combine(path, part);
-                CheckLink(path);
+                // The final component can be a file and is always checked.
+                if (i + 1 < parts.Length)
+                    CheckDirectory(path);
+                else
+                    CheckLink(path);
             }
             return path;
+        }
+
+        private void CheckDirectory(string path)
+        {
+            if (m_checkedDirectories.ContainsKey(path))
+                return;
+            FileAttributes attributes;
+            try
+            {
+                attributes = File.GetAttributes(path);
+            }
+            catch (FileNotFoundException) { return; }
+            catch (DirectoryNotFoundException) { return; }
+            if ((attributes & FileAttributes.ReparsePoint) != 0)
+                throw new IOException($"Project paths cannot contain symbolic links or junctions: {path}");
+            // Remember only existing directories. A missing one could later be created as a link.
+            if ((attributes & FileAttributes.Directory) != 0)
+                m_checkedDirectories.TryAdd(path, 0);
         }
 
         private static bool IsDevice(string name)
@@ -129,7 +157,10 @@ namespace Frosty.Core.Projects
                         throw new IOException($"Project paths cannot contain symbolic links or junctions: {child.FullName}");
                     string key = prefix + "/" + child.Name;
                     if (child is DirectoryInfo)
+                    {
+                        m_checkedDirectories.TryAdd(child.FullName, 0);
                         pending.Push(key);
+                    }
                     else if (Managed(key))
                         yield return (key, (FileInfo)child);
                 }

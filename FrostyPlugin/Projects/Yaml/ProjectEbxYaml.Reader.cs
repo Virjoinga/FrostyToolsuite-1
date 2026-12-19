@@ -28,7 +28,7 @@ namespace Frosty.Core.Projects
                 return text;
             }
 
-            public Dictionary<string, Node> Map => content as Dictionary<string, Node>
+            public NodeMap Map => content as NodeMap
                 ?? throw Error("Expected a mapping.");
             public List<Node> Sequence => content as List<Node> ?? throw Error("Expected a sequence.");
             public Node this[string key] => Map.TryGetValue(key, out Node node)
@@ -48,6 +48,58 @@ namespace Frosty.Core.Projects
             public T Kind<T>() where T : struct, Enum => Enum.TryParse(Text(), out T kind)
                 && Enum.IsDefined(kind) && kind.ToString() == Text()
                 ? kind : throw Error($"Invalid {typeof(T).Name}.");
+        }
+
+        // Most mappings hold a handful of keys, so a linear search over an array is cheaper
+        // to build and query than a hash table. Large mappings switch to a dictionary.
+        private sealed class NodeMap
+        {
+            private const int LinearLimit = 8;
+            private string[] keys = new string[4];
+            private Node[] values = new Node[4];
+            private Dictionary<string, Node> index;
+
+            public int Count { get; private set; }
+
+            public IEnumerable<string> Keys => keys.Take(Count);
+
+            public bool TryGetValue(string key, out Node value)
+            {
+                if (index != null)
+                    return index.TryGetValue(key, out value);
+                for (int i = 0; i < Count; i++)
+                    if (string.Equals(keys[i], key, StringComparison.Ordinal))
+                    {
+                        value = values[i];
+                        return true;
+                    }
+                value = default;
+                return false;
+            }
+
+            public bool ContainsKey(string key) => TryGetValue(key, out _);
+
+            public void Add(string key, Node value)
+            {
+                if (ContainsKey(key))
+                    throw new ArgumentException($"Duplicate key '{key}'.");
+                if (Count == keys.Length)
+                {
+                    Array.Resize(ref keys, Count * 2);
+                    Array.Resize(ref values, Count * 2);
+                }
+                keys[Count] = key;
+                values[Count] = value;
+                Count++;
+                if (index != null)
+                    index.Add(key, value);
+                else if (Count > LinearLimit)
+                {
+                    index = new Dictionary<string, Node>(Count * 2, StringComparer.Ordinal);
+                    for (int i = 0; i < Count; i++)
+                        index.Add(keys[i], values[i]);
+                }
+            }
         }
 
         private sealed class GraphReader
@@ -114,7 +166,7 @@ namespace Frosty.Core.Projects
                         throw record.Error($"Duplicate object ID '{id}'.");
                     object instance = Activator.CreateInstance(type);
                     instances.Add(id, instance);
-                    ((dynamic)instance).SetInstanceGuid(new AssetClassGuid(guid, index));
+                    SetInstanceGuid(instance, new AssetClassGuid(guid, index));
                     objects.Add(instance);
                     counts.Add(refs);
                 }
@@ -189,7 +241,7 @@ namespace Frosty.Core.Projects
                 }
                 if (parser.TryConsume(out MappingStart _))
                 {
-                    var fields = new Dictionary<string, Node>(StringComparer.Ordinal);
+                    var fields = new NodeMap();
                     while (!parser.TryConsume(out MappingEnd _))
                     {
                         var key = parser.Consume<Scalar>();

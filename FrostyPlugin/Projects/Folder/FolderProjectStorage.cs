@@ -2,10 +2,13 @@ using Frosty.Core.Mod;
 using FrostySdk;
 using FrostySdk.Managers.Entries;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Text;
+using System.Threading.Tasks;
 using static Frosty.Core.Projects.ProjectPathMap;
 
 namespace Frosty.Core.Projects
@@ -133,8 +136,9 @@ namespace Frosty.Core.Projects
             var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var stamps = NewStamps();
             using var tx = new FolderSaveTransaction(paths, hashes, null, stamps);
+            // ReadDocuments consumes every listed file and records its digest and fingerprint, so a
+            // second inventory pass is unnecessary. The next save verifies the files again.
             var state = ReadDocuments(paths, hashes, stamps: stamps);
-            tx.CheckInventory();
             m_root = paths.Root;
             m_modifiedTicks = state.ModifiedTicks;
             m_baseline = hashes;
@@ -160,13 +164,75 @@ namespace Frosty.Core.Projects
             m_stamps = stamps;
         }
 
+        // Contents of a listed file, or the error from reading it, prepared in parallel.
+        private sealed class Loaded
+        {
+            public byte[] Bytes;
+            public string Hash;
+            public Exception Error;
+        }
+
+        private static Loaded Load(string key, FileInfo file, bool hash)
+        {
+            var loaded = new Loaded();
+            try
+            {
+                // Check the limit before reading, as the sequential reader did.
+                long limit = !key.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase) ? Array.MaxLength :
+                    IsMetadataDocument(key) ? ProjectMetadata.MaxBytes : 256 * 1024 * 1024;
+                if (file.Length > limit)
+                    throw new InvalidDataException($"Project file too large: {file.FullName}");
+                loaded.Bytes = File.ReadAllBytes(file.FullName);
+                if (hash)
+                    loaded.Hash = Digest(loaded.Bytes);
+            }
+            catch (Exception ex)
+            {
+                // Rethrown unchanged when the file is taken, so callers see the same exception
+                // type as a sequential read and never an AggregateException from Parallel.For.
+                loaded.Error = ex;
+            }
+            return loaded;
+        }
+
+        // A decoded document, or the error from decoding it, prepared in parallel.
+        private sealed class Parsed
+        {
+            public object Value;
+            public Exception Error;
+        }
+
+        private static T Result<T>(Parsed parsed)
+        {
+            if (parsed.Error != null)
+                ExceptionDispatchInfo.Throw(parsed.Error);
+            return (T)parsed.Value;
+        }
+
+        private static bool IsMetadataDocument(string key) =>
+            !key.StartsWith("EBX/", StringComparison.Ordinal) || key.EndsWith(Sidecar, StringComparison.OrdinalIgnoreCase);
+
         private static ProjectState ReadDocuments(ProjectPathMap paths, Dictionary<string, string> hashes,
             Exception manifestFailure = null, Dictionary<string, FolderSaveTransaction.FileStamp> stamps = null)
         {
-            var inventory = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string key in paths.Files())
-                if (!inventory.Add(key))
+            // One directory listing serves the whole read and supplies each file's fingerprint.
+            var listing = new Dictionary<string, FileInfo>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (key, info) in paths.FileInfos())
+                if (!listing.TryAdd(key, info))
                     throw new InvalidDataException($"Duplicate file path '{key}'.");
+            var inventory = new HashSet<string>(listing.Keys, StringComparer.OrdinalIgnoreCase);
+            var contents = new Dictionary<string, Loaded>(StringComparer.OrdinalIgnoreCase);
+
+            // Reading thousands of small files is dominated by per-file latency, so read in parallel.
+            void Prefetch(IEnumerable<string> keys)
+            {
+                string[] pending = keys.Where(k => !contents.ContainsKey(k)).ToArray();
+                var loaded = new Loaded[pending.Length];
+                Parallel.For(0, pending.Length, i => loaded[i] = Load(pending[i], listing[pending[i]], hashes != null));
+                for (int i = 0; i < pending.Length; i++)
+                    contents.Add(pending[i], loaded[i]);
+            }
+            Prefetch(listing.Keys.Where(k => k.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase)));
 
             var errors = new List<InvalidDataException>();
             var graphs = new Dictionary<string, ProjectAsset>(StringComparer.OrdinalIgnoreCase);
@@ -178,17 +244,65 @@ namespace Frosty.Core.Projects
             {
                 if (!inventory.TryGetValue(key, out string physical) || !inventory.Remove(key))
                     throw new InvalidDataException($"Missing or duplicate project file '{key}'.");
-                byte[] bytes = ReadFile(paths, physical, metadata, out FileInfo file);
+                FileInfo file = listing[physical];
+                if (!contents.Remove(physical, out Loaded item))
+                    item = Load(physical, file, hashes != null);
+                if (item.Error != null)
+                    ExceptionDispatchInfo.Throw(item.Error);
+                if (metadata && item.Bytes.Length > ProjectMetadata.MaxBytes)
+                    throw new InvalidDataException($"Project file too large: {file.FullName}");
                 if (hashes != null)
                 {
-                    string hash = Digest(bytes);
+                    string hash = item.Hash ?? Digest(item.Bytes);
                     if (expected != null && hash != expected)
                         throw new InvalidDataException($"Checksum mismatch for '{physical}'. Restore the file or fetch its Git LFS content.");
                     hashes.Add(physical, hash);
                     if (stamps != null)
                         stamps[physical] = FolderSaveTransaction.Stamp(file, hash);
                 }
-                return bytes;
+                return item.Bytes;
+            }
+
+            // Take each document in order, then decode the batch in parallel. Errors are reported
+            // later in key order, exactly as a sequential read would report them.
+            Dictionary<string, Parsed> ParseAll(string[] keys, Func<string, byte[], object> decode)
+            {
+                var results = new Parsed[keys.Length];
+                var bytes = new byte[keys.Length][];
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    results[i] = new Parsed();
+                    try { bytes[i] = Take(keys[i], IsMetadataDocument(keys[i])); }
+                    catch (Exception ex) { results[i].Error = ex; }
+                }
+                // Start the largest documents first so one big graph does not finish alone at the end.
+                // YAML parsing allocates heavily and YamlDotNet shares a locked buffer pool, so more
+                // threads than this gave no further gain in measurements.
+                int[] order = Enumerable.Range(0, keys.Length)
+                    .OrderByDescending(i => bytes[i]?.Length ?? 0).ToArray();
+                var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, 4) };
+                Parallel.ForEach(Partitioner.Create(order, EnumerablePartitionerOptions.NoBuffering), options, i =>
+                {
+                    if (results[i].Error != null)
+                        return;
+                    try { results[i].Value = decode(keys[i], bytes[i]); }
+                    catch (Exception ex) { results[i].Error = ex; }
+                    bytes[i] = null;
+                });
+                var map = new Dictionary<string, Parsed>(keys.Length, StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < keys.Length; i++)
+                    map.Add(keys[i], results[i]);
+                return map;
+            }
+
+            void Guard(string key, Action read)
+            {
+                try { read(); }
+                catch (Exception ex) when (ex is InvalidDataException or FormatException or ArgumentException
+                    or OverflowException or IOException or UnauthorizedAccessException)
+                {
+                    errors.Add(FileError(paths, key, ex));
+                }
             }
 
             // Isolate failures per document. Never install partial state or mistake a missing
@@ -200,12 +314,7 @@ namespace Frosty.Core.Projects
                     missing ??= key;
                     return;
                 }
-                try { read(); }
-                catch (Exception ex) when (ex is InvalidDataException or FormatException or ArgumentException
-                    or OverflowException or IOException or UnauthorizedAccessException)
-                {
-                    errors.Add(FileError(paths, key, ex));
-                }
+                Guard(key, read);
             }
 
             if (manifestFailure != null)
@@ -265,13 +374,15 @@ namespace Frosty.Core.Projects
             });
 
             int sectionIndex = 0;
-            foreach (string key in inventory.Where(k => k.EndsWith(Sidecar, StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray())
+            string[] sidecars = inventory.Where(k => k.EndsWith(Sidecar, StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray();
+            var parsedSidecars = ParseAll(sidecars, (_, bytes) => ProjectMetadata.Parse(bytes));
+            foreach (string key in sidecars)
             {
                 // Count the physical slot even when an earlier section fails to parse.
                 int index = key.StartsWith("CustomAssets/", StringComparison.Ordinal) ? sectionIndex++ : -1;
-                Visit(key, () =>
+                Guard(key, () =>
                 {
-                    var meta = ProjectMetadata.Parse(Take(key, true));
+                    var meta = Result<ProjectMetadata>(parsedSidecars[key]);
                     string stem = key[..^Sidecar.Length];
                     if (index >= 0)
                     {
@@ -326,24 +437,28 @@ namespace Frosty.Core.Projects
 
             // Discover graphs independently so a broken sidecar cannot hide a broken graph.
             string unpaired = null;
-            foreach (string key in inventory.Where(k => k.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).ToArray())
+            string[] documents = inventory.Where(k => k.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).ToArray();
+            var parsedDocuments = ParseAll(documents, (key, bytes) =>
             {
-                Visit(key, () =>
+                if (IsMetadataDocument(key))
+                    return ProjectMetadata.Parse(bytes);
+                if (!hasHeader)
+                {
+                    ProjectEbxYaml.ValidateDocument(bytes);
+                    return null;
+                }
+                return ProjectEbxYaml.Read(bytes);
+            });
+            foreach (string key in documents)
+            {
+                Guard(key, () =>
                 {
                     if (!graphs.Remove(key, out var asset))
                         unpaired ??= key;
-                    if (!key.StartsWith("EBX/", StringComparison.Ordinal) || key.EndsWith(Sidecar, StringComparison.OrdinalIgnoreCase))
-                        ProjectMetadata.Parse(Take(key, true));
-                    else if (!hasHeader)
-                        ProjectEbxYaml.ValidateDocument(Take(key));
-                    else
+                    if (Result<object>(parsedDocuments[key]) is FrostySdk.IO.EbxAsset graph && asset != null)
                     {
-                        var graph = ProjectEbxYaml.Read(Take(key));
-                        if (asset != null)
-                        {
-                            asset.Graph = graph;
-                            Validate(asset);
-                        }
+                        asset.Graph = graph;
+                        Validate(asset);
                     }
                 });
             }
@@ -360,6 +475,7 @@ namespace Frosty.Core.Projects
             if (unpaired != null)
                 throw new InvalidDataException($"Unpaired project file '{unpaired}'.");
 
+            Prefetch(inventory);
             foreach (var load in payloads)
                 load();
             state.Settings.ClearDirtyFlag();

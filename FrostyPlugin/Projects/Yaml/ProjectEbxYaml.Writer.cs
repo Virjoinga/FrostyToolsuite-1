@@ -83,7 +83,7 @@ namespace Frosty.Core.Projects
                 for (int i = 0; i < objects.Count; i++)
                 {
                     object instance = objects[i];
-                    AssetClassGuid identity = ((dynamic)instance).GetInstanceGuid();
+                    AssetClassGuid identity = GetInstanceGuid(instance);
                     indices[i] = identity.InternalId;
                     string id = null;
                     if (identity.IsExported)
