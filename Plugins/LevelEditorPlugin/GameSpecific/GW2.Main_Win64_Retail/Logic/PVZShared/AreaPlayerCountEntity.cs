@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AreaPlayerCountEntityData))]
-	public class AreaPlayerCountEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AreaPlayerCountEntityData>
+	[EntityBinding(DataType = "AreaPlayerCountEntityData")]
+	public class AreaPlayerCountEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AreaPlayerCountEntityData Data => data as FrostySdk.Ebx.AreaPlayerCountEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AreaPlayerCount";
 
-		public AreaPlayerCountEntity(FrostySdk.Ebx.AreaPlayerCountEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AreaPlayerCountEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

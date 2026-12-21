@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIAttractorComponentData))]
-	public class AIAttractorComponent : GameComponent, IEntityData<FrostySdk.Ebx.AIAttractorComponentData>
+	[EntityBinding(DataType = "AIAttractorComponentData")]
+	public class AIAttractorComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AIAttractorComponentData Data => data as FrostySdk.Ebx.AIAttractorComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIAttractorComponent";
 
-		public AIAttractorComponent(FrostySdk.Ebx.AIAttractorComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIAttractorComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

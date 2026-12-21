@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectBoolEntityData))]
-	public class SelectBoolEntity : SelectPropertyEntity, IEntityData<FrostySdk.Ebx.SelectBoolEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "SelectBoolEntityData")]
+	public class SelectBoolEntity : SelectPropertyEntity
 	{
-		public new FrostySdk.Ebx.SelectBoolEntityData Data => data as FrostySdk.Ebx.SelectBoolEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SelectBool";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get
@@ -20,11 +21,9 @@ namespace LevelEditorPlugin.Entities
 			}
 		}
 
-		public SelectBoolEntity(FrostySdk.Ebx.SelectBoolEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SelectBoolEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

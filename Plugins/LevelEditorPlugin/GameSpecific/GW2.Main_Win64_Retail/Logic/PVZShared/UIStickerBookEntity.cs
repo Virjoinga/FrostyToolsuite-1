@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIStickerBookEntityData))]
-	public class UIStickerBookEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIStickerBookEntityData>
+	[EntityBinding(DataType = "UIStickerBookEntityData")]
+	public class UIStickerBookEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIStickerBookEntityData Data => data as FrostySdk.Ebx.UIStickerBookEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIStickerBook";
 
-		public UIStickerBookEntity(FrostySdk.Ebx.UIStickerBookEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIStickerBookEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

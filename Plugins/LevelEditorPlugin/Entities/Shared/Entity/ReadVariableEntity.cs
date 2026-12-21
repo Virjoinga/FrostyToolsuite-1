@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ReadVariableEntityData))]
-	public class ReadVariableEntity : ReadVariableBaseEntity, IEntityData<FrostySdk.Ebx.ReadVariableEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "ReadVariableEntityData")]
+	public class ReadVariableEntity : ReadVariableBaseEntity
 	{
-		public new FrostySdk.Ebx.ReadVariableEntityData Data => data as FrostySdk.Ebx.ReadVariableEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ReadVariable";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ReadVariableEntity(FrostySdk.Ebx.ReadVariableEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ReadVariableEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

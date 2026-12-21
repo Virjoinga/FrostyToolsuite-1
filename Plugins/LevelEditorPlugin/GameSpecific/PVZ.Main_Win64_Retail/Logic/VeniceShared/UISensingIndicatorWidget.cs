@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISensingIndicatorWidgetData))]
-	public class UISensingIndicatorWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISensingIndicatorWidgetData>
+	[EntityBinding(DataType = "UISensingIndicatorWidgetData")]
+	public class UISensingIndicatorWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISensingIndicatorWidgetData Data => data as FrostySdk.Ebx.UISensingIndicatorWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISensingIndicatorWidget";
 
-		public UISensingIndicatorWidget(FrostySdk.Ebx.UISensingIndicatorWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISensingIndicatorWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIVideoPlayerWidgetData))]
-	public class UIVideoPlayerWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIVideoPlayerWidgetData>
+	[EntityBinding(DataType = "UIVideoPlayerWidgetData")]
+	public class UIVideoPlayerWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIVideoPlayerWidgetData Data => data as FrostySdk.Ebx.UIVideoPlayerWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIVideoPlayerWidget";
 
-		public UIVideoPlayerWidget(FrostySdk.Ebx.UIVideoPlayerWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIVideoPlayerWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

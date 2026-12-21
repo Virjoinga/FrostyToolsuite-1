@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WindComponentData))]
-	public class WindComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.WindComponentData>
+	[EntityBinding(DataType = "WindComponentData")]
+	public class WindComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.WindComponentData Data => data as FrostySdk.Ebx.WindComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WindComponent";
 
-		public WindComponent(FrostySdk.Ebx.WindComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WindComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

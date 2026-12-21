@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIElementStatbarEntityData))]
-	public class UIElementStatbarEntity : UIElementStatbarBaseEntity, IEntityData<FrostySdk.Ebx.UIElementStatbarEntityData>
+	[EntityBinding(DataType = "UIElementStatbarEntityData")]
+	public class UIElementStatbarEntity : UIElementStatbarBaseEntity
 	{
-		public new FrostySdk.Ebx.UIElementStatbarEntityData Data => data as FrostySdk.Ebx.UIElementStatbarEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIElementStatbar";
 
-		public UIElementStatbarEntity(FrostySdk.Ebx.UIElementStatbarEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIElementStatbarEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

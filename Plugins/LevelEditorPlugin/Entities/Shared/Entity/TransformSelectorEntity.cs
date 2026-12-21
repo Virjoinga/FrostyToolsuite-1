@@ -1,13 +1,14 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TransformSelectorEntityData))]
-	public class TransformSelectorEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TransformSelectorEntityData>
+	[EntityBinding(DataType = "TransformSelectorEntityData")]
+	public class TransformSelectorEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TransformSelectorEntityData Data => data as FrostySdk.Ebx.TransformSelectorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TransformSelector";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get => new List<ConnectionDesc>()
@@ -19,8 +20,8 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		public TransformSelectorEntity(FrostySdk.Ebx.TransformSelectorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TransformSelectorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

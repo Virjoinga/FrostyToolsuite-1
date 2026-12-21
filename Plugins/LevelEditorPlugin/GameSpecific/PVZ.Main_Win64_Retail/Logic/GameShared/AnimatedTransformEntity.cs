@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AnimatedTransformEntityData))]
-	public class AnimatedTransformEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AnimatedTransformEntityData>
+	[EntityBinding(DataType = "AnimatedTransformEntityData")]
+	public class AnimatedTransformEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AnimatedTransformEntityData Data => data as FrostySdk.Ebx.AnimatedTransformEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AnimatedTransform";
 
-		public AnimatedTransformEntity(FrostySdk.Ebx.AnimatedTransformEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AnimatedTransformEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

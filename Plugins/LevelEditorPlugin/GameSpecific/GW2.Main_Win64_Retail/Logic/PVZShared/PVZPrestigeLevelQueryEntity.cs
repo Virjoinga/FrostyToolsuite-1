@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZPrestigeLevelQueryEntityData))]
-	public class PVZPrestigeLevelQueryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZPrestigeLevelQueryEntityData>
+	[EntityBinding(DataType = "PVZPrestigeLevelQueryEntityData")]
+	public class PVZPrestigeLevelQueryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZPrestigeLevelQueryEntityData Data => data as FrostySdk.Ebx.PVZPrestigeLevelQueryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZPrestigeLevelQuery";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZPrestigeLevelQueryEntity(FrostySdk.Ebx.PVZPrestigeLevelQueryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZPrestigeLevelQueryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

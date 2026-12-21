@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIChatWidgetData))]
-	public class UIChatWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIChatWidgetData>
+	[EntityBinding(DataType = "UIChatWidgetData")]
+	public class UIChatWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIChatWidgetData Data => data as FrostySdk.Ebx.UIChatWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIChatWidget";
 
-		public UIChatWidget(FrostySdk.Ebx.UIChatWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIChatWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

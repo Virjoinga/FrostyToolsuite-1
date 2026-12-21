@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIUnlockRequirementWidgetData))]
-	public class UIUnlockRequirementWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIUnlockRequirementWidgetData>
+	[EntityBinding(DataType = "UIUnlockRequirementWidgetData")]
+	public class UIUnlockRequirementWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIUnlockRequirementWidgetData Data => data as FrostySdk.Ebx.UIUnlockRequirementWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIUnlockRequirementWidget";
 
-		public UIUnlockRequirementWidget(FrostySdk.Ebx.UIUnlockRequirementWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIUnlockRequirementWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

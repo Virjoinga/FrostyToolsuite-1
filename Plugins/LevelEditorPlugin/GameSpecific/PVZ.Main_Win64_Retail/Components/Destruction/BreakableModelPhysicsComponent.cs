@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BreakableModelPhysicsComponentData))]
-	public class BreakableModelPhysicsComponent : GamePhysicsComponent, IEntityData<FrostySdk.Ebx.BreakableModelPhysicsComponentData>
+	[EntityBinding(DataType = "BreakableModelPhysicsComponentData")]
+	public class BreakableModelPhysicsComponent : GamePhysicsComponent
 	{
-		public new FrostySdk.Ebx.BreakableModelPhysicsComponentData Data => data as FrostySdk.Ebx.BreakableModelPhysicsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BreakableModelPhysicsComponent";
 
-		public BreakableModelPhysicsComponent(FrostySdk.Ebx.BreakableModelPhysicsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BreakableModelPhysicsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PullPhysicsObjectsInVolumeEntityData))]
-	public class PullPhysicsObjectsInVolumeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PullPhysicsObjectsInVolumeEntityData>
+	[EntityBinding(DataType = "PullPhysicsObjectsInVolumeEntityData")]
+	public class PullPhysicsObjectsInVolumeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PullPhysicsObjectsInVolumeEntityData Data => data as FrostySdk.Ebx.PullPhysicsObjectsInVolumeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PullPhysicsObjectsInVolume";
 
-		public PullPhysicsObjectsInVolumeEntity(FrostySdk.Ebx.PullPhysicsObjectsInVolumeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PullPhysicsObjectsInVolumeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WarningSystemComponentData))]
-	public class WarningSystemComponent : GameComponent, IEntityData<FrostySdk.Ebx.WarningSystemComponentData>
+	[EntityBinding(DataType = "WarningSystemComponentData")]
+	public class WarningSystemComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.WarningSystemComponentData Data => data as FrostySdk.Ebx.WarningSystemComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WarningSystemComponent";
 
-		public WarningSystemComponent(FrostySdk.Ebx.WarningSystemComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WarningSystemComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ConnectivityEntityData))]
-	public class ConnectivityEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ConnectivityEntityData>
+	[EntityBinding(DataType = "ConnectivityEntityData")]
+	public class ConnectivityEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ConnectivityEntityData Data => data as FrostySdk.Ebx.ConnectivityEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Connectivity";
 
-		public ConnectivityEntity(FrostySdk.Ebx.ConnectivityEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ConnectivityEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

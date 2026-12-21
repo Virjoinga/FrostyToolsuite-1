@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICoinzOfferEntityData))]
-	public class UICoinzOfferEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UICoinzOfferEntityData>
+	[EntityBinding(DataType = "UICoinzOfferEntityData")]
+	public class UICoinzOfferEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UICoinzOfferEntityData Data => data as FrostySdk.Ebx.UICoinzOfferEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICoinzOffer";
 
-		public UICoinzOfferEntity(FrostySdk.Ebx.UICoinzOfferEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICoinzOfferEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

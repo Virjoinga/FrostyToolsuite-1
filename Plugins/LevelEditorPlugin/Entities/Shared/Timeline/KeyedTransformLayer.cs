@@ -1,3 +1,4 @@
+using LevelEditorPlugin.Library;
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 using System.Numerics;
@@ -6,10 +7,10 @@ using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.KeyedTransformLayerData))]
-	public class KeyedTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.KeyedTransformLayerData>
+	[EntityBinding(DataType = "KeyedTransformLayerData")]
+	public class KeyedTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.KeyedTransformLayerData Data => data as FrostySdk.Ebx.KeyedTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Keyed Layer";
 
 		protected FloatTrack TranslationX;
@@ -19,8 +20,8 @@ namespace LevelEditorPlugin.Entities
 		protected FloatTrack RotationY;
 		protected FloatTrack RotationZ;
 
-		public KeyedTransformLayer(FrostySdk.Ebx.KeyedTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public KeyedTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			AddTrack(Data.TranslationX, out TranslationX);
 			AddTrack(Data.TranslationY, out TranslationY);

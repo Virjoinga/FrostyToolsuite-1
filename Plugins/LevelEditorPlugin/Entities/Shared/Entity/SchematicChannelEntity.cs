@@ -1,3 +1,4 @@
+using LevelEditorPlugin.Library;
 using FrostySdk;
 using LevelEditorPlugin.Managers;
 using System.Collections.Generic;
@@ -7,20 +8,18 @@ using SchematicChannelAsset = LevelEditorPlugin.Assets.SchematicChannelAsset;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SchematicChannelEntityData))]
-	public class SchematicChannelEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SchematicChannelEntityData>
+	[EntityBinding(DataType = "SchematicChannelEntityData")]
+	public class SchematicChannelEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SchematicChannelEntityData Data => data as FrostySdk.Ebx.SchematicChannelEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SchematicChannel";
-#if !GW1
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
-#endif
+		public override dynamic Realm => GameProfile.IsGW1 ? base.Realm : Data.Realm;
 		public override IEnumerable<ConnectionDesc> Links
 		{
 			get
 			{
 				List<ConnectionDesc> outLinks = new List<ConnectionDesc>();
-				foreach (LinkChannel link in schematicChannelAsset.Data.Links)
+				foreach (dynamic link in schematicChannelAsset.Data.Links)
 				{
 					string name = FrostySdk.Utils.GetString(link.Id);
 					outLinks.Add(new ConnectionDesc() { Name = name, Direction = Direction.In });
@@ -34,7 +33,7 @@ namespace LevelEditorPlugin.Entities
 			get
             {
 				List<ConnectionDesc> outProperties = new List<ConnectionDesc>();
-				foreach (PropertyChannel prop in schematicChannelAsset.Data.Properties)
+				foreach (dynamic prop in schematicChannelAsset.Data.Properties)
 				{
 					string name = FrostySdk.Utils.GetString(prop.Id);
 					outProperties.Add(new ConnectionDesc() { Name = name, Direction = Direction.In });
@@ -58,14 +57,15 @@ namespace LevelEditorPlugin.Entities
 
         private SchematicChannelAsset schematicChannelAsset;
 
-		public SchematicChannelEntity(FrostySdk.Ebx.SchematicChannelEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SchematicChannelEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
-#if !GW1
-			schematicChannelAsset = LoadedAssetManager.Instance.LoadAsset<SchematicChannelAsset>(this, Data.Channel);
-			schematicChannelAsset.AddEntity(this);
-#endif
+			if (!GameProfile.IsGW1)
+			{
+				schematicChannelAsset = LoadedAssetManager.Instance.LoadAsset<SchematicChannelAsset>(this, Data.Channel);
+				schematicChannelAsset.AddEntity(this);
+			}
 		}
 
         public override void OnEvent(int eventHash)

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SurroundingGeometryEntityData))]
-	public class SurroundingGeometryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SurroundingGeometryEntityData>
+	[EntityBinding(DataType = "SurroundingGeometryEntityData")]
+	public class SurroundingGeometryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SurroundingGeometryEntityData Data => data as FrostySdk.Ebx.SurroundingGeometryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SurroundingGeometry";
 
-		public SurroundingGeometryEntity(FrostySdk.Ebx.SurroundingGeometryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SurroundingGeometryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

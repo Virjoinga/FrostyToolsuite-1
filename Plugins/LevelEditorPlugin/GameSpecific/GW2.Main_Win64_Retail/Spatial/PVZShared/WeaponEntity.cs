@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WeaponEntityData))]
-	public class WeaponEntity : GameComponentEntity, IEntityData<FrostySdk.Ebx.WeaponEntityData>
+	[EntityBinding(DataType = "WeaponEntityData")]
+	public class WeaponEntity : GameComponentEntity
 	{
-		public new FrostySdk.Ebx.WeaponEntityData Data => data as FrostySdk.Ebx.WeaponEntityData;
+		public new dynamic Data => data;
 
-		public WeaponEntity(FrostySdk.Ebx.WeaponEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WeaponEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

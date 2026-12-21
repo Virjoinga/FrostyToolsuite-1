@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ControllableTriggerFilterEntityData))]
-	public class ControllableTriggerFilterEntity : TriggerFilterEntity, IEntityData<FrostySdk.Ebx.ControllableTriggerFilterEntityData>
+	[EntityBinding(DataType = "ControllableTriggerFilterEntityData")]
+	public class ControllableTriggerFilterEntity : TriggerFilterEntity
 	{
-		public new FrostySdk.Ebx.ControllableTriggerFilterEntityData Data => data as FrostySdk.Ebx.ControllableTriggerFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ControllableTriggerFilter";
 
-		public ControllableTriggerFilterEntity(FrostySdk.Ebx.ControllableTriggerFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ControllableTriggerFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

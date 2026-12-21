@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DayNightSetupEntityData))]
-	public class DayNightSetupEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DayNightSetupEntityData>
+	[EntityBinding(DataType = "DayNightSetupEntityData")]
+	public class DayNightSetupEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DayNightSetupEntityData Data => data as FrostySdk.Ebx.DayNightSetupEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DayNightSetup";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public DayNightSetupEntity(FrostySdk.Ebx.DayNightSetupEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DayNightSetupEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

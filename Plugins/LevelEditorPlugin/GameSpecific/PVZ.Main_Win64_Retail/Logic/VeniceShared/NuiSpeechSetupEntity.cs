@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.NuiSpeechSetupEntityData))]
-	public class NuiSpeechSetupEntity : LogicEntity, IEntityData<FrostySdk.Ebx.NuiSpeechSetupEntityData>
+	[EntityBinding(DataType = "NuiSpeechSetupEntityData")]
+	public class NuiSpeechSetupEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.NuiSpeechSetupEntityData Data => data as FrostySdk.Ebx.NuiSpeechSetupEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "NuiSpeechSetup";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public NuiSpeechSetupEntity(FrostySdk.Ebx.NuiSpeechSetupEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public NuiSpeechSetupEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

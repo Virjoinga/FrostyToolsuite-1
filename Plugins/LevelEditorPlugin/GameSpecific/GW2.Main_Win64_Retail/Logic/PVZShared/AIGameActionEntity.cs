@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIGameActionEntityData))]
-	public class AIGameActionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AIGameActionEntityData>
+	[EntityBinding(DataType = "AIGameActionEntityData")]
+	public class AIGameActionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AIGameActionEntityData Data => data as FrostySdk.Ebx.AIGameActionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIGameAction";
 
-		public AIGameActionEntity(FrostySdk.Ebx.AIGameActionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIGameActionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

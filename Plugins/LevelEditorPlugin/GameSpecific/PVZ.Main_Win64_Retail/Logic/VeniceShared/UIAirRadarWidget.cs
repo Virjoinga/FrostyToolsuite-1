@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIAirRadarWidgetData))]
-	public class UIAirRadarWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIAirRadarWidgetData>
+	[EntityBinding(DataType = "UIAirRadarWidgetData")]
+	public class UIAirRadarWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIAirRadarWidgetData Data => data as FrostySdk.Ebx.UIAirRadarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIAirRadarWidget";
 
-		public UIAirRadarWidget(FrostySdk.Ebx.UIAirRadarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIAirRadarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

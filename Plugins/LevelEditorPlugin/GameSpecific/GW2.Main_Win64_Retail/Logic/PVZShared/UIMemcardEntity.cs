@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIMemcardEntityData))]
-	public class UIMemcardEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIMemcardEntityData>
+	[EntityBinding(DataType = "UIMemcardEntityData")]
+	public class UIMemcardEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIMemcardEntityData Data => data as FrostySdk.Ebx.UIMemcardEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIMemcard";
 
-		public UIMemcardEntity(FrostySdk.Ebx.UIMemcardEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIMemcardEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

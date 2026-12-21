@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FrostySdk.Ebx;
@@ -31,14 +32,14 @@ namespace LevelEditorPlugin.Entities
         }
     }
 
-    public class InterfaceDescriptor : IEbxType, IEntityData<FrostySdk.Ebx.InterfaceDescriptorData>, ISchematicsType
+    public class InterfaceDescriptor : IEbxType, ISchematicsType
     {
-        public FrostySdk.Ebx.InterfaceDescriptorData Data => data;
+        public dynamic Data => data;
         public Guid FileGuid => fileGuid;
         public Guid InstanceGuid => instanceGuid;
         public EntityWorld World => world;
 
-        protected FrostySdk.Ebx.InterfaceDescriptorData data;
+        protected dynamic data;
         protected Entity parent;
 
         protected Guid fileGuid;
@@ -55,7 +56,7 @@ namespace LevelEditorPlugin.Entities
         public event EventHandler<InterfaceOutputPropertyChangedEventArgs> OnInterfaceOutputPropertyChanged;
         public event EventHandler<InterfaceOutputEventTriggeredEventArgs> OnInterfaceOutputEventTriggered;
 
-        public InterfaceDescriptor(FrostySdk.Ebx.InterfaceDescriptorData inData, Entity inParent)
+        public InterfaceDescriptor(dynamic inData, Entity inParent)
         {
             data = inData;
             parent = inParent;
@@ -64,17 +65,18 @@ namespace LevelEditorPlugin.Entities
             fileGuid = parent.FileGuid;
             instanceGuid = Guid.Parse(data.__InstanceGuid.ToString());
 
-#if !GW1
-            foreach (DataField field in data.Fields)
+            if (!GameProfile.IsGW1)
             {
-                Property<object> property = new Property<object>(this, field.Id, null, field.Name);
+                foreach (dynamic field in data.Fields)
+                {
+                    Property<object> property = new Property<object>(this, field.Id, null, field.Name);
+                }
             }
-#endif
-            foreach (DynamicEvent evt in data.InputEvents)
+            foreach (dynamic evt in data.InputEvents)
             {
                 Event<OutputEvent> theEvent = new Event<OutputEvent>(this, evt.Id);
             }
-            foreach (DynamicEvent evt in data.OutputEvents)
+            foreach (dynamic evt in data.OutputEvents)
             {
                 Event<InputEvent> theEvent = new Event<InputEvent>(this, evt.Id);
             }
@@ -84,7 +86,7 @@ namespace LevelEditorPlugin.Entities
         {
             foreach (IProperty property in properties)
             {
-                DataField field = data.Fields.Find(f => f.Id == property.NameHash);
+                dynamic field = EbxHelper.Items((object)data.Fields).FirstOrDefault(f => f.Id == property.NameHash);
                 if (field.ValueRef.Type != FrostySdk.IO.PointerRefType.Null)
                 {
                     if (field.ValueRef.Type != FrostySdk.IO.PointerRefType.Internal)

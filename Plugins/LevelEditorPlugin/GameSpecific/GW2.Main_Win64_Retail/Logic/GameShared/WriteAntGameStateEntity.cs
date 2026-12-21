@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WriteAntGameStateEntityData))]
-	public class WriteAntGameStateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.WriteAntGameStateEntityData>
+	[EntityBinding(DataType = "WriteAntGameStateEntityData")]
+	public class WriteAntGameStateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.WriteAntGameStateEntityData Data => data as FrostySdk.Ebx.WriteAntGameStateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WriteAntGameState";
 
-		public WriteAntGameStateEntity(FrostySdk.Ebx.WriteAntGameStateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WriteAntGameStateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

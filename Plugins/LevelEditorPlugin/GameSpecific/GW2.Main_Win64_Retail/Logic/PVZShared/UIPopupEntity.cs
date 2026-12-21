@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPopupEntityData))]
-	public class UIPopupEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIPopupEntityData>
+	[EntityBinding(DataType = "UIPopupEntityData")]
+	public class UIPopupEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIPopupEntityData Data => data as FrostySdk.Ebx.UIPopupEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPopup";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UIPopupEntity(FrostySdk.Ebx.UIPopupEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPopupEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

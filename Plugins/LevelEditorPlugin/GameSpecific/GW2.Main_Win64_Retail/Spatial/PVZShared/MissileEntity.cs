@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MissileEntityData))]
-	public class MissileEntity : GhostedProjectileEntity, IEntityData<FrostySdk.Ebx.MissileEntityData>
+	[EntityBinding(DataType = "MissileEntityData")]
+	public class MissileEntity : GhostedProjectileEntity
 	{
-		public new FrostySdk.Ebx.MissileEntityData Data => data as FrostySdk.Ebx.MissileEntityData;
+		public new dynamic Data => data;
 
-		public MissileEntity(FrostySdk.Ebx.MissileEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MissileEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

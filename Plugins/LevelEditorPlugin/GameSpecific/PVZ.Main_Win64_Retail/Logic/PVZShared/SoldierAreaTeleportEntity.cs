@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoldierAreaTeleportEntityData))]
-	public class SoldierAreaTeleportEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SoldierAreaTeleportEntityData>
+	[EntityBinding(DataType = "SoldierAreaTeleportEntityData")]
+	public class SoldierAreaTeleportEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SoldierAreaTeleportEntityData Data => data as FrostySdk.Ebx.SoldierAreaTeleportEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoldierAreaTeleport";
 
-		public SoldierAreaTeleportEntity(FrostySdk.Ebx.SoldierAreaTeleportEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoldierAreaTeleportEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

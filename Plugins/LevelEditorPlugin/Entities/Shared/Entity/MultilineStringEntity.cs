@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MultilineStringEntityData))]
-	public class MultilineStringEntity : LogicEntity, IEntityData<FrostySdk.Ebx.MultilineStringEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "MultilineStringEntityData")]
+	public class MultilineStringEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.MultilineStringEntityData Data => data as FrostySdk.Ebx.MultilineStringEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MultilineString";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public MultilineStringEntity(FrostySdk.Ebx.MultilineStringEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MultilineStringEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

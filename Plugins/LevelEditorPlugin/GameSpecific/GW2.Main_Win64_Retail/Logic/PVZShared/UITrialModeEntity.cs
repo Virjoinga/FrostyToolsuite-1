@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITrialModeEntityData))]
-	public class UITrialModeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UITrialModeEntityData>
+	[EntityBinding(DataType = "UITrialModeEntityData")]
+	public class UITrialModeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UITrialModeEntityData Data => data as FrostySdk.Ebx.UITrialModeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITrialMode";
 
-		public UITrialModeEntity(FrostySdk.Ebx.UITrialModeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITrialModeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

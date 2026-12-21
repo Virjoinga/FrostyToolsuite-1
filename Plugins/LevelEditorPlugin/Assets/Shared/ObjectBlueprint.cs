@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,24 +7,27 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.ObjectBlueprint))]
-    public class ObjectBlueprint : Blueprint, IAssetData<FrostySdk.Ebx.ObjectBlueprint>
+    [AssetBinding(DataType = "ObjectBlueprint")]
+    public class ObjectBlueprint : Blueprint
     {
-        public new FrostySdk.Ebx.ObjectBlueprint Data => data as FrostySdk.Ebx.ObjectBlueprint;
+        public new dynamic Data => data;
 
-        public ObjectBlueprint(Guid fileGuid, FrostySdk.Ebx.ObjectBlueprint inData)
-            : base(fileGuid, inData)
+        public ObjectBlueprint(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
 
-        public override FrostySdk.Ebx.ReferenceObjectData CreateEntityData()
+        public override dynamic CreateEntityData()
         {
             // @hack: this will not work for when wanting to create real entity datas
-#if GW1
-            return new FrostySdk.Ebx.ReferenceObjectData() { Blueprint = ToPointerRef() };
-#else
-            return new FrostySdk.Ebx.ObjectReferenceObjectData() { Blueprint = ToPointerRef() };
-#endif
+            if (GameProfile.IsGW1)
+            {
+                return EbxHelper.Create("ReferenceObjectData", o0 => { o0.Blueprint = ToPointerRef(); });
+            }
+            else
+            {
+                return EbxHelper.Create("ObjectReferenceObjectData", o0 => { o0.Blueprint = ToPointerRef(); });
+            }
         }
     }
 }

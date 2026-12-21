@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpecialModeComponentData))]
-	public class SpecialModeComponent : GameComponent, IEntityData<FrostySdk.Ebx.SpecialModeComponentData>
+	[EntityBinding(DataType = "SpecialModeComponentData")]
+	public class SpecialModeComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SpecialModeComponentData Data => data as FrostySdk.Ebx.SpecialModeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SpecialModeComponent";
 
-		public SpecialModeComponent(FrostySdk.Ebx.SpecialModeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpecialModeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

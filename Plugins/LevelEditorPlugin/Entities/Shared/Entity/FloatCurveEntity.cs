@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FloatCurveEntityData))]
-	public class FloatCurveEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FloatCurveEntityData>
+	[EntityBinding(DataType = "FloatCurveEntityData")]
+	public class FloatCurveEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FloatCurveEntityData Data => data as FrostySdk.Ebx.FloatCurveEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FloatCurve";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public FloatCurveEntity(FrostySdk.Ebx.FloatCurveEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FloatCurveEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

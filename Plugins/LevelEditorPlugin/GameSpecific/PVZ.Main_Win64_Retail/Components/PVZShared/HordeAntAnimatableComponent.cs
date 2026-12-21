@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.HordeAntAnimatableComponentData))]
-	public class HordeAntAnimatableComponent : LodAntAnimatableComponent, IEntityData<FrostySdk.Ebx.HordeAntAnimatableComponentData>
+	[EntityBinding(DataType = "HordeAntAnimatableComponentData")]
+	public class HordeAntAnimatableComponent : LodAntAnimatableComponent
 	{
-		public new FrostySdk.Ebx.HordeAntAnimatableComponentData Data => data as FrostySdk.Ebx.HordeAntAnimatableComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "HordeAntAnimatableComponent";
 
-		public HordeAntAnimatableComponent(FrostySdk.Ebx.HordeAntAnimatableComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public HordeAntAnimatableComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

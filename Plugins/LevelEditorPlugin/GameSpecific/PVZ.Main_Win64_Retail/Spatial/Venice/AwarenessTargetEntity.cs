@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AwarenessTargetEntityData))]
-	public class AwarenessTargetEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.AwarenessTargetEntityData>
+	[EntityBinding(DataType = "AwarenessTargetEntityData")]
+	public class AwarenessTargetEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.AwarenessTargetEntityData Data => data as FrostySdk.Ebx.AwarenessTargetEntityData;
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public new dynamic Data => data;
+		public override dynamic Realm => Data.Realm;
 
-		public AwarenessTargetEntity(FrostySdk.Ebx.AwarenessTargetEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AwarenessTargetEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

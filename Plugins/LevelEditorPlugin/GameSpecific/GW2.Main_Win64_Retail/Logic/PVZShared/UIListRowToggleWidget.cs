@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIListRowToggleWidgetData))]
-	public class UIListRowToggleWidget : UIListRow, IEntityData<FrostySdk.Ebx.UIListRowToggleWidgetData>
+	[EntityBinding(DataType = "UIListRowToggleWidgetData")]
+	public class UIListRowToggleWidget : UIListRow
 	{
-		public new FrostySdk.Ebx.UIListRowToggleWidgetData Data => data as FrostySdk.Ebx.UIListRowToggleWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIListRowToggleWidget";
 
-		public UIListRowToggleWidget(FrostySdk.Ebx.UIListRowToggleWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIListRowToggleWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

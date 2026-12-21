@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIShowExitToMenuReasonEntityData))]
-	public class UIShowExitToMenuReasonEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIShowExitToMenuReasonEntityData>
+	[EntityBinding(DataType = "UIShowExitToMenuReasonEntityData")]
+	public class UIShowExitToMenuReasonEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIShowExitToMenuReasonEntityData Data => data as FrostySdk.Ebx.UIShowExitToMenuReasonEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIShowExitToMenuReason";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UIShowExitToMenuReasonEntity(FrostySdk.Ebx.UIShowExitToMenuReasonEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIShowExitToMenuReasonEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

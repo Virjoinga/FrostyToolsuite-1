@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RoadieSprintComponentData))]
-	public class RoadieSprintComponent : GameComponent, IEntityData<FrostySdk.Ebx.RoadieSprintComponentData>
+	[EntityBinding(DataType = "RoadieSprintComponentData")]
+	public class RoadieSprintComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.RoadieSprintComponentData Data => data as FrostySdk.Ebx.RoadieSprintComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RoadieSprintComponent";
 
-		public RoadieSprintComponent(FrostySdk.Ebx.RoadieSprintComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RoadieSprintComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

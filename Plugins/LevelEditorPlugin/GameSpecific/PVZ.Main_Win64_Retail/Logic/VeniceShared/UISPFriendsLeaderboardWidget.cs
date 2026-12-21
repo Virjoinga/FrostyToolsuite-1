@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISPFriendsLeaderboardWidgetData))]
-	public class UISPFriendsLeaderboardWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISPFriendsLeaderboardWidgetData>
+	[EntityBinding(DataType = "UISPFriendsLeaderboardWidgetData")]
+	public class UISPFriendsLeaderboardWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISPFriendsLeaderboardWidgetData Data => data as FrostySdk.Ebx.UISPFriendsLeaderboardWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISPFriendsLeaderboardWidget";
 
-		public UISPFriendsLeaderboardWidget(FrostySdk.Ebx.UISPFriendsLeaderboardWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISPFriendsLeaderboardWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

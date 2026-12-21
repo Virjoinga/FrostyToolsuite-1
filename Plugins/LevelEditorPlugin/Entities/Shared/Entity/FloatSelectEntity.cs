@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FloatSelectEntityData))]
-	public class FloatSelectEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FloatSelectEntityData>
+	[EntityBinding(DataType = "FloatSelectEntityData")]
+	public class FloatSelectEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FloatSelectEntityData Data => data as FrostySdk.Ebx.FloatSelectEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FloatSelect";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public FloatSelectEntity(FrostySdk.Ebx.FloatSelectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FloatSelectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

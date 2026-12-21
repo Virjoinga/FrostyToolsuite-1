@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIWebViewWidgetData))]
-	public class UIWebViewWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIWebViewWidgetData>
+	[EntityBinding(DataType = "UIWebViewWidgetData")]
+	public class UIWebViewWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIWebViewWidgetData Data => data as FrostySdk.Ebx.UIWebViewWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIWebViewWidget";
 
-		public UIWebViewWidget(FrostySdk.Ebx.UIWebViewWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIWebViewWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

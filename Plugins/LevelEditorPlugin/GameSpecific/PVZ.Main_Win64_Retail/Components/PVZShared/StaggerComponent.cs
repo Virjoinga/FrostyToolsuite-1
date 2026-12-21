@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StaggerComponentData))]
-	public class StaggerComponent : GameComponent, IEntityData<FrostySdk.Ebx.StaggerComponentData>
+	[EntityBinding(DataType = "StaggerComponentData")]
+	public class StaggerComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.StaggerComponentData Data => data as FrostySdk.Ebx.StaggerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StaggerComponent";
 
-		public StaggerComponent(FrostySdk.Ebx.StaggerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public StaggerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

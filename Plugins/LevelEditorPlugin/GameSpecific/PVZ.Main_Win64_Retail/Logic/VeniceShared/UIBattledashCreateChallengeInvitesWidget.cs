@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBattledashCreateChallengeInvitesWidgetData))]
-	public class UIBattledashCreateChallengeInvitesWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBattledashCreateChallengeInvitesWidgetData>
+	[EntityBinding(DataType = "UIBattledashCreateChallengeInvitesWidgetData")]
+	public class UIBattledashCreateChallengeInvitesWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBattledashCreateChallengeInvitesWidgetData Data => data as FrostySdk.Ebx.UIBattledashCreateChallengeInvitesWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBattledashCreateChallengeInvitesWidget";
 
-		public UIBattledashCreateChallengeInvitesWidget(FrostySdk.Ebx.UIBattledashCreateChallengeInvitesWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBattledashCreateChallengeInvitesWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

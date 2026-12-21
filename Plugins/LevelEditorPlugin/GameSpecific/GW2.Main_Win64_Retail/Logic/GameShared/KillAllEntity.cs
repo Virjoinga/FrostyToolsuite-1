@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.KillAllEntityData))]
-	public class KillAllEntity : LogicEntity, IEntityData<FrostySdk.Ebx.KillAllEntityData>
+	[EntityBinding(DataType = "KillAllEntityData")]
+	public class KillAllEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.KillAllEntityData Data => data as FrostySdk.Ebx.KillAllEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "KillAll";
 
-		public KillAllEntity(FrostySdk.Ebx.KillAllEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public KillAllEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

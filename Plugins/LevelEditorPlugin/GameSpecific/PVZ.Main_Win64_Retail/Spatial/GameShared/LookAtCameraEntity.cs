@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LookAtCameraEntityData))]
-	public class LookAtCameraEntity : CameraEntity, IEntityData<FrostySdk.Ebx.LookAtCameraEntityData>
+	[EntityBinding(DataType = "LookAtCameraEntityData")]
+	public class LookAtCameraEntity : CameraEntity
 	{
-		public new FrostySdk.Ebx.LookAtCameraEntityData Data => data as FrostySdk.Ebx.LookAtCameraEntityData;
+		public new dynamic Data => data;
 
-		public LookAtCameraEntity(FrostySdk.Ebx.LookAtCameraEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LookAtCameraEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

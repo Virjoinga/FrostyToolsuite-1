@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.HitReactionComponentData))]
-	public class HitReactionComponent : GameComponent, IEntityData<FrostySdk.Ebx.HitReactionComponentData>
+	[EntityBinding(DataType = "HitReactionComponentData")]
+	public class HitReactionComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.HitReactionComponentData Data => data as FrostySdk.Ebx.HitReactionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "HitReactionComponent";
 
-		public HitReactionComponent(FrostySdk.Ebx.HitReactionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public HitReactionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ZoneStreamerSubWorldRod))]
-	public class ZoneStreamerSubWorldRod : SubWorldReferenceObject, IEntityData<FrostySdk.Ebx.ZoneStreamerSubWorldRod>
+	[EntityBinding(DataType = "ZoneStreamerSubWorldRod")]
+	public class ZoneStreamerSubWorldRod : SubWorldReferenceObject
 	{
-		public new FrostySdk.Ebx.ZoneStreamerSubWorldRod Data => data as FrostySdk.Ebx.ZoneStreamerSubWorldRod;
+		public new dynamic Data => data;
 
-		public ZoneStreamerSubWorldRod(FrostySdk.Ebx.ZoneStreamerSubWorldRod inData, Entity inParent)
-			: base(inData, inParent)
+		public ZoneStreamerSubWorldRod(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

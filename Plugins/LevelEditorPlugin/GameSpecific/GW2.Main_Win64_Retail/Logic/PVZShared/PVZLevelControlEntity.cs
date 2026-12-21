@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZLevelControlEntityData))]
-	public class PVZLevelControlEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZLevelControlEntityData>
+	[EntityBinding(DataType = "PVZLevelControlEntityData")]
+	public class PVZLevelControlEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZLevelControlEntityData Data => data as FrostySdk.Ebx.PVZLevelControlEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZLevelControl";
 
-		public PVZLevelControlEntity(FrostySdk.Ebx.PVZLevelControlEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZLevelControlEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

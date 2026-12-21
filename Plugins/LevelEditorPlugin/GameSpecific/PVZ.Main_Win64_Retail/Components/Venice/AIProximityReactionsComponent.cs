@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIProximityReactionsComponentData))]
-	public class AIProximityReactionsComponent : GameComponent, IEntityData<FrostySdk.Ebx.AIProximityReactionsComponentData>
+	[EntityBinding(DataType = "AIProximityReactionsComponentData")]
+	public class AIProximityReactionsComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AIProximityReactionsComponentData Data => data as FrostySdk.Ebx.AIProximityReactionsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIProximityReactionsComponent";
 
-		public AIProximityReactionsComponent(FrostySdk.Ebx.AIProximityReactionsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIProximityReactionsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientTransformBroadcastEntityData))]
-	public class ClientTransformBroadcastEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientTransformBroadcastEntityData>
+	[EntityBinding(DataType = "ClientTransformBroadcastEntityData")]
+	public class ClientTransformBroadcastEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientTransformBroadcastEntityData Data => data as FrostySdk.Ebx.ClientTransformBroadcastEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientTransformBroadcast";
 
-		public ClientTransformBroadcastEntity(FrostySdk.Ebx.ClientTransformBroadcastEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientTransformBroadcastEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

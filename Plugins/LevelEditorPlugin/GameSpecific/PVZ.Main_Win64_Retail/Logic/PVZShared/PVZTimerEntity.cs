@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZTimerEntityData))]
-	public class PVZTimerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZTimerEntityData>
+	[EntityBinding(DataType = "PVZTimerEntityData")]
+	public class PVZTimerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZTimerEntityData Data => data as FrostySdk.Ebx.PVZTimerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZTimer";
 
-		public PVZTimerEntity(FrostySdk.Ebx.PVZTimerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZTimerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

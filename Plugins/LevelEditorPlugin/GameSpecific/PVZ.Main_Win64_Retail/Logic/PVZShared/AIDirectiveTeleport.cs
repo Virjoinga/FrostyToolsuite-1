@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIDirectiveTeleportData))]
-	public class AIDirectiveTeleport : AIDirective, IEntityData<FrostySdk.Ebx.AIDirectiveTeleportData>
+	[EntityBinding(DataType = "AIDirectiveTeleportData")]
+	public class AIDirectiveTeleport : AIDirective
 	{
-		public new FrostySdk.Ebx.AIDirectiveTeleportData Data => data as FrostySdk.Ebx.AIDirectiveTeleportData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIDirectiveTeleport";
 
-		public AIDirectiveTeleport(FrostySdk.Ebx.AIDirectiveTeleportData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIDirectiveTeleport(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

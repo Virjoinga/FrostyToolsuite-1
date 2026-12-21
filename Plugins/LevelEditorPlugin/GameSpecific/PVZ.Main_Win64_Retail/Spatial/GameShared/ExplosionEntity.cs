@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ExplosionEntityData))]
-	public class ExplosionEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.ExplosionEntityData>
+	[EntityBinding(DataType = "ExplosionEntityData")]
+	public class ExplosionEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.ExplosionEntityData Data => data as FrostySdk.Ebx.ExplosionEntityData;
+		public new dynamic Data => data;
 
-		public ExplosionEntity(FrostySdk.Ebx.ExplosionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ExplosionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

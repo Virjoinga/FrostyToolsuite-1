@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPlayerStatusEntityData))]
-	public class UIPlayerStatusEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIPlayerStatusEntityData>
+	[EntityBinding(DataType = "UIPlayerStatusEntityData")]
+	public class UIPlayerStatusEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIPlayerStatusEntityData Data => data as FrostySdk.Ebx.UIPlayerStatusEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPlayerStatus";
 
-		public UIPlayerStatusEntity(FrostySdk.Ebx.UIPlayerStatusEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPlayerStatusEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

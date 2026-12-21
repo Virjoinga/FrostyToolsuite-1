@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ShadowControlComponentData))]
-	public class ShadowControlComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.ShadowControlComponentData>
+	[EntityBinding(DataType = "ShadowControlComponentData")]
+	public class ShadowControlComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.ShadowControlComponentData Data => data as FrostySdk.Ebx.ShadowControlComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ShadowControlComponent";
 
-		public ShadowControlComponent(FrostySdk.Ebx.ShadowControlComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ShadowControlComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

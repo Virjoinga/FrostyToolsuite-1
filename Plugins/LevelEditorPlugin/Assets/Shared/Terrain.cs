@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Viewport;
 using FrostySdk.Ebx;
 using FrostySdk.Resources;
@@ -12,10 +13,10 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(TerrainData))]
-    public class Terrain : Asset, IAssetData<TerrainData>
+    [AssetBinding(DataType = "TerrainData")]
+    public class Terrain : Asset
     {
-        public TerrainData Data => data as TerrainData;
+        public dynamic Data => EbxHelper.As(data, "TerrainData");
 
         private Resources.TerrainStreamingTree terrainStreamingTree;
 
@@ -27,8 +28,8 @@ namespace LevelEditorPlugin.Assets
 
         public int MaxLayerCount { get; private set; }
 
-        public Terrain(Guid fileGuid, TerrainData inData)
-            : base(fileGuid, inData)
+        public Terrain(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
             terrainStreamingTree = App.AssetManager.GetResAs<Resources.TerrainStreamingTree>(App.AssetManager.GetResEntry((ulong)Data.TerrainStreamingTreeResource), null);
             visualTerrain = App.AssetManager.GetResAs<Resources.VisualTerrain>(App.AssetManager.GetResEntry((ulong)Data.VisualResource), null);

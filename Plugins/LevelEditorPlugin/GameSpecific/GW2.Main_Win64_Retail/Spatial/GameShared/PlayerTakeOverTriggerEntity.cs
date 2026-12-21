@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerTakeOverTriggerEntityData))]
-	public class PlayerTakeOverTriggerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PlayerTakeOverTriggerEntityData>
+	[EntityBinding(DataType = "PlayerTakeOverTriggerEntityData")]
+	public class PlayerTakeOverTriggerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PlayerTakeOverTriggerEntityData Data => data as FrostySdk.Ebx.PlayerTakeOverTriggerEntityData;
+		public new dynamic Data => data;
 
-		public PlayerTakeOverTriggerEntity(FrostySdk.Ebx.PlayerTakeOverTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerTakeOverTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

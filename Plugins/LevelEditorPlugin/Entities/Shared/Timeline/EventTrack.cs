@@ -1,13 +1,14 @@
+using LevelEditorPlugin.Library;
 
 using LevelEditorPlugin.Controls;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventTrackData))]
-	public class EventTrack : SchematicPinTrack, IEntityData<FrostySdk.Ebx.EventTrackData>
+	[EntityBinding(DataType = "EventTrackData")]
+	public class EventTrack : SchematicPinTrack
 	{
-		public new FrostySdk.Ebx.EventTrackData Data => data as FrostySdk.Ebx.EventTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventTrack";
 		public override string Icon => "Images/Tracks/EventTrack.png";
         public override IEnumerable<ConnectionDesc> Events
@@ -35,8 +36,8 @@ namespace LevelEditorPlugin.Entities
 		protected Event<InputEvent> inEvent;
 		protected Event<OutputEvent> outEvent;
 
-        public EventTrack(FrostySdk.Ebx.EventTrackData inData, Entity inParent)
-			: base(inData, inParent)
+        public EventTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 

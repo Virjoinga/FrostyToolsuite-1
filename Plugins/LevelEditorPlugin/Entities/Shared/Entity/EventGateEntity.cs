@@ -1,18 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventGateEntityData))]
-	public class EventGateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventGateEntityData>
+	[EntityBinding(DataType = "EventGateEntityData")]
+	public class EventGateEntity : LogicEntity
 	{
 		protected readonly int Event_In = Frosty.Hash.Fnv1.HashString("In");
 		protected readonly int Event_Open = Frosty.Hash.Fnv1.HashString("Open");
 		protected readonly int Event_Close = Frosty.Hash.Fnv1.HashString("Close");
 		protected readonly int Event_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.EventGateEntityData Data => data as FrostySdk.Ebx.EventGateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventGate";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Events
 		{
 			get => new List<ConnectionDesc>()
@@ -40,8 +41,8 @@ namespace LevelEditorPlugin.Entities
 
 		protected bool gateOpen;
 
-		public EventGateEntity(FrostySdk.Ebx.EventGateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EventGateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			inEvent = new Event<InputEvent>(this, Event_In);

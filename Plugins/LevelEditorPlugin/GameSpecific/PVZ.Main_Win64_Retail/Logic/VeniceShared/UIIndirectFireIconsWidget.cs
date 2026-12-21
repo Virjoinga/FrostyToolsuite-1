@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIIndirectFireIconsWidgetData))]
-	public class UIIndirectFireIconsWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIIndirectFireIconsWidgetData>
+	[EntityBinding(DataType = "UIIndirectFireIconsWidgetData")]
+	public class UIIndirectFireIconsWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIIndirectFireIconsWidgetData Data => data as FrostySdk.Ebx.UIIndirectFireIconsWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIIndirectFireIconsWidget";
 
-		public UIIndirectFireIconsWidget(FrostySdk.Ebx.UIIndirectFireIconsWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIIndirectFireIconsWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

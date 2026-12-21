@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ReceivingSupplySphereComponentData))]
-	public class ReceivingSupplySphereComponent : GameComponent, IEntityData<FrostySdk.Ebx.ReceivingSupplySphereComponentData>
+	[EntityBinding(DataType = "ReceivingSupplySphereComponentData")]
+	public class ReceivingSupplySphereComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.ReceivingSupplySphereComponentData Data => data as FrostySdk.Ebx.ReceivingSupplySphereComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ReceivingSupplySphereComponent";
 
-		public ReceivingSupplySphereComponent(FrostySdk.Ebx.ReceivingSupplySphereComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ReceivingSupplySphereComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

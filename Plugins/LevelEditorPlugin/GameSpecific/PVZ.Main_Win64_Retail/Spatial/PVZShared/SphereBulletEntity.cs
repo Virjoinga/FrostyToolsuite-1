@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SphereBulletEntityData))]
-	public class SphereBulletEntity : BulletEntity, IEntityData<FrostySdk.Ebx.SphereBulletEntityData>
+	[EntityBinding(DataType = "SphereBulletEntityData")]
+	public class SphereBulletEntity : BulletEntity
 	{
-		public new FrostySdk.Ebx.SphereBulletEntityData Data => data as FrostySdk.Ebx.SphereBulletEntityData;
+		public new dynamic Data => data;
 
-		public SphereBulletEntity(FrostySdk.Ebx.SphereBulletEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SphereBulletEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

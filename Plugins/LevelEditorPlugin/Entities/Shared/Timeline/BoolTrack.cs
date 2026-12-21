@@ -1,18 +1,19 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BoolTrackData))]
-	public class BoolTrack : PropertyTrackBase, IEntityData<FrostySdk.Ebx.BoolTrackData>
+	[EntityBinding(DataType = "BoolTrackData")]
+	public class BoolTrack : PropertyTrackBase
 	{
-		public new FrostySdk.Ebx.BoolTrackData Data => data as FrostySdk.Ebx.BoolTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BoolTrack";
 		public override string Icon => "Images/Tracks/BoolTrack.png";
         public override object CurrentValue => currentValue;
 
 		protected bool currentValue;
 
-        public BoolTrack(FrostySdk.Ebx.BoolTrackData inData, Entity inParent)
-			: base(inData, inParent)
+        public BoolTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			currentValue = true;
 		}

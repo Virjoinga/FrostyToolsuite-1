@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSpottingComponentData))]
-	public class PVZSpottingComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZSpottingComponentData>
+	[EntityBinding(DataType = "PVZSpottingComponentData")]
+	public class PVZSpottingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZSpottingComponentData Data => data as FrostySdk.Ebx.PVZSpottingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSpottingComponent";
 
-		public PVZSpottingComponent(FrostySdk.Ebx.PVZSpottingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSpottingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

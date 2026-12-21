@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OrderActionData))]
-	public class OrderAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.OrderActionData>
+	[EntityBinding(DataType = "OrderActionData")]
+	public class OrderAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.OrderActionData Data => data as FrostySdk.Ebx.OrderActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "OrderAction";
 
-		public OrderAction(FrostySdk.Ebx.OrderActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public OrderAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Entities;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,15 +8,15 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.SchematicChannelAsset))]
-    public class SchematicChannelAsset : Asset, IAssetData<FrostySdk.Ebx.SchematicChannelAsset>
+    [AssetBinding(DataType = "SchematicChannelAsset")]
+    public class SchematicChannelAsset : Asset
     {
-        public FrostySdk.Ebx.SchematicChannelAsset Data => data as FrostySdk.Ebx.SchematicChannelAsset;
+        public dynamic Data => data;
 
         protected List<SchematicChannelEntity> entities = new List<SchematicChannelEntity>();
 
-        public SchematicChannelAsset(Guid fileGuid, FrostySdk.Ebx.SchematicChannelAsset inData)
-            : base(fileGuid, inData)
+        public SchematicChannelAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
 

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIEquipmentSwitchWidgetData))]
-	public class UIEquipmentSwitchWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIEquipmentSwitchWidgetData>
+	[EntityBinding(DataType = "UIEquipmentSwitchWidgetData")]
+	public class UIEquipmentSwitchWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIEquipmentSwitchWidgetData Data => data as FrostySdk.Ebx.UIEquipmentSwitchWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIEquipmentSwitchWidget";
 
-		public UIEquipmentSwitchWidget(FrostySdk.Ebx.UIEquipmentSwitchWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIEquipmentSwitchWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

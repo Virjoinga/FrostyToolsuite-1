@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EmitterExclusionVolumeData))]
-	public class EmitterExclusionVolume : OBB, IEntityData<FrostySdk.Ebx.EmitterExclusionVolumeData>
+	[EntityBinding(DataType = "EmitterExclusionVolumeData")]
+	public class EmitterExclusionVolume : OBB
 	{
-		public new FrostySdk.Ebx.EmitterExclusionVolumeData Data => data as FrostySdk.Ebx.EmitterExclusionVolumeData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EmitterExclusionVolume";
 
-		public EmitterExclusionVolume(FrostySdk.Ebx.EmitterExclusionVolumeData inData, Entity inParent)
-			: base(inData, inParent)
+		public EmitterExclusionVolume(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILockWarningIndicatorWidgetData))]
-	public class UILockWarningIndicatorWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UILockWarningIndicatorWidgetData>
+	[EntityBinding(DataType = "UILockWarningIndicatorWidgetData")]
+	public class UILockWarningIndicatorWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UILockWarningIndicatorWidgetData Data => data as FrostySdk.Ebx.UILockWarningIndicatorWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILockWarningIndicatorWidget";
 
-		public UILockWarningIndicatorWidget(FrostySdk.Ebx.UILockWarningIndicatorWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILockWarningIndicatorWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

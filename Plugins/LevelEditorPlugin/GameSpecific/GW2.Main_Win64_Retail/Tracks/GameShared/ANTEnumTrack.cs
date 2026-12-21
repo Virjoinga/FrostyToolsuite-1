@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTEnumTrackData))]
-	public class ANTEnumTrack : PropertyTrackBase, IEntityData<FrostySdk.Ebx.ANTEnumTrackData>
+	[EntityBinding(DataType = "ANTEnumTrackData")]
+	public class ANTEnumTrack : PropertyTrackBase
 	{
-		public new FrostySdk.Ebx.ANTEnumTrackData Data => data as FrostySdk.Ebx.ANTEnumTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTEnumTrack";
 
-		public ANTEnumTrack(FrostySdk.Ebx.ANTEnumTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTEnumTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

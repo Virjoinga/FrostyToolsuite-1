@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpriteDofParamConverterEntityData))]
-	public class SpriteDofParamConverterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SpriteDofParamConverterEntityData>
+	[EntityBinding(DataType = "SpriteDofParamConverterEntityData")]
+	public class SpriteDofParamConverterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SpriteDofParamConverterEntityData Data => data as FrostySdk.Ebx.SpriteDofParamConverterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SpriteDofParamConverter";
 
-		public SpriteDofParamConverterEntity(FrostySdk.Ebx.SpriteDofParamConverterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpriteDofParamConverterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RadiosityMaterialEntityData))]
-	public class RadiosityMaterialEntity : LogicEntity, IEntityData<FrostySdk.Ebx.RadiosityMaterialEntityData>
+	[EntityBinding(DataType = "RadiosityMaterialEntityData")]
+	public class RadiosityMaterialEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.RadiosityMaterialEntityData Data => data as FrostySdk.Ebx.RadiosityMaterialEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RadiosityMaterial";
 
-		public RadiosityMaterialEntity(FrostySdk.Ebx.RadiosityMaterialEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public RadiosityMaterialEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

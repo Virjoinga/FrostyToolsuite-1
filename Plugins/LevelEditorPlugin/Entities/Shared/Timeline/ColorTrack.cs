@@ -1,31 +1,31 @@
-using Vec4 = FrostySdk.Ebx.Vec4;
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ColorTrackData))]
-	public class ColorTrack : PropertyTrackBase, IEntityData<FrostySdk.Ebx.ColorTrackData>
+	[EntityBinding(DataType = "ColorTrackData")]
+	public class ColorTrack : PropertyTrackBase
 	{
-		public new FrostySdk.Ebx.ColorTrackData Data => data as FrostySdk.Ebx.ColorTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ColorTrack";
 		public override string Icon => "Images/Tracks/ColorTrack.png";
 
-		protected Vec4 currentValue;
+		protected dynamic currentValue;
 
-		protected Property<Vec4> sourceProperty;
-		protected Property<Vec4> targetProperty;
+		protected Property<dynamic> sourceProperty;
+		protected Property<dynamic> targetProperty;
 
-		public ColorTrack(FrostySdk.Ebx.ColorTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ColorTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			if (Data.ExposePins)
 			{
 				if (Data.SourcePinId != 0)
 				{
-					sourceProperty = new Property<Vec4>(owningTimeline, Data.SourcePinId, new Vec4());
+					sourceProperty = new Property<dynamic>(owningTimeline, Data.SourcePinId, EbxHelper.Create("Vec4")).WithEbxType("Vec4");
 				}
 				if (Data.TargetPinId != 0)
 				{
-					targetProperty = new Property<Vec4>(owningTimeline, Data.TargetPinId, new Vec4());
+					targetProperty = new Property<dynamic>(owningTimeline, Data.TargetPinId, EbxHelper.Create("Vec4")).WithEbxType("Vec4");
 				}
 			}
 		}
@@ -51,12 +51,12 @@ namespace LevelEditorPlugin.Entities
 			}
 			else
 			{
-				Vec4 prevValue = Data.Keyframes[index].RGBColor;
-				Vec4 nextValue = Data.Keyframes[index + 1].RGBColor;
+				dynamic prevValue = Data.Keyframes[index].RGBColor;
+				dynamic nextValue = Data.Keyframes[index + 1].RGBColor;
 				float prevTime = Data.Keyframes[index].Time;
 				float nextTime = Data.Keyframes[index + 1].Time;
 
-				currentValue = new Vec4();
+				currentValue = EbxHelper.Create("Vec4");
 				currentValue.x = float.Lerp(prevValue.x, nextValue.x, (elapsedTime - prevTime) / (nextTime - prevTime));
 				currentValue.y = float.Lerp(prevValue.y, nextValue.y, (elapsedTime - prevTime) / (nextTime - prevTime));
 				currentValue.z = float.Lerp(prevValue.z, nextValue.z, (elapsedTime - prevTime) / (nextTime - prevTime));

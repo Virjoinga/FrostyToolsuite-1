@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IKComponentData))]
-	public class IKComponent : GameComponent, IEntityData<FrostySdk.Ebx.IKComponentData>
+	[EntityBinding(DataType = "IKComponentData")]
+	public class IKComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.IKComponentData Data => data as FrostySdk.Ebx.IKComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "IKComponent";
 
-		public IKComponent(FrostySdk.Ebx.IKComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public IKComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

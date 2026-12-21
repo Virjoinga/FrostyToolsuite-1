@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DummyEntityTrackData))]
-	public class DummyEntityTrack : EntityTrackBase, IEntityData<FrostySdk.Ebx.DummyEntityTrackData>
+	[EntityBinding(DataType = "DummyEntityTrackData")]
+	public class DummyEntityTrack : EntityTrackBase
 	{
-		public new FrostySdk.Ebx.DummyEntityTrackData Data => data as FrostySdk.Ebx.DummyEntityTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DummyEntityTrack";
 
-		public DummyEntityTrack(FrostySdk.Ebx.DummyEntityTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public DummyEntityTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

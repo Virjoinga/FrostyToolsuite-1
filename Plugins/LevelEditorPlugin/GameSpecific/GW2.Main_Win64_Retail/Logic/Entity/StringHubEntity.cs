@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StringHubEntityData))]
-	public class StringHubEntity : LogicEntity, IEntityData<FrostySdk.Ebx.StringHubEntityData>
+	[EntityBinding(DataType = "StringHubEntityData")]
+	public class StringHubEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.StringHubEntityData Data => data as FrostySdk.Ebx.StringHubEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StringHub";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public StringHubEntity(FrostySdk.Ebx.StringHubEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StringHubEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

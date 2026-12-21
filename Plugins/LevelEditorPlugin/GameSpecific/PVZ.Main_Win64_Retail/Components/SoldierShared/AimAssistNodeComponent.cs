@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AimAssistNodeComponentData))]
-	public class AimAssistNodeComponent : GameComponent, IEntityData<FrostySdk.Ebx.AimAssistNodeComponentData>
+	[EntityBinding(DataType = "AimAssistNodeComponentData")]
+	public class AimAssistNodeComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AimAssistNodeComponentData Data => data as FrostySdk.Ebx.AimAssistNodeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AimAssistNodeComponent";
 
-		public AimAssistNodeComponent(FrostySdk.Ebx.AimAssistNodeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AimAssistNodeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

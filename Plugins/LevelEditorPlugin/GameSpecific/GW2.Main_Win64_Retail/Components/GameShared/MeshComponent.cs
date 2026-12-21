@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MeshComponentData))]
-	public class MeshComponent : GameComponent, IEntityData<FrostySdk.Ebx.MeshComponentData>
+	[EntityBinding(DataType = "MeshComponentData")]
+	public class MeshComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.MeshComponentData Data => data as FrostySdk.Ebx.MeshComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MeshComponent";
 
-		public MeshComponent(FrostySdk.Ebx.MeshComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public MeshComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

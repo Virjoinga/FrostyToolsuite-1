@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IntToEnumEntityData))]
-	public class IntToEnumEntity : ExplicitEnumTypeLogicEntity, IEntityData<FrostySdk.Ebx.IntToEnumEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "IntToEnumEntityData")]
+	public class IntToEnumEntity : ExplicitEnumTypeLogicEntity
 	{
-		public new FrostySdk.Ebx.IntToEnumEntityData Data => data as FrostySdk.Ebx.IntToEnumEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => $"IntToEnum";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
 			get => new List<ConnectionDesc>()
@@ -30,11 +31,9 @@ namespace LevelEditorPlugin.Entities
 			}
 		}
 
-		public IntToEnumEntity(FrostySdk.Ebx.IntToEnumEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public IntToEnumEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

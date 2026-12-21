@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GroupComponentData))]
-	public class GroupComponent : GameComponent, IEntityData<FrostySdk.Ebx.GroupComponentData>
+	[EntityBinding(DataType = "GroupComponentData")]
+	public class GroupComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.GroupComponentData Data => data as FrostySdk.Ebx.GroupComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GroupComponent";
 
-		public GroupComponent(FrostySdk.Ebx.GroupComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public GroupComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

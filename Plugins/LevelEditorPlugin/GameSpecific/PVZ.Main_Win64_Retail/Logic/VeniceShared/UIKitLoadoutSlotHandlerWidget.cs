@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIKitLoadoutSlotHandlerWidgetData))]
-	public class UIKitLoadoutSlotHandlerWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIKitLoadoutSlotHandlerWidgetData>
+	[EntityBinding(DataType = "UIKitLoadoutSlotHandlerWidgetData")]
+	public class UIKitLoadoutSlotHandlerWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIKitLoadoutSlotHandlerWidgetData Data => data as FrostySdk.Ebx.UIKitLoadoutSlotHandlerWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIKitLoadoutSlotHandlerWidget";
 
-		public UIKitLoadoutSlotHandlerWidget(FrostySdk.Ebx.UIKitLoadoutSlotHandlerWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIKitLoadoutSlotHandlerWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FloatEntityData))]
-	public class FloatEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FloatEntityData>
+	[EntityBinding(DataType = "FloatEntityData")]
+	public class FloatEntity : LogicEntity
 	{
 		protected readonly int Property_Value = Frosty.Hash.Fnv1.HashString("Value");
 
-		public new FrostySdk.Ebx.FloatEntityData Data => data as FrostySdk.Ebx.FloatEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Float";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get => new List<ConnectionDesc>()
@@ -27,8 +28,8 @@ namespace LevelEditorPlugin.Entities
 
 		protected Property<float> valueProperty;
 
-        public FloatEntity(FrostySdk.Ebx.FloatEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public FloatEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			valueProperty = new Property<float>(this, Property_Value);

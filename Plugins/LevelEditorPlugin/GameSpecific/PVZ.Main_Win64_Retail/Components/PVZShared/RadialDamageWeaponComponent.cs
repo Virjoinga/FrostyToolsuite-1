@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RadialDamageWeaponComponentData))]
-	public class RadialDamageWeaponComponent : GameComponent, IEntityData<FrostySdk.Ebx.RadialDamageWeaponComponentData>
+	[EntityBinding(DataType = "RadialDamageWeaponComponentData")]
+	public class RadialDamageWeaponComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.RadialDamageWeaponComponentData Data => data as FrostySdk.Ebx.RadialDamageWeaponComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RadialDamageWeaponComponent";
 
-		public RadialDamageWeaponComponent(FrostySdk.Ebx.RadialDamageWeaponComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RadialDamageWeaponComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

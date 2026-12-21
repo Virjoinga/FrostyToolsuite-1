@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VehicleComponentData))]
-	public class VehicleComponent : ChassisComponent, IEntityData<FrostySdk.Ebx.VehicleComponentData>
+	[EntityBinding(DataType = "VehicleComponentData")]
+	public class VehicleComponent : ChassisComponent
 	{
-		public new FrostySdk.Ebx.VehicleComponentData Data => data as FrostySdk.Ebx.VehicleComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VehicleComponent";
 
-		public VehicleComponent(FrostySdk.Ebx.VehicleComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public VehicleComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

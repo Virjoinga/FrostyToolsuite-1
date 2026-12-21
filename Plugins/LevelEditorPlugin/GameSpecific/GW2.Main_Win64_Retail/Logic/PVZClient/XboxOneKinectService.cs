@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.XboxOneKinectServiceData))]
-	public class XboxOneKinectService : LogicEntity, IEntityData<FrostySdk.Ebx.XboxOneKinectServiceData>
+	[EntityBinding(DataType = "XboxOneKinectServiceData")]
+	public class XboxOneKinectService : LogicEntity
 	{
-		public new FrostySdk.Ebx.XboxOneKinectServiceData Data => data as FrostySdk.Ebx.XboxOneKinectServiceData;
+		public new dynamic Data => data;
 		public override string DisplayName => "XboxOneKinectService";
 
-		public XboxOneKinectService(FrostySdk.Ebx.XboxOneKinectServiceData inData, Entity inParent)
-			: base(inData, inParent)
+		public XboxOneKinectService(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerLookAtEntityData))]
-	public class PlayerLookAtEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayerLookAtEntityData>
+	[EntityBinding(DataType = "PlayerLookAtEntityData")]
+	public class PlayerLookAtEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayerLookAtEntityData Data => data as FrostySdk.Ebx.PlayerLookAtEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayerLookAt";
 
-		public PlayerLookAtEntity(FrostySdk.Ebx.PlayerLookAtEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerLookAtEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

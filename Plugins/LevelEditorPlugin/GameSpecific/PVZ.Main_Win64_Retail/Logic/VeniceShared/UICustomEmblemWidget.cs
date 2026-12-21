@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICustomEmblemWidgetData))]
-	public class UICustomEmblemWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICustomEmblemWidgetData>
+	[EntityBinding(DataType = "UICustomEmblemWidgetData")]
+	public class UICustomEmblemWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICustomEmblemWidgetData Data => data as FrostySdk.Ebx.UICustomEmblemWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICustomEmblemWidget";
 
-		public UICustomEmblemWidget(FrostySdk.Ebx.UICustomEmblemWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICustomEmblemWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIElementEditBoxEntityData))]
-	public class UIElementEditBoxEntity : UIElementEntity, IEntityData<FrostySdk.Ebx.UIElementEditBoxEntityData>
+	[EntityBinding(DataType = "UIElementEditBoxEntityData")]
+	public class UIElementEditBoxEntity : UIElementEntity
 	{
-		public new FrostySdk.Ebx.UIElementEditBoxEntityData Data => data as FrostySdk.Ebx.UIElementEditBoxEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIElementEditBox";
 
-		public UIElementEditBoxEntity(FrostySdk.Ebx.UIElementEditBoxEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIElementEditBoxEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

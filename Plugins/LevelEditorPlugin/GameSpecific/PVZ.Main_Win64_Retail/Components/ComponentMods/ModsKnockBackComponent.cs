@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsKnockBackComponentData))]
-	public class ModsKnockBackComponent : ModsComponent, IEntityData<FrostySdk.Ebx.ModsKnockBackComponentData>
+	[EntityBinding(DataType = "ModsKnockBackComponentData")]
+	public class ModsKnockBackComponent : ModsComponent
 	{
-		public new FrostySdk.Ebx.ModsKnockBackComponentData Data => data as FrostySdk.Ebx.ModsKnockBackComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsKnockBackComponent";
 
-		public ModsKnockBackComponent(FrostySdk.Ebx.ModsKnockBackComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsKnockBackComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

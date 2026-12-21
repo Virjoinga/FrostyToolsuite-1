@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StatEventTriggerEntityData))]
-	public class StatEventTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.StatEventTriggerEntityData>
+	[EntityBinding(DataType = "StatEventTriggerEntityData")]
+	public class StatEventTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.StatEventTriggerEntityData Data => data as FrostySdk.Ebx.StatEventTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StatEventTrigger";
 
-		public StatEventTriggerEntity(FrostySdk.Ebx.StatEventTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StatEventTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CapturePointLocationEntityData))]
-	public class CapturePointLocationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CapturePointLocationEntityData>
+	[EntityBinding(DataType = "CapturePointLocationEntityData")]
+	public class CapturePointLocationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CapturePointLocationEntityData Data => data as FrostySdk.Ebx.CapturePointLocationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CapturePointLocation";
 
-		public CapturePointLocationEntity(FrostySdk.Ebx.CapturePointLocationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CapturePointLocationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

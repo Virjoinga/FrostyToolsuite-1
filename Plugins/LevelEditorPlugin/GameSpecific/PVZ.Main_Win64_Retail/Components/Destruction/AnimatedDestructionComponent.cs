@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AnimatedDestructionComponentData))]
-	public class AnimatedDestructionComponent : AntAnimatableComponent, IEntityData<FrostySdk.Ebx.AnimatedDestructionComponentData>
+	[EntityBinding(DataType = "AnimatedDestructionComponentData")]
+	public class AnimatedDestructionComponent : AntAnimatableComponent
 	{
-		public new FrostySdk.Ebx.AnimatedDestructionComponentData Data => data as FrostySdk.Ebx.AnimatedDestructionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AnimatedDestructionComponent";
 
-		public AnimatedDestructionComponent(FrostySdk.Ebx.AnimatedDestructionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AnimatedDestructionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

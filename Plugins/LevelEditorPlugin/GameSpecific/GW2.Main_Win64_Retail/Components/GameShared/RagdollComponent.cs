@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RagdollComponentData))]
-	public class RagdollComponent : GameComponent, IEntityData<FrostySdk.Ebx.RagdollComponentData>
+	[EntityBinding(DataType = "RagdollComponentData")]
+	public class RagdollComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.RagdollComponentData Data => data as FrostySdk.Ebx.RagdollComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RagdollComponent";
 
-		public RagdollComponent(FrostySdk.Ebx.RagdollComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RagdollComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

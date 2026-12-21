@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoundEntityTrackLayerData))]
-	public class SoundEntityTrackLayer : TimelineTrack, IEntityData<FrostySdk.Ebx.SoundEntityTrackLayerData>
+	[EntityBinding(DataType = "SoundEntityTrackLayerData")]
+	public class SoundEntityTrackLayer : TimelineTrack
 	{
-		public new FrostySdk.Ebx.SoundEntityTrackLayerData Data => data as FrostySdk.Ebx.SoundEntityTrackLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoundEntityTrackLayer";
 
-		public SoundEntityTrackLayer(FrostySdk.Ebx.SoundEntityTrackLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoundEntityTrackLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

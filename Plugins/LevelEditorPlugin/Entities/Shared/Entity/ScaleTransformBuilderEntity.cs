@@ -1,38 +1,37 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
-using LinearTransform = FrostySdk.Ebx.LinearTransform;
-using Vec3 = FrostySdk.Ebx.Vec3;
 using System.Numerics;
 using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ScaleTransformBuilderEntityData))]
-	public class ScaleTransformBuilderEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ScaleTransformBuilderEntityData>
+	[EntityBinding(DataType = "ScaleTransformBuilderEntityData")]
+	public class ScaleTransformBuilderEntity : LogicEntity
 	{
 		protected readonly int Property_Scale = Frosty.Hash.Fnv1.HashString("Scale");
 		protected readonly int Property_Transform = Frosty.Hash.Fnv1.HashString("Transform");
 
-		public new FrostySdk.Ebx.ScaleTransformBuilderEntityData Data => data as FrostySdk.Ebx.ScaleTransformBuilderEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ScaleTransformBuilder";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
 			get => new List<ConnectionDesc>()
 			{
-				new ConnectionDesc("Scale", Direction.In, typeof(Vec3)),
-				new ConnectionDesc("Transform", Direction.Out, typeof(LinearTransform))
+				new ConnectionDesc("Scale", Direction.In, EbxHelper.GetType("Vec3")),
+				new ConnectionDesc("Transform", Direction.Out, EbxHelper.GetType("LinearTransform"))
 			};
         }
 
-		protected Property<Vec3> scaleProperty;
-		protected Property<LinearTransform> transformProperty;
+		protected Property<dynamic> scaleProperty;
+		protected Property<dynamic> transformProperty;
 
-        public ScaleTransformBuilderEntity(FrostySdk.Ebx.ScaleTransformBuilderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public ScaleTransformBuilderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
-			scaleProperty = new Property<Vec3>(this, Property_Scale, Data.Scale);
-			transformProperty = new Property<LinearTransform>(this, Property_Transform, new LinearTransform());
+			scaleProperty = new Property<dynamic>(this, Property_Scale, Data.Scale).WithEbxType("Vec3");
+			transformProperty = new Property<dynamic>(this, Property_Transform, EbxHelper.Create("LinearTransform")).WithEbxType("LinearTransform");
 		}
 
         public override void OnPropertyChanged(int propertyHash)

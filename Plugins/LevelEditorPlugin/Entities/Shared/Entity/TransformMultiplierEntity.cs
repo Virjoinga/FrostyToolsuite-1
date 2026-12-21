@@ -1,21 +1,21 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
-using LinearTransform = FrostySdk.Ebx.LinearTransform;
 using System.Numerics;
 using Frosty.Core.Extensions;
 using Frosty.Core.Viewport;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TransformMultiplierEntityData))]
-	public class TransformMultiplierEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TransformMultiplierEntityData>
+	[EntityBinding(DataType = "TransformMultiplierEntityData")]
+	public class TransformMultiplierEntity : LogicEntity
 	{
 		protected readonly int Property_In1 = Frosty.Hash.Fnv1.HashString("In1");
 		protected readonly int Property_In2 = Frosty.Hash.Fnv1.HashString("In2");
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.TransformMultiplierEntityData Data => data as FrostySdk.Ebx.TransformMultiplierEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TransformMultiplier";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get => new List<ConnectionDesc>()
@@ -26,17 +26,17 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		protected Property<LinearTransform> inProperty1;
-		protected Property<LinearTransform> inProperty2;
-		protected Property<LinearTransform> outProperty;
+		protected Property<dynamic> inProperty1;
+		protected Property<dynamic> inProperty2;
+		protected Property<dynamic> outProperty;
 
-		public TransformMultiplierEntity(FrostySdk.Ebx.TransformMultiplierEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TransformMultiplierEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
-			inProperty1 = new Property<LinearTransform>(this, Property_In1, Data.In1);
-			inProperty2 = new Property<LinearTransform>(this, Property_In2, Data.In2);
-			outProperty = new Property<LinearTransform>(this, Property_Out, new LinearTransform());
+			inProperty1 = new Property<dynamic>(this, Property_In1, Data.In1).WithEbxType("LinearTransform");
+			inProperty2 = new Property<dynamic>(this, Property_In2, Data.In2).WithEbxType("LinearTransform");
+			outProperty = new Property<dynamic>(this, Property_Out, EbxHelper.Create("LinearTransform")).WithEbxType("LinearTransform");
 		}
 
         public override void OnPropertyChanged(int propertyHash)

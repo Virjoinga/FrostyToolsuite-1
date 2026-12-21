@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AntDrivenComponentData))]
-	public class AntDrivenComponent : GameComponent, IEntityData<FrostySdk.Ebx.AntDrivenComponentData>
+	[EntityBinding(DataType = "AntDrivenComponentData")]
+	public class AntDrivenComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AntDrivenComponentData Data => data as FrostySdk.Ebx.AntDrivenComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AntDrivenComponent";
 
-		public AntDrivenComponent(FrostySdk.Ebx.AntDrivenComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AntDrivenComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

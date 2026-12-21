@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayVideoEntityData))]
-	public class PlayVideoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayVideoEntityData>
+	[EntityBinding(DataType = "PlayVideoEntityData")]
+	public class PlayVideoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayVideoEntityData Data => data as FrostySdk.Ebx.PlayVideoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayVideo";
 
-		public PlayVideoEntity(FrostySdk.Ebx.PlayVideoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayVideoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

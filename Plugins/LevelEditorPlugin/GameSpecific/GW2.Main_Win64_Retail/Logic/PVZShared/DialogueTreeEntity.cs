@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DialogueTreeEntityData))]
-	public class DialogueTreeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DialogueTreeEntityData>
+	[EntityBinding(DataType = "DialogueTreeEntityData")]
+	public class DialogueTreeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DialogueTreeEntityData Data => data as FrostySdk.Ebx.DialogueTreeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DialogueTree";
 
-		public DialogueTreeEntity(FrostySdk.Ebx.DialogueTreeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DialogueTreeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

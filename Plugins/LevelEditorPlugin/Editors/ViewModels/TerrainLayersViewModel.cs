@@ -33,7 +33,7 @@ namespace LevelEditorPlugin.Editors
 
         private bool selectedHoleMaskPreview;
 
-        public TerrainLayer(FrostySdk.Ebx.TerrainLayerData terrainLayerData, int layerIndex)
+        public TerrainLayer(dynamic terrainLayerData, int layerIndex)
         {
             Name = terrainLayerData.__Id;
             Index = layerIndex;
@@ -120,7 +120,7 @@ namespace LevelEditorPlugin.Editors
                 for (int i = 0; i < terrainEntity.Terrain.Data.TerrainLayers.Count; i++)
                 {
                     PointerRef layer = terrainEntity.Terrain.Data.TerrainLayers[i];
-                    terrainLayers.Add(new TerrainLayer(layer.GetObjectAs<FrostySdk.Ebx.TerrainLayerData>(), i));
+                    terrainLayers.Add(new TerrainLayer(LevelEditorPlugin.Editors.Utils.GetObjectAs(layer, "TerrainLayerData"), i));
                 }
 
                 if (terrainEntity.Terrain.MaxLayerCount > terrainLayers.Count)

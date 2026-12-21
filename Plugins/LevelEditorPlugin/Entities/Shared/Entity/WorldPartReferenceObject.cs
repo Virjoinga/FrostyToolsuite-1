@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using LevelEditorPlugin.Library;
+using System.IO;
 using FrostySdk.Ebx;
 using LevelEditorPlugin.Assets;
 using LevelEditorPlugin.Layers;
@@ -7,22 +8,22 @@ using Vortice.Mathematics;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(WorldPartReferenceObjectData))]
-    public class WorldPartReferenceObject : ReferenceObject, IEntityData<WorldPartReferenceObjectData>, ILayerEntity
+    [EntityBinding(DataType = "WorldPartReferenceObjectData")]
+    public class WorldPartReferenceObject : ReferenceObject, ILayerEntity
     {
-        public new WorldPartReferenceObjectData Data
+        public new dynamic Data
         {
             get
             {
-                GameObjectData obj = data;
-                return (WorldPartReferenceObjectData)(object)((obj is WorldPartReferenceObjectData) ? obj : null);
+                dynamic obj = data;
+                return (dynamic)(object)((EbxHelper.Is(obj, "WorldPartReferenceObjectData")) ? obj : null);
             }
         }
 
         public new WorldPart Blueprint => blueprint as WorldPart;
 
-        public WorldPartReferenceObject(WorldPartReferenceObjectData inData, Entity inParent)
-            : base((ReferenceObjectData)(object)inData, inParent)
+        public WorldPartReferenceObject(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
 

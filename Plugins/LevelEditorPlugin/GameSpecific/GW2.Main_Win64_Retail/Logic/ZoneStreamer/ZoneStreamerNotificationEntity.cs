@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ZoneStreamerNotificationEntityData))]
-	public class ZoneStreamerNotificationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ZoneStreamerNotificationEntityData>
+	[EntityBinding(DataType = "ZoneStreamerNotificationEntityData")]
+	public class ZoneStreamerNotificationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ZoneStreamerNotificationEntityData Data => data as FrostySdk.Ebx.ZoneStreamerNotificationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ZoneStreamerNotification";
 
-		public ZoneStreamerNotificationEntity(FrostySdk.Ebx.ZoneStreamerNotificationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ZoneStreamerNotificationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

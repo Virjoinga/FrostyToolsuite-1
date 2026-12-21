@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VaseRandomSelectorEntityData))]
-	public class VaseRandomSelectorEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VaseRandomSelectorEntityData>
+	[EntityBinding(DataType = "VaseRandomSelectorEntityData")]
+	public class VaseRandomSelectorEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VaseRandomSelectorEntityData Data => data as FrostySdk.Ebx.VaseRandomSelectorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VaseRandomSelector";
 
-		public VaseRandomSelectorEntity(FrostySdk.Ebx.VaseRandomSelectorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VaseRandomSelectorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AddFakeCollisionEntityData))]
-	public class AddFakeCollisionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AddFakeCollisionEntityData>
+	[EntityBinding(DataType = "AddFakeCollisionEntityData")]
+	public class AddFakeCollisionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AddFakeCollisionEntityData Data => data as FrostySdk.Ebx.AddFakeCollisionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AddFakeCollision";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public AddFakeCollisionEntity(FrostySdk.Ebx.AddFakeCollisionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AddFakeCollisionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaypointTriggerEntityData))]
-	public class WaypointTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.WaypointTriggerEntityData>
+	[EntityBinding(DataType = "WaypointTriggerEntityData")]
+	public class WaypointTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.WaypointTriggerEntityData Data => data as FrostySdk.Ebx.WaypointTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WaypointTrigger";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public WaypointTriggerEntity(FrostySdk.Ebx.WaypointTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaypointTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

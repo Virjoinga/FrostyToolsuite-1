@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PathTransformLayerData))]
-	public class PathTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.PathTransformLayerData>
+	[EntityBinding(DataType = "PathTransformLayerData")]
+	public class PathTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.PathTransformLayerData Data => data as FrostySdk.Ebx.PathTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PathTransformLayer";
 
-		public PathTransformLayer(FrostySdk.Ebx.PathTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public PathTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

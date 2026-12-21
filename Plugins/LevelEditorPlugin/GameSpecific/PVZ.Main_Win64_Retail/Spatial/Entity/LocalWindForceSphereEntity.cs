@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LocalWindForceSphereEntityData))]
-	public class LocalWindForceSphereEntity : LocalWindForceEntityBase, IEntityData<FrostySdk.Ebx.LocalWindForceSphereEntityData>
+	[EntityBinding(DataType = "LocalWindForceSphereEntityData")]
+	public class LocalWindForceSphereEntity : LocalWindForceEntityBase
 	{
-		public new FrostySdk.Ebx.LocalWindForceSphereEntityData Data => data as FrostySdk.Ebx.LocalWindForceSphereEntityData;
+		public new dynamic Data => data;
 
-		public LocalWindForceSphereEntity(FrostySdk.Ebx.LocalWindForceSphereEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LocalWindForceSphereEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZVehicleStaminaComponentData))]
-	public class PVZVehicleStaminaComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZVehicleStaminaComponentData>
+	[EntityBinding(DataType = "PVZVehicleStaminaComponentData")]
+	public class PVZVehicleStaminaComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZVehicleStaminaComponentData Data => data as FrostySdk.Ebx.PVZVehicleStaminaComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZVehicleStaminaComponent";
 
-		public PVZVehicleStaminaComponent(FrostySdk.Ebx.PVZVehicleStaminaComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZVehicleStaminaComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

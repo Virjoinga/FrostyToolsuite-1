@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BuffEntityData))]
-	public class BuffEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BuffEntityData>
+	[EntityBinding(DataType = "BuffEntityData")]
+	public class BuffEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BuffEntityData Data => data as FrostySdk.Ebx.BuffEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Buff";
 
-		public BuffEntity(FrostySdk.Ebx.BuffEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BuffEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

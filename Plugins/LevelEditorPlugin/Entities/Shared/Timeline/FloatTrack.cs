@@ -5,10 +5,10 @@ using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FloatTrackData))]
-	public class FloatTrack : PropertyTrackBase, IEntityData<FrostySdk.Ebx.FloatTrackData>
+	[EntityBinding(DataType = "FloatTrackData")]
+	public class FloatTrack : PropertyTrackBase
 	{
-		public new FrostySdk.Ebx.FloatTrackData Data => data as FrostySdk.Ebx.FloatTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FloatTrack";
 		public override string Icon => "Images/Tracks/FloatTrack.png";
 		public override object CurrentValue => currentValue;
@@ -18,8 +18,8 @@ namespace LevelEditorPlugin.Entities
 		protected Property<float> sourceProperty;
 		protected Property<float> targetProperty;
 
-		public FloatTrack(FrostySdk.Ebx.FloatTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public FloatTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			if (Data.ExposePins)
 			{
@@ -36,24 +36,23 @@ namespace LevelEditorPlugin.Entities
 
         public override void Update(float elapsedTime)
         {
-			CurveData curveData = Data.CurveData.GetObjectAs<FrostySdk.Ebx.CurveData>();
-			if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+			dynamic curveData = LevelEditorPlugin.Editors.Utils.GetObjectAs(Data.CurveData, "CurveData");
+			if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear"))
 			{
 				currentValue = 0.0f;
 				return;
 			}
-			else if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+			else if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear"))
 			{
 				currentValue = 1.0f;
 				return;
 			}
-#if !GW1
-			else if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+			else if (!GameProfile.IsGW1 && (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear")))
 			{
 				currentValue = curveData.Value[0];
 				return;
 			}
-			else
+			else if (!GameProfile.IsGW1)
 			{
 				int index = -1;
 				for (int i = 0; i < curveData.Time.Count; i++)
@@ -82,7 +81,6 @@ namespace LevelEditorPlugin.Entities
 					currentValue = float.Lerp(prevValue, nextValue, (elapsedTime - prevTime) / (nextTime - prevTime));
 				}
 			}
-#endif
 
             if (sourceProperty != null)
 			{

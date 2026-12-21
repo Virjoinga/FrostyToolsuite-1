@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AntTrackData))]
-	public class AntTrack : CustomSequenceTrack, IEntityData<FrostySdk.Ebx.AntTrackData>
+	[EntityBinding(DataType = "AntTrackData")]
+	public class AntTrack : CustomSequenceTrack
 	{
-		public new FrostySdk.Ebx.AntTrackData Data => data as FrostySdk.Ebx.AntTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AntTrack";
 
-		public AntTrack(FrostySdk.Ebx.AntTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public AntTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

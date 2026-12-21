@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SkyCelestialRotationComponentData))]
-	public class SkyCelestialRotationComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.SkyCelestialRotationComponentData>
+	[EntityBinding(DataType = "SkyCelestialRotationComponentData")]
+	public class SkyCelestialRotationComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.SkyCelestialRotationComponentData Data => data as FrostySdk.Ebx.SkyCelestialRotationComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SkyCelestialRotationComponent";
 
-		public SkyCelestialRotationComponent(FrostySdk.Ebx.SkyCelestialRotationComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SkyCelestialRotationComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

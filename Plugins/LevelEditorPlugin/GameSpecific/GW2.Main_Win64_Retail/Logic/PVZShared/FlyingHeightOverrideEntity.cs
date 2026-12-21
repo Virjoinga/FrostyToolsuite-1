@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FlyingHeightOverrideEntityData))]
-	public class FlyingHeightOverrideEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FlyingHeightOverrideEntityData>
+	[EntityBinding(DataType = "FlyingHeightOverrideEntityData")]
+	public class FlyingHeightOverrideEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FlyingHeightOverrideEntityData Data => data as FrostySdk.Ebx.FlyingHeightOverrideEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FlyingHeightOverride";
 
-		public FlyingHeightOverrideEntity(FrostySdk.Ebx.FlyingHeightOverrideEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FlyingHeightOverrideEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

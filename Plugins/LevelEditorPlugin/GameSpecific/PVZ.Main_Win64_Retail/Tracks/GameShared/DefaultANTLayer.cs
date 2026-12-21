@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DefaultANTLayerData))]
-	public class DefaultANTLayer : ANTLayer, IEntityData<FrostySdk.Ebx.DefaultANTLayerData>
+	[EntityBinding(DataType = "DefaultANTLayerData")]
+	public class DefaultANTLayer : ANTLayer
 	{
-		public new FrostySdk.Ebx.DefaultANTLayerData Data => data as FrostySdk.Ebx.DefaultANTLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DefaultANTLayer";
 
-		public DefaultANTLayer(FrostySdk.Ebx.DefaultANTLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public DefaultANTLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

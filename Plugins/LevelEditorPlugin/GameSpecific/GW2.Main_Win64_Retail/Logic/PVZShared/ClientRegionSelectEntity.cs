@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientRegionSelectEntityData))]
-	public class ClientRegionSelectEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientRegionSelectEntityData>
+	[EntityBinding(DataType = "ClientRegionSelectEntityData")]
+	public class ClientRegionSelectEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientRegionSelectEntityData Data => data as FrostySdk.Ebx.ClientRegionSelectEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientRegionSelect";
 
-		public ClientRegionSelectEntity(FrostySdk.Ebx.ClientRegionSelectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientRegionSelectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ShaderParamsComponentData))]
-	public class ShaderParamsComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.ShaderParamsComponentData>
+	[EntityBinding(DataType = "ShaderParamsComponentData")]
+	public class ShaderParamsComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.ShaderParamsComponentData Data => data as FrostySdk.Ebx.ShaderParamsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ShaderParamsComponent";
 
-		public ShaderParamsComponent(FrostySdk.Ebx.ShaderParamsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ShaderParamsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

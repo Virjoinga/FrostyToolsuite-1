@@ -1,21 +1,21 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if !GW1
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.LayerData))]
-    public class Layer : PrefabBlueprint, IAssetData<FrostySdk.Ebx.LayerData>
+    [ExcludeGames(GW1 = true)]
+    [AssetBinding(DataType = "LayerData")]
+    public class Layer : PrefabBlueprint
     {
-        public new FrostySdk.Ebx.LayerData Data => data as FrostySdk.Ebx.LayerData;
+        public new dynamic Data => data;
 
-        public Layer(Guid fileGuid, FrostySdk.Ebx.LayerData inData)
-            : base(fileGuid, inData)
+        public Layer(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }
 }
-#endif

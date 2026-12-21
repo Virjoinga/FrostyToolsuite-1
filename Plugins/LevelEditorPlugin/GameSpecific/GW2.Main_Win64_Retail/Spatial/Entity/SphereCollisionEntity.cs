@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SphereCollisionEntityData))]
-	public class SphereCollisionEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.SphereCollisionEntityData>
+	[EntityBinding(DataType = "SphereCollisionEntityData")]
+	public class SphereCollisionEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.SphereCollisionEntityData Data => data as FrostySdk.Ebx.SphereCollisionEntityData;
+		public new dynamic Data => data;
 
-		public SphereCollisionEntity(FrostySdk.Ebx.SphereCollisionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SphereCollisionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

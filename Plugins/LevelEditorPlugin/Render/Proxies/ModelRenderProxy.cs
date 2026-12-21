@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Screens;
 using Frosty.Core.Viewport;
 using FrostySdk;
@@ -47,18 +48,18 @@ namespace LevelEditorPlugin.Render.Proxies
 
             material = new MeshMaterial();
             material.VectorParameters.Add(
-                new FrostySdk.Ebx.VectorShaderParameter()
+                EbxHelper.Create("VectorShaderParameter", o0 =>
                 {
-                    ParameterName = "Color",
-                    ParameterType = FrostySdk.Ebx.ShaderParameterType.ShaderParameterType_Vec4,
-                    Value = new FrostySdk.Ebx.Vec4()
+                    o0.ParameterName = "Color";
+                    o0.ParameterType = EbxHelper.Enum("ShaderParameterType", "ShaderParameterType_Vec4");
+                    o0.Value = EbxHelper.Create("Vec4", o1 =>
                     {
-                        x = OwnerEntity.Owner.Layer.LayerColor.R,
-                        y = OwnerEntity.Owner.Layer.LayerColor.G,
-                        z = OwnerEntity.Owner.Layer.LayerColor.B,
-                        w = 1.0f
-                    }
-                });
+                        o1.x = OwnerEntity.Owner.Layer.LayerColor.R;
+                        o1.y = OwnerEntity.Owner.Layer.LayerColor.G;
+                        o1.z = OwnerEntity.Owner.Layer.LayerColor.B;
+                        o1.w = 1.0f;
+                    });
+                }));
 
             permutation = state.ShaderLibrary.GetUserShader("LevelShader", GeometryDecl);
             permutation.IsTwoSided = true;

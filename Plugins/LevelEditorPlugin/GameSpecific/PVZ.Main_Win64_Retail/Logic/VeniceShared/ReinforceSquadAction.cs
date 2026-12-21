@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ReinforceSquadActionData))]
-	public class ReinforceSquadAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.ReinforceSquadActionData>
+	[EntityBinding(DataType = "ReinforceSquadActionData")]
+	public class ReinforceSquadAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.ReinforceSquadActionData Data => data as FrostySdk.Ebx.ReinforceSquadActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ReinforceSquadAction";
 
-		public ReinforceSquadAction(FrostySdk.Ebx.ReinforceSquadActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public ReinforceSquadAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

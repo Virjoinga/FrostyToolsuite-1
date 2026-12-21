@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SimpleObjectAntAnimatableComponentData))]
-	public class SimpleObjectAntAnimatableComponent : LodAntAnimatableComponent, IEntityData<FrostySdk.Ebx.SimpleObjectAntAnimatableComponentData>
+	[EntityBinding(DataType = "SimpleObjectAntAnimatableComponentData")]
+	public class SimpleObjectAntAnimatableComponent : LodAntAnimatableComponent
 	{
-		public new FrostySdk.Ebx.SimpleObjectAntAnimatableComponentData Data => data as FrostySdk.Ebx.SimpleObjectAntAnimatableComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SimpleObjectAntAnimatableComponent";
 
-		public SimpleObjectAntAnimatableComponent(FrostySdk.Ebx.SimpleObjectAntAnimatableComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SimpleObjectAntAnimatableComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

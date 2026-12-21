@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZPlayerIteratorSorterEntityData))]
-	public class PVZPlayerIteratorSorterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZPlayerIteratorSorterEntityData>
+	[EntityBinding(DataType = "PVZPlayerIteratorSorterEntityData")]
+	public class PVZPlayerIteratorSorterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZPlayerIteratorSorterEntityData Data => data as FrostySdk.Ebx.PVZPlayerIteratorSorterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZPlayerIteratorSorter";
 
-		public PVZPlayerIteratorSorterEntity(FrostySdk.Ebx.PVZPlayerIteratorSorterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZPlayerIteratorSorterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SubSurfaceScatteringComponentData))]
-	public class SubSurfaceScatteringComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.SubSurfaceScatteringComponentData>
+	[EntityBinding(DataType = "SubSurfaceScatteringComponentData")]
+	public class SubSurfaceScatteringComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.SubSurfaceScatteringComponentData Data => data as FrostySdk.Ebx.SubSurfaceScatteringComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SubSurfaceScatteringComponent";
 
-		public SubSurfaceScatteringComponent(FrostySdk.Ebx.SubSurfaceScatteringComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SubSurfaceScatteringComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

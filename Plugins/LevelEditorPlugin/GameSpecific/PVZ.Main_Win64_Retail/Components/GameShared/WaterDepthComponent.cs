@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaterDepthComponentData))]
-	public class WaterDepthComponent : GameComponent, IEntityData<FrostySdk.Ebx.WaterDepthComponentData>
+	[EntityBinding(DataType = "WaterDepthComponentData")]
+	public class WaterDepthComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.WaterDepthComponentData Data => data as FrostySdk.Ebx.WaterDepthComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WaterDepthComponent";
 
-		public WaterDepthComponent(FrostySdk.Ebx.WaterDepthComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaterDepthComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

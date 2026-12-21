@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VisibleAreaEntityData))]
-	public class VisibleAreaEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.VisibleAreaEntityData>
+	[EntityBinding(DataType = "VisibleAreaEntityData")]
+	public class VisibleAreaEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.VisibleAreaEntityData Data => data as FrostySdk.Ebx.VisibleAreaEntityData;
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public new dynamic Data => data;
+		public override dynamic Realm => Data.Realm;
 
-		public VisibleAreaEntity(FrostySdk.Ebx.VisibleAreaEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VisibleAreaEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

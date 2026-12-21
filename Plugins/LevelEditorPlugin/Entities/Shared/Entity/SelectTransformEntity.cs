@@ -1,17 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
-using LinearTransform = FrostySdk.Ebx.LinearTransform;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectTransformEntityData))]
-	public class SelectTransformEntity : SelectPropertyEntity, IEntityData<FrostySdk.Ebx.SelectTransformEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "SelectTransformEntityData")]
+	public class SelectTransformEntity : SelectPropertyEntity
 	{
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.SelectTransformEntityData Data => data as FrostySdk.Ebx.SelectTransformEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SelectTransform";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get
@@ -23,12 +23,12 @@ namespace LevelEditorPlugin.Entities
 			}
 		}
 
-		protected List<Property<LinearTransform>> inProperties = new List<Property<LinearTransform>>();
-		protected Property<LinearTransform> outProperty;
+		protected List<Property<dynamic>> inProperties = new List<Property<dynamic>>();
+		protected Property<dynamic> outProperty;
 		protected List<Event<InputEvent>> selectEvents = new List<Event<InputEvent>>();
 
-		public SelectTransformEntity(FrostySdk.Ebx.SelectTransformEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SelectTransformEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			for (int i = 0; i < Data.Inputs.Count; i++)
@@ -36,11 +36,11 @@ namespace LevelEditorPlugin.Entities
 				int selectEvent = Frosty.Hash.Fnv1.HashString($"Select{i} {inData.Inputs[i]}");
 				int hash = Frosty.Hash.Fnv1.HashString($"In{i} {Data.Inputs[i]}");
 
-				inProperties.Add(new Property<LinearTransform>(this, hash, new LinearTransform()));
+				inProperties.Add(new Property<dynamic>(this, hash, EbxHelper.Create("LinearTransform")).WithEbxType("LinearTransform"));
 				selectEvents.Add(new Event<InputEvent>(this, selectEvent));
 			}
 
-			outProperty = new Property<LinearTransform>(this, Property_Out);
+			outProperty = new Property<dynamic>(this, Property_Out).WithEbxType("LinearTransform");
 		}
 
         public override void OnPropertyChanged(int propertyHash)
@@ -72,5 +72,3 @@ namespace LevelEditorPlugin.Entities
 		}
 	}
 }
-
-#endif

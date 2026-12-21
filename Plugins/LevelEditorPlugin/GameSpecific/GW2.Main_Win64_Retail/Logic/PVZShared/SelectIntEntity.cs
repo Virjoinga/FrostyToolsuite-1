@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectIntEntityData))]
-	public class SelectIntEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SelectIntEntityData>
+	[EntityBinding(DataType = "SelectIntEntityData")]
+	public class SelectIntEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SelectIntEntityData Data => data as FrostySdk.Ebx.SelectIntEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SelectInt";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SelectIntEntity(FrostySdk.Ebx.SelectIntEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SelectIntEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZLoadSyncEntityData))]
-	public class PVZLoadSyncEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZLoadSyncEntityData>
+	[EntityBinding(DataType = "PVZLoadSyncEntityData")]
+	public class PVZLoadSyncEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZLoadSyncEntityData Data => data as FrostySdk.Ebx.PVZLoadSyncEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZLoadSync";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZLoadSyncEntity(FrostySdk.Ebx.PVZLoadSyncEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZLoadSyncEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

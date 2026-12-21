@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DestructionDebrisReferenceObjectData))]
-	public class DestructionDebrisReferenceObject : SpatialReferenceObject, IEntityData<FrostySdk.Ebx.DestructionDebrisReferenceObjectData>
+	[EntityBinding(DataType = "DestructionDebrisReferenceObjectData")]
+	public class DestructionDebrisReferenceObject : SpatialReferenceObject
 	{
-		public new FrostySdk.Ebx.DestructionDebrisReferenceObjectData Data => data as FrostySdk.Ebx.DestructionDebrisReferenceObjectData;
+		public new dynamic Data => data;
 
-		public DestructionDebrisReferenceObject(FrostySdk.Ebx.DestructionDebrisReferenceObjectData inData, Entity inParent)
-			: base(inData, inParent)
+		public DestructionDebrisReferenceObject(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

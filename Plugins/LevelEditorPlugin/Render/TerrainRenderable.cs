@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -929,11 +930,11 @@ namespace LevelEditorPlugin.Render
                 Vector3 tangentX = edge1;
                 Vector3 tangentZ = Vector3.Cross(edge2, edge1);
 
-                tangentX = Vector3.Normalize(tangentX);
-                tangentZ = Vector3.Normalize(tangentZ);
+                tangentX = MathCompat.SafeNormalize(tangentX);
+                tangentZ = MathCompat.SafeNormalize(tangentZ);
 
                 Vector3 tangentY = Vector3.Cross(tangentX, tangentZ);
-                tangentY = Vector3.Normalize(tangentY);
+                tangentY = MathCompat.SafeNormalize(tangentY);
 
                 v1.Normal = tangentZ;
                 v2.Normal = tangentZ;

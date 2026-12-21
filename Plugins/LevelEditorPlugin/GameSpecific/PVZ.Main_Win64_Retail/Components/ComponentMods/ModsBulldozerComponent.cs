@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsBulldozerComponentData))]
-	public class ModsBulldozerComponent : ModsComponent, IEntityData<FrostySdk.Ebx.ModsBulldozerComponentData>
+	[EntityBinding(DataType = "ModsBulldozerComponentData")]
+	public class ModsBulldozerComponent : ModsComponent
 	{
-		public new FrostySdk.Ebx.ModsBulldozerComponentData Data => data as FrostySdk.Ebx.ModsBulldozerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsBulldozerComponent";
 
-		public ModsBulldozerComponent(FrostySdk.Ebx.ModsBulldozerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsBulldozerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

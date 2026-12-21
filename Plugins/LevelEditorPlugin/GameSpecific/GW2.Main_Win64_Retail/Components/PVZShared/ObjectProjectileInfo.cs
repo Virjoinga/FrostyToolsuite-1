@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ObjectProjectileInfoData))]
-	public class ObjectProjectileInfo : GameComponent, IEntityData<FrostySdk.Ebx.ObjectProjectileInfoData>
+	[EntityBinding(DataType = "ObjectProjectileInfoData")]
+	public class ObjectProjectileInfo : GameComponent
 	{
-		public new FrostySdk.Ebx.ObjectProjectileInfoData Data => data as FrostySdk.Ebx.ObjectProjectileInfoData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ObjectProjectileInfo";
 
-		public ObjectProjectileInfo(FrostySdk.Ebx.ObjectProjectileInfoData inData, Entity inParent)
-			: base(inData, inParent)
+		public ObjectProjectileInfo(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

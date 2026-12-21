@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.HighlightOverlayComponentData))]
-	public class HighlightOverlayComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.HighlightOverlayComponentData>
+	[EntityBinding(DataType = "HighlightOverlayComponentData")]
+	public class HighlightOverlayComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.HighlightOverlayComponentData Data => data as FrostySdk.Ebx.HighlightOverlayComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "HighlightOverlayComponent";
 
-		public HighlightOverlayComponent(FrostySdk.Ebx.HighlightOverlayComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public HighlightOverlayComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

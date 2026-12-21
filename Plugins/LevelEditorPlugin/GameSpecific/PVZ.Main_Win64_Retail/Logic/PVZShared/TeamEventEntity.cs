@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TeamEventEntityData))]
-	public class TeamEventEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TeamEventEntityData>
+	[EntityBinding(DataType = "TeamEventEntityData")]
+	public class TeamEventEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TeamEventEntityData Data => data as FrostySdk.Ebx.TeamEventEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TeamEvent";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public TeamEventEntity(FrostySdk.Ebx.TeamEventEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TeamEventEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

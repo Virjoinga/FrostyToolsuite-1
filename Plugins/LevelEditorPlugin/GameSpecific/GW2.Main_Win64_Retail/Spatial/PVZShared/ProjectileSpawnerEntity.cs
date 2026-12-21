@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ProjectileSpawnerEntityData))]
-	public class ProjectileSpawnerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.ProjectileSpawnerEntityData>
+	[EntityBinding(DataType = "ProjectileSpawnerEntityData")]
+	public class ProjectileSpawnerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.ProjectileSpawnerEntityData Data => data as FrostySdk.Ebx.ProjectileSpawnerEntityData;
+		public new dynamic Data => data;
 
-		public ProjectileSpawnerEntity(FrostySdk.Ebx.ProjectileSpawnerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ProjectileSpawnerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

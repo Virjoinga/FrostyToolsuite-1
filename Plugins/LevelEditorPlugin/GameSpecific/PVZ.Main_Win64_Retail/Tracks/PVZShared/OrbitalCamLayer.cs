@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OrbitalCamLayerData))]
-	public class OrbitalCamLayer : TransformLayer, IEntityData<FrostySdk.Ebx.OrbitalCamLayerData>
+	[EntityBinding(DataType = "OrbitalCamLayerData")]
+	public class OrbitalCamLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.OrbitalCamLayerData Data => data as FrostySdk.Ebx.OrbitalCamLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "OrbitalCamLayer";
 
-		public OrbitalCamLayer(FrostySdk.Ebx.OrbitalCamLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public OrbitalCamLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

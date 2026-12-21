@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIObjectTagEntityData))]
-	public class UIObjectTagEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.UIObjectTagEntityData>
+	[EntityBinding(DataType = "UIObjectTagEntityData")]
+	public class UIObjectTagEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.UIObjectTagEntityData Data => data as FrostySdk.Ebx.UIObjectTagEntityData;
+		public new dynamic Data => data;
 
-		public UIObjectTagEntity(FrostySdk.Ebx.UIObjectTagEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIObjectTagEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

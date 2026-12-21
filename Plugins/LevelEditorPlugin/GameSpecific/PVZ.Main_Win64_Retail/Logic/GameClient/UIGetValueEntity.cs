@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIGetValueEntityData))]
-	public class UIGetValueEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIGetValueEntityData>
+	[EntityBinding(DataType = "UIGetValueEntityData")]
+	public class UIGetValueEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIGetValueEntityData Data => data as FrostySdk.Ebx.UIGetValueEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIGetValue";
 
-		public UIGetValueEntity(FrostySdk.Ebx.UIGetValueEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIGetValueEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

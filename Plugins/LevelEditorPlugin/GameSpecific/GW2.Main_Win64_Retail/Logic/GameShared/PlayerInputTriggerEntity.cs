@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerInputTriggerEntityData))]
-	public class PlayerInputTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayerInputTriggerEntityData>
+	[EntityBinding(DataType = "PlayerInputTriggerEntityData")]
+	public class PlayerInputTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayerInputTriggerEntityData Data => data as FrostySdk.Ebx.PlayerInputTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayerInputTrigger";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PlayerInputTriggerEntity(FrostySdk.Ebx.PlayerInputTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerInputTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

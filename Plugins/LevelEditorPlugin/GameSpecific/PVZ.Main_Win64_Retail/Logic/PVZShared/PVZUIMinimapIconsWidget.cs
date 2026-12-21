@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIMinimapIconsWidgetData))]
-	public class PVZUIMinimapIconsWidget : UIWidgetEntity, IEntityData<FrostySdk.Ebx.PVZUIMinimapIconsWidgetData>
+	[EntityBinding(DataType = "PVZUIMinimapIconsWidgetData")]
+	public class PVZUIMinimapIconsWidget : UIWidgetEntity
 	{
-		public new FrostySdk.Ebx.PVZUIMinimapIconsWidgetData Data => data as FrostySdk.Ebx.PVZUIMinimapIconsWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIMinimapIconsWidget";
 
-		public PVZUIMinimapIconsWidget(FrostySdk.Ebx.PVZUIMinimapIconsWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIMinimapIconsWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

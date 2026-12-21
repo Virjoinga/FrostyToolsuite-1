@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIProgressionInfoEntityData))]
-	public class UIProgressionInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIProgressionInfoEntityData>
+	[EntityBinding(DataType = "UIProgressionInfoEntityData")]
+	public class UIProgressionInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIProgressionInfoEntityData Data => data as FrostySdk.Ebx.UIProgressionInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIProgressionInfo";
 
-		public UIProgressionInfoEntity(FrostySdk.Ebx.UIProgressionInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIProgressionInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

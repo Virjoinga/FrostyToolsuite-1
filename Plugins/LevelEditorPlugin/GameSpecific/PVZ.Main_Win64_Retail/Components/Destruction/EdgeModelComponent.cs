@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EdgeModelComponentData))]
-	public class EdgeModelComponent : DestructionEdgeModelComponent, IEntityData<FrostySdk.Ebx.EdgeModelComponentData>
+	[EntityBinding(DataType = "EdgeModelComponentData")]
+	public class EdgeModelComponent : DestructionEdgeModelComponent
 	{
-		public new FrostySdk.Ebx.EdgeModelComponentData Data => data as FrostySdk.Ebx.EdgeModelComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EdgeModelComponent";
 
-		public EdgeModelComponent(FrostySdk.Ebx.EdgeModelComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public EdgeModelComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

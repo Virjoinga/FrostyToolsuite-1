@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZArtilleryStrikeGrenadeEntityData))]
-	public class PVZArtilleryStrikeGrenadeEntity : GrenadeEntity, IEntityData<FrostySdk.Ebx.PVZArtilleryStrikeGrenadeEntityData>
+	[EntityBinding(DataType = "PVZArtilleryStrikeGrenadeEntityData")]
+	public class PVZArtilleryStrikeGrenadeEntity : GrenadeEntity
 	{
-		public new FrostySdk.Ebx.PVZArtilleryStrikeGrenadeEntityData Data => data as FrostySdk.Ebx.PVZArtilleryStrikeGrenadeEntityData;
+		public new dynamic Data => data;
 
-		public PVZArtilleryStrikeGrenadeEntity(FrostySdk.Ebx.PVZArtilleryStrikeGrenadeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZArtilleryStrikeGrenadeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

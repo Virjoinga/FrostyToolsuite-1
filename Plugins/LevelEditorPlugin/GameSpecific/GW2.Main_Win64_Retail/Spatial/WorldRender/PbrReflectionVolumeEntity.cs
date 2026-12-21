@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PbrReflectionVolumeEntityData))]
-	public class PbrReflectionVolumeEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PbrReflectionVolumeEntityData>
+	[EntityBinding(DataType = "PbrReflectionVolumeEntityData")]
+	public class PbrReflectionVolumeEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PbrReflectionVolumeEntityData Data => data as FrostySdk.Ebx.PbrReflectionVolumeEntityData;
+		public new dynamic Data => data;
 
-		public PbrReflectionVolumeEntity(FrostySdk.Ebx.PbrReflectionVolumeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PbrReflectionVolumeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

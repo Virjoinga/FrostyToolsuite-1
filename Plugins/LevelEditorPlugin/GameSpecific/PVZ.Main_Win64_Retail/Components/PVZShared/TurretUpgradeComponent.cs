@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TurretUpgradeComponentData))]
-	public class TurretUpgradeComponent : GameComponent, IEntityData<FrostySdk.Ebx.TurretUpgradeComponentData>
+	[EntityBinding(DataType = "TurretUpgradeComponentData")]
+	public class TurretUpgradeComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.TurretUpgradeComponentData Data => data as FrostySdk.Ebx.TurretUpgradeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TurretUpgradeComponent";
 
-		public TurretUpgradeComponent(FrostySdk.Ebx.TurretUpgradeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public TurretUpgradeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

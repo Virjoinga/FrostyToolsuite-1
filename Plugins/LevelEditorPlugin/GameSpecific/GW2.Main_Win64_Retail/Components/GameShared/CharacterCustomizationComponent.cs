@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CharacterCustomizationComponentData))]
-	public class CharacterCustomizationComponent : GameComponent, IEntityData<FrostySdk.Ebx.CharacterCustomizationComponentData>
+	[EntityBinding(DataType = "CharacterCustomizationComponentData")]
+	public class CharacterCustomizationComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.CharacterCustomizationComponentData Data => data as FrostySdk.Ebx.CharacterCustomizationComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CharacterCustomizationComponent";
 
-		public CharacterCustomizationComponent(FrostySdk.Ebx.CharacterCustomizationComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public CharacterCustomizationComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

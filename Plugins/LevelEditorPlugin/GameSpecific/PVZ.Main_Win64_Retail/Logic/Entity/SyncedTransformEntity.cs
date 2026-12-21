@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SyncedTransformEntityData))]
-	public class SyncedTransformEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SyncedTransformEntityData>
+	[EntityBinding(DataType = "SyncedTransformEntityData")]
+	public class SyncedTransformEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SyncedTransformEntityData Data => data as FrostySdk.Ebx.SyncedTransformEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SyncedTransform";
 
-		public SyncedTransformEntity(FrostySdk.Ebx.SyncedTransformEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SyncedTransformEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIObjectTagWidgetData))]
-	public class UIObjectTagWidget : PVZUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIObjectTagWidgetData>
+	[EntityBinding(DataType = "UIObjectTagWidgetData")]
+	public class UIObjectTagWidget : PVZUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIObjectTagWidgetData Data => data as FrostySdk.Ebx.UIObjectTagWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIObjectTagWidget";
 
-		public UIObjectTagWidget(FrostySdk.Ebx.UIObjectTagWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIObjectTagWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

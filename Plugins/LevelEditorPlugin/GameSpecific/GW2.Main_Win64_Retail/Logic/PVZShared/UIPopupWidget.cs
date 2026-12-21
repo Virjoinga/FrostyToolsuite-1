@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPopupWidgetData))]
-	public class UIPopupWidget : PVZUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIPopupWidgetData>
+	[EntityBinding(DataType = "UIPopupWidgetData")]
+	public class UIPopupWidget : PVZUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIPopupWidgetData Data => data as FrostySdk.Ebx.UIPopupWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPopupWidget";
 
-		public UIPopupWidget(FrostySdk.Ebx.UIPopupWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPopupWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

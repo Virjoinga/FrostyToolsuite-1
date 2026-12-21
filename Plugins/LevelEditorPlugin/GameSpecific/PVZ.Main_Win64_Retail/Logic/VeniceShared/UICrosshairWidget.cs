@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICrosshairWidgetData))]
-	public class UICrosshairWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICrosshairWidgetData>
+	[EntityBinding(DataType = "UICrosshairWidgetData")]
+	public class UICrosshairWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICrosshairWidgetData Data => data as FrostySdk.Ebx.UICrosshairWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICrosshairWidget";
 
-		public UICrosshairWidget(FrostySdk.Ebx.UICrosshairWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICrosshairWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

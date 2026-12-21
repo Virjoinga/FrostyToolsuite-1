@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LaserPVZCharacterWeaponData))]
-	public class LaserPVZCharacterWeapon : PVZCharacterWeapon, IEntityData<FrostySdk.Ebx.LaserPVZCharacterWeaponData>
+	[EntityBinding(DataType = "LaserPVZCharacterWeaponData")]
+	public class LaserPVZCharacterWeapon : PVZCharacterWeapon
 	{
-		public new FrostySdk.Ebx.LaserPVZCharacterWeaponData Data => data as FrostySdk.Ebx.LaserPVZCharacterWeaponData;
+		public new dynamic Data => data;
 
-		public LaserPVZCharacterWeapon(FrostySdk.Ebx.LaserPVZCharacterWeaponData inData, Entity inParent)
-			: base(inData, inParent)
+		public LaserPVZCharacterWeapon(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

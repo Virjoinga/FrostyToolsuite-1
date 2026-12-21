@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIStickerBookCostumeWidgetData))]
-	public class UIStickerBookCostumeWidget : PVZUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIStickerBookCostumeWidgetData>
+	[EntityBinding(DataType = "UIStickerBookCostumeWidgetData")]
+	public class UIStickerBookCostumeWidget : PVZUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIStickerBookCostumeWidgetData Data => data as FrostySdk.Ebx.UIStickerBookCostumeWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIStickerBookCostumeWidget";
 
-		public UIStickerBookCostumeWidget(FrostySdk.Ebx.UIStickerBookCostumeWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIStickerBookCostumeWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

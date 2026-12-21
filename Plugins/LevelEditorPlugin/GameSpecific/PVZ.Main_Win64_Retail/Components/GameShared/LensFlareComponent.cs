@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LensFlareComponentData))]
-	public class LensFlareComponent : GameComponent, IEntityData<FrostySdk.Ebx.LensFlareComponentData>
+	[EntityBinding(DataType = "LensFlareComponentData")]
+	public class LensFlareComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.LensFlareComponentData Data => data as FrostySdk.Ebx.LensFlareComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LensFlareComponent";
 
-		public LensFlareComponent(FrostySdk.Ebx.LensFlareComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public LensFlareComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

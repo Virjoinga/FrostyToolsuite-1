@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -38,7 +39,7 @@ namespace LevelEditorPlugin.Controls
             //if (double.IsInfinity(width) || double.IsNaN(width) || double.IsInfinity(height) || double.IsNaN(height))
             //    return;
 
-            //FrostySdk.Ebx.CurveData curveData = TrackData as FrostySdk.Ebx.CurveData;
+            //dynamic curveData = EbxHelper.As(TrackData, "CurveData");
             //if (curveData == null)
             //    return;
 
@@ -48,10 +49,10 @@ namespace LevelEditorPlugin.Controls
             //drawingContext.DrawLine(linePen, new Point(0, height), new Point(width, height));
             //drawingContext.PushClip(new RectangleGeometry(new Rect(1, 1, width - 2, height - 2)));
 
-            //if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Zero || curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_One)
+            //if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Zero") || curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_One"))
             //{
             //    double y = height - 10;
-            //    if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_One)
+            //    if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_One"))
             //    {
             //        y = 0;
             //    }
@@ -98,7 +99,7 @@ namespace LevelEditorPlugin.Controls
         {
         }
 
-        //private void UpdateValues(FrostySdk.Ebx.CurveData newData)
+        //private void UpdateValues(dynamic newData)
         //{
         //    minValue = 0.0f;
         //    maxValue = 0.0f;
@@ -157,7 +158,7 @@ namespace LevelEditorPlugin.Controls
         //private static void OnItemsSourceChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
         //{
         //    var editor = o as TrackEditorBase;
-        //    editor.UpdateValues(e.NewValue as FrostySdk.Ebx.CurveData);
+        //    editor.UpdateValues(EbxHelper.As(e.NewValue, "CurveData"));
         //}
 
         protected override void OnInitialized(EventArgs e)

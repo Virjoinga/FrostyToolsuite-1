@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BoneCollisionComponentData))]
-	public class BoneCollisionComponent : GameComponent, IEntityData<FrostySdk.Ebx.BoneCollisionComponentData>
+	[EntityBinding(DataType = "BoneCollisionComponentData")]
+	public class BoneCollisionComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.BoneCollisionComponentData Data => data as FrostySdk.Ebx.BoneCollisionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BoneCollisionComponent";
 
-		public BoneCollisionComponent(FrostySdk.Ebx.BoneCollisionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BoneCollisionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

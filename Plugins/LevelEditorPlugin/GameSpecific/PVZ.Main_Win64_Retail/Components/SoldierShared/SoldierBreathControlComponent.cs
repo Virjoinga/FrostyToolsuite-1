@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoldierBreathControlComponentData))]
-	public class SoldierBreathControlComponent : GameComponent, IEntityData<FrostySdk.Ebx.SoldierBreathControlComponentData>
+	[EntityBinding(DataType = "SoldierBreathControlComponentData")]
+	public class SoldierBreathControlComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SoldierBreathControlComponentData Data => data as FrostySdk.Ebx.SoldierBreathControlComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoldierBreathControlComponent";
 
-		public SoldierBreathControlComponent(FrostySdk.Ebx.SoldierBreathControlComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoldierBreathControlComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIUnlockAssetObjectiveEntityData))]
-	public class UIUnlockAssetObjectiveEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIUnlockAssetObjectiveEntityData>
+	[EntityBinding(DataType = "UIUnlockAssetObjectiveEntityData")]
+	public class UIUnlockAssetObjectiveEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIUnlockAssetObjectiveEntityData Data => data as FrostySdk.Ebx.UIUnlockAssetObjectiveEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIUnlockAssetObjective";
 
-		public UIUnlockAssetObjectiveEntity(FrostySdk.Ebx.UIUnlockAssetObjectiveEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIUnlockAssetObjectiveEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

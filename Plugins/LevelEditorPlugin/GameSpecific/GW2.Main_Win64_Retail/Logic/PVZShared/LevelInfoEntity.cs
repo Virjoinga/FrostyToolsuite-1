@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LevelInfoEntityData))]
-	public class LevelInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.LevelInfoEntityData>
+	[EntityBinding(DataType = "LevelInfoEntityData")]
+	public class LevelInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.LevelInfoEntityData Data => data as FrostySdk.Ebx.LevelInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LevelInfo";
 
-		public LevelInfoEntity(FrostySdk.Ebx.LevelInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LevelInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

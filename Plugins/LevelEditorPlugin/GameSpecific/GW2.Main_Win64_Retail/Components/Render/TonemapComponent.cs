@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TonemapComponentData))]
-	public class TonemapComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.TonemapComponentData>
+	[EntityBinding(DataType = "TonemapComponentData")]
+	public class TonemapComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.TonemapComponentData Data => data as FrostySdk.Ebx.TonemapComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TonemapComponent";
 
-		public TonemapComponent(FrostySdk.Ebx.TonemapComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public TonemapComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

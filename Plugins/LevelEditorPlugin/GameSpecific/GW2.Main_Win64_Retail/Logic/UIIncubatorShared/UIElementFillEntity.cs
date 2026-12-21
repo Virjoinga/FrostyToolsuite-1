@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIElementFillEntityData))]
-	public class UIElementFillEntity : UIElementEntity, IEntityData<FrostySdk.Ebx.UIElementFillEntityData>
+	[EntityBinding(DataType = "UIElementFillEntityData")]
+	public class UIElementFillEntity : UIElementEntity
 	{
-		public new FrostySdk.Ebx.UIElementFillEntityData Data => data as FrostySdk.Ebx.UIElementFillEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIElementFill";
 
-		public UIElementFillEntity(FrostySdk.Ebx.UIElementFillEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIElementFillEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsSignalTriggerComponentData))]
-	public class ModsSignalTriggerComponent : ImpartOnProjectileComponent, IEntityData<FrostySdk.Ebx.ModsSignalTriggerComponentData>
+	[EntityBinding(DataType = "ModsSignalTriggerComponentData")]
+	public class ModsSignalTriggerComponent : ImpartOnProjectileComponent
 	{
-		public new FrostySdk.Ebx.ModsSignalTriggerComponentData Data => data as FrostySdk.Ebx.ModsSignalTriggerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsSignalTriggerComponent";
 
-		public ModsSignalTriggerComponent(FrostySdk.Ebx.ModsSignalTriggerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsSignalTriggerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

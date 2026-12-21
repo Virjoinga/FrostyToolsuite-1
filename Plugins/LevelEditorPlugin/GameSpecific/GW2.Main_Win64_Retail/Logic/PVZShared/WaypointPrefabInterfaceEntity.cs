@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaypointPrefabInterfaceEntityData))]
-	public class WaypointPrefabInterfaceEntity : LogicEntity, IEntityData<FrostySdk.Ebx.WaypointPrefabInterfaceEntityData>
+	[EntityBinding(DataType = "WaypointPrefabInterfaceEntityData")]
+	public class WaypointPrefabInterfaceEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.WaypointPrefabInterfaceEntityData Data => data as FrostySdk.Ebx.WaypointPrefabInterfaceEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WaypointPrefabInterface";
 
-		public WaypointPrefabInterfaceEntity(FrostySdk.Ebx.WaypointPrefabInterfaceEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaypointPrefabInterfaceEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

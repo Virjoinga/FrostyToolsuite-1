@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectInt64EntityData))]
-	public class SelectInt64Entity : SelectPropertyEntity, IEntityData<FrostySdk.Ebx.SelectInt64EntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "SelectInt64EntityData")]
+	public class SelectInt64Entity : SelectPropertyEntity
 	{
-		public new FrostySdk.Ebx.SelectInt64EntityData Data => data as FrostySdk.Ebx.SelectInt64EntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SelectInt64";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SelectInt64Entity(FrostySdk.Ebx.SelectInt64EntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SelectInt64Entity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

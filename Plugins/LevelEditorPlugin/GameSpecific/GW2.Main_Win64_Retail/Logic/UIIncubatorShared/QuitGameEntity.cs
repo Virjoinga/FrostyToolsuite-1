@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.QuitGameEntityData))]
-	public class QuitGameEntity : LogicEntity, IEntityData<FrostySdk.Ebx.QuitGameEntityData>
+	[EntityBinding(DataType = "QuitGameEntityData")]
+	public class QuitGameEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.QuitGameEntityData Data => data as FrostySdk.Ebx.QuitGameEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "QuitGame";
 
-		public QuitGameEntity(FrostySdk.Ebx.QuitGameEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public QuitGameEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

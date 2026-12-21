@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PropertyCastEntityData))]
-	public class PropertyCastEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PropertyCastEntityData>
+	[EntityBinding(DataType = "PropertyCastEntityData")]
+	public class PropertyCastEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PropertyCastEntityData Data => data as FrostySdk.Ebx.PropertyCastEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PropertyCast";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PropertyCastEntity(FrostySdk.Ebx.PropertyCastEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PropertyCastEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

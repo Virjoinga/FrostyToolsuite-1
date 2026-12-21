@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSkeletonInputEntityData))]
-	public class PVZSkeletonInputEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZSkeletonInputEntityData>
+	[EntityBinding(DataType = "PVZSkeletonInputEntityData")]
+	public class PVZSkeletonInputEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZSkeletonInputEntityData Data => data as FrostySdk.Ebx.PVZSkeletonInputEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSkeletonInput";
 
-		public PVZSkeletonInputEntity(FrostySdk.Ebx.PVZSkeletonInputEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSkeletonInputEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

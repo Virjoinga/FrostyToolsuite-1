@@ -1,21 +1,21 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.DetachedSubWorldData))]
-    public class DetachedSubWorld : SubWorld, IAssetData<FrostySdk.Ebx.DetachedSubWorldData>
+    [ExcludeGames(GW1 = true, GW2 = true)]
+    [AssetBinding(DataType = "DetachedSubWorldData")]
+    public class DetachedSubWorld : SubWorld
     {
-        public new FrostySdk.Ebx.DetachedSubWorldData Data => data as FrostySdk.Ebx.DetachedSubWorldData;
+        public new dynamic Data => data;
 
-        public DetachedSubWorld(Guid fileGuid, FrostySdk.Ebx.DetachedSubWorldData inData)
-            : base(fileGuid, inData)
+        public DetachedSubWorld(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }
 }
-#endif

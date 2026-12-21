@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ZoneVectorShapeData))]
-	public class ZoneVectorShape : VectorShape, IEntityData<FrostySdk.Ebx.ZoneVectorShapeData>
+	[EntityBinding(DataType = "ZoneVectorShapeData")]
+	public class ZoneVectorShape : VectorShape
 	{
-		public new FrostySdk.Ebx.ZoneVectorShapeData Data => data as FrostySdk.Ebx.ZoneVectorShapeData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ZoneVectorShape";
 
-		public ZoneVectorShape(FrostySdk.Ebx.ZoneVectorShapeData inData, Entity inParent)
-			: base(inData, inParent)
+		public ZoneVectorShape(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

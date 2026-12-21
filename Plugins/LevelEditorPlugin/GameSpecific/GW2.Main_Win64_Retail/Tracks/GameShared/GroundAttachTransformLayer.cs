@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GroundAttachTransformLayerData))]
-	public class GroundAttachTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.GroundAttachTransformLayerData>
+	[EntityBinding(DataType = "GroundAttachTransformLayerData")]
+	public class GroundAttachTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.GroundAttachTransformLayerData Data => data as FrostySdk.Ebx.GroundAttachTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GroundAttachTransformLayer";
 
-		public GroundAttachTransformLayer(FrostySdk.Ebx.GroundAttachTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public GroundAttachTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

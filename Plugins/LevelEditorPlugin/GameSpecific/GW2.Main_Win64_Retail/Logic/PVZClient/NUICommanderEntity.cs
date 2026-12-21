@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.NUICommanderEntityData))]
-	public class NUICommanderEntity : LogicEntity, IEntityData<FrostySdk.Ebx.NUICommanderEntityData>
+	[EntityBinding(DataType = "NUICommanderEntityData")]
+	public class NUICommanderEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.NUICommanderEntityData Data => data as FrostySdk.Ebx.NUICommanderEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "NUICommander";
 
-		public NUICommanderEntity(FrostySdk.Ebx.NUICommanderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public NUICommanderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

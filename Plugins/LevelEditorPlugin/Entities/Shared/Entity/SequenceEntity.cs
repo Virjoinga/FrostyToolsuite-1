@@ -1,3 +1,4 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
@@ -5,20 +6,19 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using FrostySdk.Ebx;
-using LinearTransform = FrostySdk.Ebx.LinearTransform;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SequenceEntityData))]
-	public class SequenceEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SequenceEntityData>
+	[EntityBinding(DataType = "SequenceEntityData")]
+	public class SequenceEntity : LogicEntity
 	{
 		protected readonly int Event_Start = Frosty.Hash.Fnv1.HashString("Start");
 		protected readonly int Event_Stop = Frosty.Hash.Fnv1.HashString("Stop");
 		protected readonly int Event_OnFinished = Frosty.Hash.Fnv1.HashString("OnFinished");
 
-		public new FrostySdk.Ebx.SequenceEntityData Data => data as FrostySdk.Ebx.SequenceEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Sequence";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
 			get
@@ -27,7 +27,7 @@ namespace LevelEditorPlugin.Entities
 				outEvents.Add(new ConnectionDesc("Start", Direction.In));
 				outEvents.Add(new ConnectionDesc("Stop", Direction.In));
 				outEvents.Add(new ConnectionDesc("OnFinished", Direction.Out));
-				foreach (SequenceEventData sequenceEvent in Data.Events)
+				foreach (dynamic sequenceEvent in Data.Events)
 				{
 					string name = sequenceEvent.Event.Name;
 					if (outEvents.Find(e => e.Name.Equals(name)).Name != name)
@@ -45,7 +45,7 @@ namespace LevelEditorPlugin.Entities
 				List<ConnectionDesc> outProperties = new List<ConnectionDesc>();
 				foreach (PointerRef trackRef in Data.PropertyTracks)
 				{
-					PropertyTrackData track = trackRef.GetObjectAs<FrostySdk.Ebx.PropertyTrackData>();
+					dynamic track = LevelEditorPlugin.Editors.Utils.GetObjectAs(trackRef, "PropertyTrackData");
 					if (track != null)
 					{
 						outProperties.Add(new ConnectionDesc(FrostySdk.Utils.GetString(track.Id), Direction.Out));
@@ -66,8 +66,8 @@ namespace LevelEditorPlugin.Entities
 		protected Stopwatch timer;
 		protected long prevTime;
 
-		public SequenceEntity(FrostySdk.Ebx.SequenceEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SequenceEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			startEvent = new Event<InputEvent>(this, Event_Start);
@@ -110,7 +110,7 @@ namespace LevelEditorPlugin.Entities
 				long elapsedTime = timer.ElapsedMilliseconds;
 				foreach (PointerRef trackRef in Data.PropertyTracks)
 				{
-					PropertyTrackData track = trackRef.GetObjectAs<FrostySdk.Ebx.PropertyTrackData>();
+					dynamic track = LevelEditorPlugin.Editors.Utils.GetObjectAs(trackRef, "PropertyTrackData");
 					int index = -1;
 
 					for (int i = 0; i < track.Times.Count; i++)
@@ -121,9 +121,9 @@ namespace LevelEditorPlugin.Entities
 						}
 					}
 
-					if (track is FrostySdk.Ebx.FloatPropertyTrackData)
+					if (EbxHelper.Is(track, "FloatPropertyTrackData"))
 					{
-						FloatPropertyTrackData floatTrack = track as FrostySdk.Ebx.FloatPropertyTrackData;
+						dynamic floatTrack = EbxHelper.As(track, "FloatPropertyTrackData");
 						float currentValue = 0.0f;
 
 						if (index + 1 >= track.Times.Count)
@@ -158,10 +158,10 @@ namespace LevelEditorPlugin.Entities
 
 						outputProperties[track.Id].Value = currentValue;
 					}
-					else if (track is FrostySdk.Ebx.TransformPropertyTrackData)
+					else if (EbxHelper.Is(track, "TransformPropertyTrackData"))
 					{
-						TransformPropertyTrackData transformTrack = track as FrostySdk.Ebx.TransformPropertyTrackData;
-						LinearTransform currentValue = new LinearTransform();
+						dynamic transformTrack = EbxHelper.As(track, "TransformPropertyTrackData");
+						dynamic currentValue = EbxHelper.Create("LinearTransform");
 
 						if (index + 1 >= track.Times.Count)
 						{
@@ -185,8 +185,8 @@ namespace LevelEditorPlugin.Entities
 						}
 						else
 						{
-							LinearTransform prevValue = transformTrack.Values[index];
-							LinearTransform nextValue = transformTrack.Values[index + 1];
+							dynamic prevValue = transformTrack.Values[index];
+							dynamic nextValue = transformTrack.Values[index + 1];
 							float prevTime = track.Times[index];
 							float nextTime = track.Times[index + 1];
 
@@ -205,7 +205,7 @@ namespace LevelEditorPlugin.Entities
 					}
 				}
 
-				foreach (SequenceEventData sequenceEvent in Data.Events)
+				foreach (dynamic sequenceEvent in Data.Events)
 				{
 					if (prevTime < sequenceEvent.Time && elapsedTime >= sequenceEvent.Time)
 					{
@@ -230,21 +230,21 @@ namespace LevelEditorPlugin.Entities
 			outputProperties.Clear();
 			foreach (PointerRef trackRef in Data.PropertyTracks)
 			{
-				PropertyTrackData track = trackRef.GetObjectAs<FrostySdk.Ebx.PropertyTrackData>();
-				if (track is FrostySdk.Ebx.FloatPropertyTrackData)
+				dynamic track = LevelEditorPlugin.Editors.Utils.GetObjectAs(trackRef, "PropertyTrackData");
+				if (EbxHelper.Is(track, "FloatPropertyTrackData"))
 				{
 					Property<float> propTrack = new Property<float>(this, track.Id);
 					outputProperties.Add(track.Id, propTrack);
 				}
-				else if (track is FrostySdk.Ebx.TransformPropertyTrackData)
+				else if (EbxHelper.Is(track, "TransformPropertyTrackData"))
 				{
-					Property<LinearTransform> propTrack = new Property<LinearTransform>(this, track.Id);
+					Property<dynamic> propTrack = new Property<dynamic>(this, track.Id).WithEbxType("LinearTransform");
 					outputProperties.Add(track.Id, propTrack);
 				}
 			}
 
 			outputEvents.Clear();
-			foreach (SequenceEventData sequenceEvent in Data.Events)
+			foreach (dynamic sequenceEvent in Data.Events)
 			{
 				if (!outputEvents.ContainsKey(sequenceEvent.Event.Id))
 				{

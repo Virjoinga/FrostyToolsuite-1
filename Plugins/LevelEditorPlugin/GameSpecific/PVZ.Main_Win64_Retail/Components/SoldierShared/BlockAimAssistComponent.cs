@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BlockAimAssistComponentData))]
-	public class BlockAimAssistComponent : GameComponent, IEntityData<FrostySdk.Ebx.BlockAimAssistComponentData>
+	[EntityBinding(DataType = "BlockAimAssistComponentData")]
+	public class BlockAimAssistComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.BlockAimAssistComponentData Data => data as FrostySdk.Ebx.BlockAimAssistComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BlockAimAssistComponent";
 
-		public BlockAimAssistComponent(FrostySdk.Ebx.BlockAimAssistComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BlockAimAssistComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

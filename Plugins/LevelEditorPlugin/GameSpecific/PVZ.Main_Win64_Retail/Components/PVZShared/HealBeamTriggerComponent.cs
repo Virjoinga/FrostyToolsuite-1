@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.HealBeamTriggerComponentData))]
-	public class HealBeamTriggerComponent : GameComponent, IEntityData<FrostySdk.Ebx.HealBeamTriggerComponentData>
+	[EntityBinding(DataType = "HealBeamTriggerComponentData")]
+	public class HealBeamTriggerComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.HealBeamTriggerComponentData Data => data as FrostySdk.Ebx.HealBeamTriggerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "HealBeamTriggerComponent";
 
-		public HealBeamTriggerComponent(FrostySdk.Ebx.HealBeamTriggerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public HealBeamTriggerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

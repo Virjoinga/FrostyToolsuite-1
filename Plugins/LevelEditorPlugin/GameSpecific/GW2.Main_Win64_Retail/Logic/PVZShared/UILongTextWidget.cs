@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILongTextWidgetData))]
-	public class UILongTextWidget : PVZUIWidgetEntity, IEntityData<FrostySdk.Ebx.UILongTextWidgetData>
+	[EntityBinding(DataType = "UILongTextWidgetData")]
+	public class UILongTextWidget : PVZUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UILongTextWidgetData Data => data as FrostySdk.Ebx.UILongTextWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILongTextWidget";
 
-		public UILongTextWidget(FrostySdk.Ebx.UILongTextWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILongTextWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

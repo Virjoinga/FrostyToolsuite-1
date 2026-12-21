@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIWeaponSelectorSlotDisplayData))]
-	public class UIWeaponSelectorSlotDisplay : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIWeaponSelectorSlotDisplayData>
+	[EntityBinding(DataType = "UIWeaponSelectorSlotDisplayData")]
+	public class UIWeaponSelectorSlotDisplay : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIWeaponSelectorSlotDisplayData Data => data as FrostySdk.Ebx.UIWeaponSelectorSlotDisplayData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIWeaponSelectorSlotDisplay";
 
-		public UIWeaponSelectorSlotDisplay(FrostySdk.Ebx.UIWeaponSelectorSlotDisplayData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIWeaponSelectorSlotDisplay(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

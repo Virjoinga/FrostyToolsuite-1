@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LookAtTriggerEntityData))]
-	public class LookAtTriggerEntity : CharacterLookAtTriggerEntity, IEntityData<FrostySdk.Ebx.LookAtTriggerEntityData>
+	[EntityBinding(DataType = "LookAtTriggerEntityData")]
+	public class LookAtTriggerEntity : CharacterLookAtTriggerEntity
 	{
-		public new FrostySdk.Ebx.LookAtTriggerEntityData Data => data as FrostySdk.Ebx.LookAtTriggerEntityData;
+		public new dynamic Data => data;
 
-		public LookAtTriggerEntity(FrostySdk.Ebx.LookAtTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LookAtTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

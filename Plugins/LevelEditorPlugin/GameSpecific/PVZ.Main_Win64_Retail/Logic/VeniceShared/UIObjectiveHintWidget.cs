@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIObjectiveHintWidgetData))]
-	public class UIObjectiveHintWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIObjectiveHintWidgetData>
+	[EntityBinding(DataType = "UIObjectiveHintWidgetData")]
+	public class UIObjectiveHintWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIObjectiveHintWidgetData Data => data as FrostySdk.Ebx.UIObjectiveHintWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIObjectiveHintWidget";
 
-		public UIObjectiveHintWidget(FrostySdk.Ebx.UIObjectiveHintWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIObjectiveHintWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

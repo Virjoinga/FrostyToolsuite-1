@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientThirdPartyPromotionsEntityData))]
-	public class ClientThirdPartyPromotionsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientThirdPartyPromotionsEntityData>
+	[EntityBinding(DataType = "ClientThirdPartyPromotionsEntityData")]
+	public class ClientThirdPartyPromotionsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientThirdPartyPromotionsEntityData Data => data as FrostySdk.Ebx.ClientThirdPartyPromotionsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientThirdPartyPromotions";
 
-		public ClientThirdPartyPromotionsEntity(FrostySdk.Ebx.ClientThirdPartyPromotionsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientThirdPartyPromotionsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

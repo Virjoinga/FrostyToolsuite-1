@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Editors;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Editors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,20 +37,19 @@ namespace LevelEditorPlugin.Controls.TrackEditors
             maxValue = float.MinValue;
 
             FloatTrack trackData = DataContext as Entities.FloatTrack;
-            CurveData curveData = trackData.Data.CurveData.GetObjectAs<FrostySdk.Ebx.CurveData>();
+            dynamic curveData = LevelEditorPlugin.Editors.Utils.GetObjectAs(trackData.Data.CurveData, "CurveData");
 
-            if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear || curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+            if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear") || curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear"))
             {
                 minValue = 0;
                 maxValue = 1;
             }
-#if !GW1
-            else if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+            else if (!GameProfile.IsGW1 && (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear")))
             {
                 minValue = curveData.Value[0] - (curveData.Value[0] * 0.5f);
                 maxValue = curveData.Value[0] + (curveData.Value[0] * 0.5f);
             }
-            else
+            else if (!GameProfile.IsGW1)
             {
                 for (int i = 0; i < curveData.Value.Count; i++)
                 {
@@ -58,7 +58,7 @@ namespace LevelEditorPlugin.Controls.TrackEditors
                     maxValue = (value > maxValue) ? value : maxValue;
                     minValue = (value < minValue) ? value : minValue;
 
-                    if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Complex)
+                    if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Complex"))
                     {
                         float itx = curveData.InTanX[i];
                         float ity = curveData.InTanY[i];
@@ -78,7 +78,6 @@ namespace LevelEditorPlugin.Controls.TrackEditors
                     }
                 }
             }
-#endif
         }
 
         protected override void OnRender(DrawingContext drawingContext)
@@ -99,7 +98,7 @@ namespace LevelEditorPlugin.Controls.TrackEditors
             if (double.IsInfinity(width) || double.IsNaN(width) || double.IsInfinity(height) || double.IsNaN(height))
                 return;
 
-            FrostySdk.Ebx.CurveData curveData = trackData.Data.CurveData.GetObjectAs<FrostySdk.Ebx.CurveData>();
+            dynamic curveData = LevelEditorPlugin.Editors.Utils.GetObjectAs(trackData.Data.CurveData, "CurveData");
             if (curveData == null)
                 return;
 
@@ -109,14 +108,14 @@ namespace LevelEditorPlugin.Controls.TrackEditors
             drawingContext.PushClip(new RectangleGeometry(new Rect(1, 1, width - 2, height - 2)));
 
             List<Point> points = new List<Point>();
-            if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear || curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear || curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+            if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear") || curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear") || curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear"))
             {
                 double y = height - 10;
-                if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+                if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear"))
                 {
                     y = 0;
                 }
-                else if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+                else if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear"))
                 {
                     y = (height - 10) * 0.5;
                 }
@@ -131,8 +130,7 @@ namespace LevelEditorPlugin.Controls.TrackEditors
                 points.Add(new Point(a.X + 5, a.Y + 5));
                 points.Add(new Point(b.X + 5, b.Y + 5));
             }
-#if !GW1
-            else
+            else if (!GameProfile.IsGW1)
             {
                 for (int i = 0; i < curveData.Time.Count; i++)
                 {
@@ -146,16 +144,15 @@ namespace LevelEditorPlugin.Controls.TrackEditors
                     points.Add(new Point(x + 5, y + 5));
                 }
             }
-#endif
 
-            if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear || curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear || curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear || curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Basic_Linear)
+            if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear") || curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear") || curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear") || curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Basic_Linear"))
             {
                 for (int i = 1; i < points.Count; i++)
                 {
                     drawingContext.DrawLine(trackLinePen, points[i - 1], points[i]);
                 }
             }
-            else if (curveData.CurveType == FrostySdk.Ebx.CurveType.CurveType_Complex)
+            else if (curveData.CurveType == EbxHelper.Enum("CurveType", "CurveType_Complex"))
             {
                 PathGeometry lineGeometry = new PathGeometry();
                 for (int i = 1; i < points.Count; i++)

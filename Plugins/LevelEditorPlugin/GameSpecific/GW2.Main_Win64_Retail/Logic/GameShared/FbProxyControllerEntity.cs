@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FbProxyControllerEntityData))]
-	public class FbProxyControllerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FbProxyControllerEntityData>
+	[EntityBinding(DataType = "FbProxyControllerEntityData")]
+	public class FbProxyControllerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FbProxyControllerEntityData Data => data as FrostySdk.Ebx.FbProxyControllerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FbProxyController";
 
-		public FbProxyControllerEntity(FrostySdk.Ebx.FbProxyControllerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FbProxyControllerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

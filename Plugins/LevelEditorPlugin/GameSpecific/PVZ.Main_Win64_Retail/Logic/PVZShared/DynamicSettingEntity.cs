@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DynamicSettingEntityData))]
-	public class DynamicSettingEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DynamicSettingEntityData>
+	[EntityBinding(DataType = "DynamicSettingEntityData")]
+	public class DynamicSettingEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DynamicSettingEntityData Data => data as FrostySdk.Ebx.DynamicSettingEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DynamicSetting";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public DynamicSettingEntity(FrostySdk.Ebx.DynamicSettingEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DynamicSettingEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

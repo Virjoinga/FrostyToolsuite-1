@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TransactionalTelemetryHookEntityData))]
-	public class TransactionalTelemetryHookEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TransactionalTelemetryHookEntityData>
+	[EntityBinding(DataType = "TransactionalTelemetryHookEntityData")]
+	public class TransactionalTelemetryHookEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TransactionalTelemetryHookEntityData Data => data as FrostySdk.Ebx.TransactionalTelemetryHookEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TransactionalTelemetryHook";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public TransactionalTelemetryHookEntity(FrostySdk.Ebx.TransactionalTelemetryHookEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TransactionalTelemetryHookEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

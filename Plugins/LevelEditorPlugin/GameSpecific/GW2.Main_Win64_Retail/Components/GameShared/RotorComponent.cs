@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RotorComponentData))]
-	public class RotorComponent : GameComponent, IEntityData<FrostySdk.Ebx.RotorComponentData>
+	[EntityBinding(DataType = "RotorComponentData")]
+	public class RotorComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.RotorComponentData Data => data as FrostySdk.Ebx.RotorComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RotorComponent";
 
-		public RotorComponent(FrostySdk.Ebx.RotorComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RotorComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

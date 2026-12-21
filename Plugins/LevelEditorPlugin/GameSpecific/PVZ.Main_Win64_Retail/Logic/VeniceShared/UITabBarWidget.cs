@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITabBarWidgetData))]
-	public class UITabBarWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UITabBarWidgetData>
+	[EntityBinding(DataType = "UITabBarWidgetData")]
+	public class UITabBarWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UITabBarWidgetData Data => data as FrostySdk.Ebx.UITabBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITabBarWidget";
 
-		public UITabBarWidget(FrostySdk.Ebx.UITabBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITabBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

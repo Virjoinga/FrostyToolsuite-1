@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TeamLifeCounterEntityData))]
-	public class TeamLifeCounterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TeamLifeCounterEntityData>
+	[EntityBinding(DataType = "TeamLifeCounterEntityData")]
+	public class TeamLifeCounterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TeamLifeCounterEntityData Data => data as FrostySdk.Ebx.TeamLifeCounterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TeamLifeCounter";
 
-		public TeamLifeCounterEntity(FrostySdk.Ebx.TeamLifeCounterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TeamLifeCounterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

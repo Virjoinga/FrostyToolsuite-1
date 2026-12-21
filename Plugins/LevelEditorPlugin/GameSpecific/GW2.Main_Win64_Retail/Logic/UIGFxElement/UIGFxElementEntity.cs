@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIGFxElementEntityData))]
-	public class UIGFxElementEntity : UIElementEntity, IEntityData<FrostySdk.Ebx.UIGFxElementEntityData>
+	[EntityBinding(DataType = "UIGFxElementEntityData")]
+	public class UIGFxElementEntity : UIElementEntity
 	{
-		public new FrostySdk.Ebx.UIGFxElementEntityData Data => data as FrostySdk.Ebx.UIGFxElementEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIGFxElement";
 
-		public UIGFxElementEntity(FrostySdk.Ebx.UIGFxElementEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIGFxElementEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

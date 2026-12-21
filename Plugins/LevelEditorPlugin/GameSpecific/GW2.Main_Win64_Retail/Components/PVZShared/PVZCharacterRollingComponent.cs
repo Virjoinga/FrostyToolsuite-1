@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterRollingComponentData))]
-	public class PVZCharacterRollingComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZCharacterRollingComponentData>
+	[EntityBinding(DataType = "PVZCharacterRollingComponentData")]
+	public class PVZCharacterRollingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZCharacterRollingComponentData Data => data as FrostySdk.Ebx.PVZCharacterRollingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterRollingComponent";
 
-		public PVZCharacterRollingComponent(FrostySdk.Ebx.PVZCharacterRollingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterRollingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

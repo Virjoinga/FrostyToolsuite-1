@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIMatchmakingEntityData))]
-	public class UIMatchmakingEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIMatchmakingEntityData>
+	[EntityBinding(DataType = "UIMatchmakingEntityData")]
+	public class UIMatchmakingEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIMatchmakingEntityData Data => data as FrostySdk.Ebx.UIMatchmakingEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIMatchmaking";
 
-		public UIMatchmakingEntity(FrostySdk.Ebx.UIMatchmakingEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIMatchmakingEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

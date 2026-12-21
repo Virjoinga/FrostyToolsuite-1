@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZStatQueryEntityData))]
-	public class PVZStatQueryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZStatQueryEntityData>
+	[EntityBinding(DataType = "PVZStatQueryEntityData")]
+	public class PVZStatQueryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZStatQueryEntityData Data => data as FrostySdk.Ebx.PVZStatQueryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZStatQuery";
 
-		public PVZStatQueryEntity(FrostySdk.Ebx.PVZStatQueryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZStatQueryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

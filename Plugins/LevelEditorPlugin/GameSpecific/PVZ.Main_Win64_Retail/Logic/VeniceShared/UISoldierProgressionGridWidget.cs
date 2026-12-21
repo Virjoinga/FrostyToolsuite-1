@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISoldierProgressionGridWidgetData))]
-	public class UISoldierProgressionGridWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISoldierProgressionGridWidgetData>
+	[EntityBinding(DataType = "UISoldierProgressionGridWidgetData")]
+	public class UISoldierProgressionGridWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISoldierProgressionGridWidgetData Data => data as FrostySdk.Ebx.UISoldierProgressionGridWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISoldierProgressionGridWidget";
 
-		public UISoldierProgressionGridWidget(FrostySdk.Ebx.UISoldierProgressionGridWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISoldierProgressionGridWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CharacterEntityRenderComponentData))]
-	public class CharacterEntityRenderComponent : GameComponent, IEntityData<FrostySdk.Ebx.CharacterEntityRenderComponentData>
+	[EntityBinding(DataType = "CharacterEntityRenderComponentData")]
+	public class CharacterEntityRenderComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.CharacterEntityRenderComponentData Data => data as FrostySdk.Ebx.CharacterEntityRenderComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CharacterEntityRenderComponent";
 
-		public CharacterEntityRenderComponent(FrostySdk.Ebx.CharacterEntityRenderComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public CharacterEntityRenderComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

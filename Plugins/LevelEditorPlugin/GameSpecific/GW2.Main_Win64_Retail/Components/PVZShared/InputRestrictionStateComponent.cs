@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.InputRestrictionStateComponentData))]
-	public class InputRestrictionStateComponent : GameComponent, IEntityData<FrostySdk.Ebx.InputRestrictionStateComponentData>
+	[EntityBinding(DataType = "InputRestrictionStateComponentData")]
+	public class InputRestrictionStateComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.InputRestrictionStateComponentData Data => data as FrostySdk.Ebx.InputRestrictionStateComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "InputRestrictionStateComponent";
 
-		public InputRestrictionStateComponent(FrostySdk.Ebx.InputRestrictionStateComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public InputRestrictionStateComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GunshipDeployActionData))]
-	public class GunshipDeployAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.GunshipDeployActionData>
+	[EntityBinding(DataType = "GunshipDeployActionData")]
+	public class GunshipDeployAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.GunshipDeployActionData Data => data as FrostySdk.Ebx.GunshipDeployActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GunshipDeployAction";
 
-		public GunshipDeployAction(FrostySdk.Ebx.GunshipDeployActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public GunshipDeployAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

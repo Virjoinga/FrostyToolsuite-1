@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TicketCounterEntityData))]
-	public class TicketCounterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TicketCounterEntityData>
+	[EntityBinding(DataType = "TicketCounterEntityData")]
+	public class TicketCounterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TicketCounterEntityData Data => data as FrostySdk.Ebx.TicketCounterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TicketCounter";
 
-		public TicketCounterEntity(FrostySdk.Ebx.TicketCounterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TicketCounterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

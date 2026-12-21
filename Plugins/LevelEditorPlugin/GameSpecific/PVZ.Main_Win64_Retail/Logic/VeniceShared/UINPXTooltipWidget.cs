@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UINPXTooltipWidgetData))]
-	public class UINPXTooltipWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UINPXTooltipWidgetData>
+	[EntityBinding(DataType = "UINPXTooltipWidgetData")]
+	public class UINPXTooltipWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UINPXTooltipWidgetData Data => data as FrostySdk.Ebx.UINPXTooltipWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UINPXTooltipWidget";
 
-		public UINPXTooltipWidget(FrostySdk.Ebx.UINPXTooltipWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UINPXTooltipWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

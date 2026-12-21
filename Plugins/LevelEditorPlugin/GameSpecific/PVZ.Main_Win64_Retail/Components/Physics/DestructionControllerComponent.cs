@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DestructionControllerComponentData))]
-	public class DestructionControllerComponent : GameComponent, IEntityData<FrostySdk.Ebx.DestructionControllerComponentData>
+	[EntityBinding(DataType = "DestructionControllerComponentData")]
+	public class DestructionControllerComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.DestructionControllerComponentData Data => data as FrostySdk.Ebx.DestructionControllerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DestructionControllerComponent";
 
-		public DestructionControllerComponent(FrostySdk.Ebx.DestructionControllerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DestructionControllerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

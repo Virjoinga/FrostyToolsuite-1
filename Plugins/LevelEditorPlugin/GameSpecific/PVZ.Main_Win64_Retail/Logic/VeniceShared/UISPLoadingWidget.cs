@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISPLoadingWidgetData))]
-	public class UISPLoadingWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISPLoadingWidgetData>
+	[EntityBinding(DataType = "UISPLoadingWidgetData")]
+	public class UISPLoadingWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISPLoadingWidgetData Data => data as FrostySdk.Ebx.UISPLoadingWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISPLoadingWidget";
 
-		public UISPLoadingWidget(FrostySdk.Ebx.UISPLoadingWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISPLoadingWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

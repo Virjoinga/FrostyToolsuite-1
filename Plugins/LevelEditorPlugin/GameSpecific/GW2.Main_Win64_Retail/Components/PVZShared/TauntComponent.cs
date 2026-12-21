@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TauntComponentData))]
-	public class TauntComponent : GameComponent, IEntityData<FrostySdk.Ebx.TauntComponentData>
+	[EntityBinding(DataType = "TauntComponentData")]
+	public class TauntComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.TauntComponentData Data => data as FrostySdk.Ebx.TauntComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TauntComponent";
 
-		public TauntComponent(FrostySdk.Ebx.TauntComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public TauntComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

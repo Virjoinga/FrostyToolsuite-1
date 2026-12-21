@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ImpartOnProjectileComponentData))]
-	public class ImpartOnProjectileComponent : GameComponent, IEntityData<FrostySdk.Ebx.ImpartOnProjectileComponentData>
+	[EntityBinding(DataType = "ImpartOnProjectileComponentData")]
+	public class ImpartOnProjectileComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.ImpartOnProjectileComponentData Data => data as FrostySdk.Ebx.ImpartOnProjectileComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ImpartOnProjectileComponent";
 
-		public ImpartOnProjectileComponent(FrostySdk.Ebx.ImpartOnProjectileComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ImpartOnProjectileComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

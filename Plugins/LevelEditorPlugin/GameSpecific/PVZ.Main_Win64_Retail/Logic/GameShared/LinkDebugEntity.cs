@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LinkDebugEntityData))]
-	public class LinkDebugEntity : LogicEntity, IEntityData<FrostySdk.Ebx.LinkDebugEntityData>
+	[EntityBinding(DataType = "LinkDebugEntityData")]
+	public class LinkDebugEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.LinkDebugEntityData Data => data as FrostySdk.Ebx.LinkDebugEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LinkDebug";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public LinkDebugEntity(FrostySdk.Ebx.LinkDebugEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LinkDebugEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

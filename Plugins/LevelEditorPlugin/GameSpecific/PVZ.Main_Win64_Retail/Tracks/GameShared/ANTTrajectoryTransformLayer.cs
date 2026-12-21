@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTTrajectoryTransformLayerData))]
-	public class ANTTrajectoryTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.ANTTrajectoryTransformLayerData>
+	[EntityBinding(DataType = "ANTTrajectoryTransformLayerData")]
+	public class ANTTrajectoryTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.ANTTrajectoryTransformLayerData Data => data as FrostySdk.Ebx.ANTTrajectoryTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTTrajectoryTransformLayer";
 
-		public ANTTrajectoryTransformLayer(FrostySdk.Ebx.ANTTrajectoryTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTTrajectoryTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

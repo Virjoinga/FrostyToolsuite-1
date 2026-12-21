@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DofComponentData))]
-	public class DofComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.DofComponentData>
+	[EntityBinding(DataType = "DofComponentData")]
+	public class DofComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.DofComponentData Data => data as FrostySdk.Ebx.DofComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DofComponent";
 
-		public DofComponent(FrostySdk.Ebx.DofComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DofComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

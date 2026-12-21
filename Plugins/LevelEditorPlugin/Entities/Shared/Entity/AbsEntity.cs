@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AbsEntityData))]
-	public class AbsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AbsEntityData>
+	[EntityBinding(DataType = "AbsEntityData")]
+	public class AbsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AbsEntityData Data => data as FrostySdk.Ebx.AbsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Abs";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public AbsEntity(FrostySdk.Ebx.AbsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AbsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.InputMessageTriggerEntityData))]
-	public class InputMessageTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.InputMessageTriggerEntityData>
+	[EntityBinding(DataType = "InputMessageTriggerEntityData")]
+	public class InputMessageTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.InputMessageTriggerEntityData Data => data as FrostySdk.Ebx.InputMessageTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "InputMessageTrigger";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public InputMessageTriggerEntity(FrostySdk.Ebx.InputMessageTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public InputMessageTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

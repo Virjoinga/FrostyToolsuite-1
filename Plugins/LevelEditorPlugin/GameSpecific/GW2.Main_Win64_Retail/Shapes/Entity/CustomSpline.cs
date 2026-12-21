@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CustomSplineData))]
-	public class CustomSpline : VectorShape, IEntityData<FrostySdk.Ebx.CustomSplineData>
+	[EntityBinding(DataType = "CustomSplineData")]
+	public class CustomSpline : VectorShape
 	{
-		public new FrostySdk.Ebx.CustomSplineData Data => data as FrostySdk.Ebx.CustomSplineData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CustomSpline";
 
-		public CustomSpline(FrostySdk.Ebx.CustomSplineData inData, Entity inParent)
-			: base(inData, inParent)
+		public CustomSpline(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

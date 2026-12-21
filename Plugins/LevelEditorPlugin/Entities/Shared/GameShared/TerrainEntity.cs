@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render;
 using LevelEditorPlugin.Render.Proxies;
@@ -14,16 +15,16 @@ using FrostySdk;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.TerrainEntityData))]
-    public class TerrainEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.TerrainEntityData>
+    [EntityBinding(DataType = "TerrainEntityData")]
+    public class TerrainEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.TerrainEntityData Data => data as FrostySdk.Ebx.TerrainEntityData;
+        public new dynamic Data => data;
         public Assets.Terrain Terrain { get; private set; }
         public int PreviewLayerIndex { get; set; }
         public int PreviewHoleIndex { get; set; } = -1;
 
-        public TerrainEntity(FrostySdk.Ebx.TerrainEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public TerrainEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             Terrain = LoadedAssetManager.Instance.LoadAsset<Assets.Terrain>(this, Data.TerrainAsset);
         }

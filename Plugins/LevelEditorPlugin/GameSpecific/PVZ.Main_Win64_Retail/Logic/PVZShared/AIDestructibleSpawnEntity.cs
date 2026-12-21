@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIDestructibleSpawnEntityData))]
-	public class AIDestructibleSpawnEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AIDestructibleSpawnEntityData>
+	[EntityBinding(DataType = "AIDestructibleSpawnEntityData")]
+	public class AIDestructibleSpawnEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AIDestructibleSpawnEntityData Data => data as FrostySdk.Ebx.AIDestructibleSpawnEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIDestructibleSpawn";
 
-		public AIDestructibleSpawnEntity(FrostySdk.Ebx.AIDestructibleSpawnEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIDestructibleSpawnEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

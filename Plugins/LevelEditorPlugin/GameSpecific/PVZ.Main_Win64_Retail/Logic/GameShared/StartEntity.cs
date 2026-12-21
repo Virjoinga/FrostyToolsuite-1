@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StartEntityData))]
-	public class StartEntity : StartPointEntity, IEntityData<FrostySdk.Ebx.StartEntityData>
+	[EntityBinding(DataType = "StartEntityData")]
+	public class StartEntity : StartPointEntity
 	{
-		public new FrostySdk.Ebx.StartEntityData Data => data as FrostySdk.Ebx.StartEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Start";
 
-		public StartEntity(FrostySdk.Ebx.StartEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StartEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

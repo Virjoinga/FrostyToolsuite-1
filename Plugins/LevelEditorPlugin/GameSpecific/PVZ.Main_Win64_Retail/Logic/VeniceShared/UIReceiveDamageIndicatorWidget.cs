@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIReceiveDamageIndicatorWidgetData))]
-	public class UIReceiveDamageIndicatorWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIReceiveDamageIndicatorWidgetData>
+	[EntityBinding(DataType = "UIReceiveDamageIndicatorWidgetData")]
+	public class UIReceiveDamageIndicatorWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIReceiveDamageIndicatorWidgetData Data => data as FrostySdk.Ebx.UIReceiveDamageIndicatorWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIReceiveDamageIndicatorWidget";
 
-		public UIReceiveDamageIndicatorWidget(FrostySdk.Ebx.UIReceiveDamageIndicatorWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIReceiveDamageIndicatorWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

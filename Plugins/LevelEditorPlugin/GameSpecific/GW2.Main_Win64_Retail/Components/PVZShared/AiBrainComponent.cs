@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AiBrainComponentData))]
-	public class AiBrainComponent : BaseAIComponent, IEntityData<FrostySdk.Ebx.AiBrainComponentData>
+	[EntityBinding(DataType = "AiBrainComponentData")]
+	public class AiBrainComponent : BaseAIComponent
 	{
-		public new FrostySdk.Ebx.AiBrainComponentData Data => data as FrostySdk.Ebx.AiBrainComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AiBrainComponent";
 
-		public AiBrainComponent(FrostySdk.Ebx.AiBrainComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AiBrainComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

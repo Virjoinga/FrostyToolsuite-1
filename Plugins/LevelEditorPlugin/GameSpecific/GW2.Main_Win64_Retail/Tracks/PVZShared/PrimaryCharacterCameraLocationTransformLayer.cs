@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PrimaryCharacterCameraLocationTransformLayerData))]
-	public class PrimaryCharacterCameraLocationTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.PrimaryCharacterCameraLocationTransformLayerData>
+	[EntityBinding(DataType = "PrimaryCharacterCameraLocationTransformLayerData")]
+	public class PrimaryCharacterCameraLocationTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.PrimaryCharacterCameraLocationTransformLayerData Data => data as FrostySdk.Ebx.PrimaryCharacterCameraLocationTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PrimaryCharacterCameraLocationTransformLayer";
 
-		public PrimaryCharacterCameraLocationTransformLayer(FrostySdk.Ebx.PrimaryCharacterCameraLocationTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public PrimaryCharacterCameraLocationTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

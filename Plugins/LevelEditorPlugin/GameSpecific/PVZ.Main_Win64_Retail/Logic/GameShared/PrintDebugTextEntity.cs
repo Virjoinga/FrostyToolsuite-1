@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PrintDebugTextEntityData))]
-	public class PrintDebugTextEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PrintDebugTextEntityData>
+	[EntityBinding(DataType = "PrintDebugTextEntityData")]
+	public class PrintDebugTextEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PrintDebugTextEntityData Data => data as FrostySdk.Ebx.PrintDebugTextEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PrintDebugText";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PrintDebugTextEntity(FrostySdk.Ebx.PrintDebugTextEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PrintDebugTextEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

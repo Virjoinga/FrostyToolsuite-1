@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -38,7 +39,7 @@ namespace LevelEditorPlugin.Entities
     {
         string DisplayName { get; }
         string Icon { get; }
-        FrostySdk.Ebx.Realm Realm { get; }
+        dynamic Realm { get; }
         IEnumerable<ConnectionDesc> Links { get; }
         IEnumerable<ConnectionDesc> Events { get; }
         IEnumerable<ConnectionDesc> Properties { get; }
@@ -146,6 +147,7 @@ namespace LevelEditorPlugin.Entities
             get => setOnFrame;
         }
 
+        private Type ebxValueType;
         private ISchematicsType owner;
         private T currentValue;
         private T originalValue;
@@ -211,11 +213,17 @@ namespace LevelEditorPlugin.Entities
             return !tmpA.Equals(tmpB);
         }
 
+        public Property<T> WithEbxType(string typeName)
+        {
+            ebxValueType = EbxHelper.GetType(typeName);
+            return this;
+        }
+
         protected T GetValueOrDefault(T inValue)
         {
             if (inValue == null)
             {
-                Type valueType = typeof(T);
+                Type valueType = ebxValueType ?? typeof(T);
                 EbxClassMetaAttribute attr = valueType.GetCustomAttribute<EbxClassMetaAttribute>();
                 if (attr != null && attr.Type == FrostySdk.IO.EbxFieldType.Struct)
                 {
@@ -500,7 +508,7 @@ namespace LevelEditorPlugin.Entities
 
     public class LogicEntity : Entity, ILogicEntity
     {
-        public FrostySdk.Ebx.GameObjectData Data => data as FrostySdk.Ebx.GameObjectData;
+        public dynamic Data => data;
         public virtual string Icon => "";
         public virtual IEnumerable<ConnectionDesc> Links { get => new List<ConnectionDesc>(); }
         public virtual IEnumerable<ConnectionDesc> Events { get => new List<ConnectionDesc>(); }
@@ -564,8 +572,8 @@ namespace LevelEditorPlugin.Entities
         protected List<ILink> links = new List<ILink>();
         protected int eventToTrigger;
 
-        public LogicEntity(FrostySdk.Ebx.GameObjectData inData, Entity inParent)
-            : base(inData, inParent)
+        public LogicEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             flagsPropertyRealm = (byte)((Data.Flags >> 27) & 0x03);
             flagsEventRealm = (byte)((Data.Flags >> 25) & 0x03);

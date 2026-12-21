@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DestructionCommandEntityData))]
-	public class DestructionCommandEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DestructionCommandEntityData>
+	[EntityBinding(DataType = "DestructionCommandEntityData")]
+	public class DestructionCommandEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DestructionCommandEntityData Data => data as FrostySdk.Ebx.DestructionCommandEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DestructionCommand";
 
-		public DestructionCommandEntity(FrostySdk.Ebx.DestructionCommandEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DestructionCommandEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

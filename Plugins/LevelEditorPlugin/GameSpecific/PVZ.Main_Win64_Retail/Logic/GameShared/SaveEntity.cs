@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SaveEntityData))]
-	public class SaveEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SaveEntityData>
+	[EntityBinding(DataType = "SaveEntityData")]
+	public class SaveEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SaveEntityData Data => data as FrostySdk.Ebx.SaveEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Save";
 
-		public SaveEntity(FrostySdk.Ebx.SaveEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SaveEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

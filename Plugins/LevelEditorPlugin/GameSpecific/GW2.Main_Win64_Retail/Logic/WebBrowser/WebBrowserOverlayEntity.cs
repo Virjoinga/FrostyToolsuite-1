@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WebBrowserOverlayEntityData))]
-	public class WebBrowserOverlayEntity : LogicEntity, IEntityData<FrostySdk.Ebx.WebBrowserOverlayEntityData>
+	[EntityBinding(DataType = "WebBrowserOverlayEntityData")]
+	public class WebBrowserOverlayEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.WebBrowserOverlayEntityData Data => data as FrostySdk.Ebx.WebBrowserOverlayEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WebBrowserOverlay";
 
-		public WebBrowserOverlayEntity(FrostySdk.Ebx.WebBrowserOverlayEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WebBrowserOverlayEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

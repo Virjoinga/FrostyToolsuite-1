@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIOptionsConsoleControlsWidgetData))]
-	public class UIOptionsConsoleControlsWidget : UIOptionsListWidget, IEntityData<FrostySdk.Ebx.UIOptionsConsoleControlsWidgetData>
+	[EntityBinding(DataType = "UIOptionsConsoleControlsWidgetData")]
+	public class UIOptionsConsoleControlsWidget : UIOptionsListWidget
 	{
-		public new FrostySdk.Ebx.UIOptionsConsoleControlsWidgetData Data => data as FrostySdk.Ebx.UIOptionsConsoleControlsWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIOptionsConsoleControlsWidget";
 
-		public UIOptionsConsoleControlsWidget(FrostySdk.Ebx.UIOptionsConsoleControlsWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIOptionsConsoleControlsWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FriendlyFireEntityData))]
-	public class FriendlyFireEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FriendlyFireEntityData>
+	[EntityBinding(DataType = "FriendlyFireEntityData")]
+	public class FriendlyFireEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FriendlyFireEntityData Data => data as FrostySdk.Ebx.FriendlyFireEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FriendlyFire";
 
-		public FriendlyFireEntity(FrostySdk.Ebx.FriendlyFireEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FriendlyFireEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

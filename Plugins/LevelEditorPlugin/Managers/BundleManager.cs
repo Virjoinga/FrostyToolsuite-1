@@ -1,4 +1,6 @@
-﻿using Frosty.Controls;
+﻿using FrostySdk.Managers.Entries;
+using LevelEditorPlugin.Library;
+using Frosty.Controls;
 using Frosty.Core;
 using Frosty.Core.Viewport;
 using FrostySdk;
@@ -12,7 +14,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using MeshSet = LevelEditorPlugin.Resources.MeshSet;
-using BundleType = FrostySdk.Managers.BundleType;
+using BundleType = FrostySdk.Managers.Entries.BundleType;
 
 namespace LevelEditorPlugin.Managers
 {
@@ -96,7 +98,7 @@ namespace LevelEditorPlugin.Managers
             var asset = App.AssetManager.GetEbx(entry);
             object rootObject = asset.RootObject;
 
-            if (rootObject is MeshAsset mesh)
+            if (EbxHelper.Is(rootObject, "MeshAsset") && EbxHelper.As(rootObject, "MeshAsset") is var mesh)
             {
                 var res = App.AssetManager.GetResEntry(mesh.MeshSetResource);
                 var occluderRes = App.AssetManager.GetResEntry(mesh.OccluderMeshResource);
@@ -120,11 +122,11 @@ namespace LevelEditorPlugin.Managers
                     mv = dbEntry.GetVariation(MeshVariationDbEntry.ROOT_VARIATION);
                 }
 
-                var materials = new List<MeshVariationDatabaseMaterial>();
+                var materials = new List<dynamic>();
 
                 foreach (var matRef in mesh.Materials)
                 {
-                    var mat = matRef.Internal as FrostySdk.Ebx.MeshMaterial;
+                    var mat = EbxHelper.As(matRef.Internal, "MeshMaterial");
                     if (materialRef == null)
                     {
                         if (mv == null)
@@ -142,10 +144,10 @@ namespace LevelEditorPlugin.Managers
                     }
                 }
 
-                void ProcessMaterial(MeshVariationMaterial material, FrostySdk.Ebx.MeshMaterial mat)
+                void ProcessMaterial(MeshVariationMaterial material, dynamic mat)
                 {
                     dynamic texParams = material.TextureParameters;
-                    var matTexParams = new List<TextureShaderParameter>();
+                    var matTexParams = new List<dynamic>();
 
                     foreach (var texParam in texParams)
                     {
@@ -153,46 +155,50 @@ namespace LevelEditorPlugin.Managers
                         Manage(bundles, texEntry);
                         ManageRes(bundles, texEntry);
 
-                        matTexParams.Add(new TextureShaderParameter
+                        matTexParams.Add(EbxHelper.Create("TextureShaderParameter", o0 =>
                         {
-                            ParameterName = texParam.ParameterName,
-                            Value = texParam.Value,
-                        });
+                            o0.ParameterName = texParam.ParameterName;
+                            o0.Value = texParam.Value;
+                        }));
                     }
 
-                    materials.Add(new MeshVariationDatabaseMaterial
+                    dynamic newMaterial = EbxHelper.Create("MeshVariationDatabaseMaterial");
+                    newMaterial.Material = new PointerRef(new EbxImportReference
                     {
-                        Material = new PointerRef(new EbxImportReference
-                        {
-                            FileGuid = entry.Guid,
-                            ClassGuid = mat.GetInstanceGuid().ExportedGuid
-                        }),
-                        TextureParameters = matTexParams
+                        FileGuid = entry.Guid,
+                        ClassGuid = mat.GetInstanceGuid().ExportedGuid
                     });
+                    foreach (dynamic texParam in matTexParams)
+                    {
+                        newMaterial.TextureParameters.Add(texParam);
+                    }
+                    materials.Add(newMaterial);
                 }
 
                 if (meshVarDb != null)
                 {
                     var dbAsset = App.AssetManager.GetEbx(meshVarDb);
-                    var db = dbAsset.RootObject as MeshVariationDatabase;
-                    bool hasEntry = db.Entries.Any(e => 
+                    var db = EbxHelper.As(dbAsset.RootObject, "MeshVariationDatabase");
+                    bool hasEntry = EbxHelper.Items((object)db.Entries).Any(e => 
                         e.Mesh.External.FileGuid == entry.Guid && 
                         e.Mesh.External.ClassGuid == mesh.__InstanceGuid.ExportedGuid);
 
                     if (!hasEntry)
                     {
-                        db.Entries.Add(new MeshVariationDatabaseEntry
+                        dynamic newEntry = EbxHelper.Create("MeshVariationDatabaseEntry");
+                        newEntry.Mesh = new PointerRef(new EbxImportReference
                         {
-                            Mesh = new PointerRef(new EbxImportReference
-                            {
-                                FileGuid = entry.Guid,
-                                ClassGuid = mesh.__InstanceGuid.ExportedGuid
-                            }),
-                            Materials = materials
+                            FileGuid = entry.Guid,
+                            ClassGuid = mesh.__InstanceGuid.ExportedGuid
                         });
+                        foreach (dynamic newMat in materials)
+                        {
+                            newEntry.Materials.Add(newMat);
+                        }
+                        db.Entries.Add(newEntry);
 
                         dbAsset.AddDependency(entry.Guid);
-                        foreach (var texParam in materials.SelectMany(m => m.TextureParameters))
+                        foreach (var texParam in materials.SelectMany(m => EbxHelper.Items((object)m.TextureParameters)))
                         {
                             dbAsset.AddDependency(texParam.Value.External.FileGuid);
                         }
@@ -201,7 +207,7 @@ namespace LevelEditorPlugin.Managers
                     }
                 }
             }
-            else if (rootObject is TextureAsset texture)
+            else if (EbxHelper.Is(rootObject, "TextureAsset") && EbxHelper.As(rootObject, "TextureAsset") is var texture)
             {
                 var res = App.AssetManager.GetResEntry(texture.Resource);
                 ManageRes(bundles, res, entry);
@@ -210,7 +216,7 @@ namespace LevelEditorPlugin.Managers
                 var chunkEntry = App.AssetManager.GetChunkEntry(textureRes.ChunkId);
                 ManageChunk(bundles, chunkEntry, res);
             }
-            else if (rootObject is HavokAsset physics)
+            else if (EbxHelper.Is(rootObject, "HavokAsset") && EbxHelper.As(rootObject, "HavokAsset") is var physics)
             {
                 var res = App.AssetManager.GetResEntry(physics.Resource);
                 ManageRes(bundles, res, entry);

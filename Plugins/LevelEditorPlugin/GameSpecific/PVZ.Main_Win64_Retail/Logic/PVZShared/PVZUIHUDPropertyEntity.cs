@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIHUDPropertyEntityData))]
-	public class PVZUIHUDPropertyEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZUIHUDPropertyEntityData>
+	[EntityBinding(DataType = "PVZUIHUDPropertyEntityData")]
+	public class PVZUIHUDPropertyEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZUIHUDPropertyEntityData Data => data as FrostySdk.Ebx.PVZUIHUDPropertyEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIHUDProperty";
 
-		public PVZUIHUDPropertyEntity(FrostySdk.Ebx.PVZUIHUDPropertyEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIHUDPropertyEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

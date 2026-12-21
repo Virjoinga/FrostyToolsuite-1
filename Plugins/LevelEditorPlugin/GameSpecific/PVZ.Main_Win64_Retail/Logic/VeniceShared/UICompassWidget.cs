@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICompassWidgetData))]
-	public class UICompassWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICompassWidgetData>
+	[EntityBinding(DataType = "UICompassWidgetData")]
+	public class UICompassWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICompassWidgetData Data => data as FrostySdk.Ebx.UICompassWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICompassWidget";
 
-		public UICompassWidget(FrostySdk.Ebx.UICompassWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICompassWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

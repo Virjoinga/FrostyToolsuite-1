@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.Vec2BuilderEntityData))]
-	public class Vec2BuilderEntity : LogicEntity, IEntityData<FrostySdk.Ebx.Vec2BuilderEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "Vec2BuilderEntityData")]
+	public class Vec2BuilderEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.Vec2BuilderEntityData Data => data as FrostySdk.Ebx.Vec2BuilderEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Vec2Builder";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get => new List<ConnectionDesc>()
@@ -19,11 +20,9 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		public Vec2BuilderEntity(FrostySdk.Ebx.Vec2BuilderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public Vec2BuilderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

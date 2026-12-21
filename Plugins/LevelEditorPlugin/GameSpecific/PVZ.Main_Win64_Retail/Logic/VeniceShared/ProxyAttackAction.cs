@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ProxyAttackActionData))]
-	public class ProxyAttackAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.ProxyAttackActionData>
+	[EntityBinding(DataType = "ProxyAttackActionData")]
+	public class ProxyAttackAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.ProxyAttackActionData Data => data as FrostySdk.Ebx.ProxyAttackActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ProxyAttackAction";
 
-		public ProxyAttackAction(FrostySdk.Ebx.ProxyAttackActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public ProxyAttackAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TriggerEntityData))]
-	public class TriggerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.TriggerEntityData>
+	[EntityBinding(DataType = "TriggerEntityData")]
+	public class TriggerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.TriggerEntityData Data => data as FrostySdk.Ebx.TriggerEntityData;
+		public new dynamic Data => data;
 
-		public TriggerEntity(FrostySdk.Ebx.TriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

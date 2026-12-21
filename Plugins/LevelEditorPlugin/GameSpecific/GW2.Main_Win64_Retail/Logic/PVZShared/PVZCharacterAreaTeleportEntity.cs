@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterAreaTeleportEntityData))]
-	public class PVZCharacterAreaTeleportEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZCharacterAreaTeleportEntityData>
+	[EntityBinding(DataType = "PVZCharacterAreaTeleportEntityData")]
+	public class PVZCharacterAreaTeleportEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZCharacterAreaTeleportEntityData Data => data as FrostySdk.Ebx.PVZCharacterAreaTeleportEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterAreaTeleport";
 
-		public PVZCharacterAreaTeleportEntity(FrostySdk.Ebx.PVZCharacterAreaTeleportEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterAreaTeleportEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

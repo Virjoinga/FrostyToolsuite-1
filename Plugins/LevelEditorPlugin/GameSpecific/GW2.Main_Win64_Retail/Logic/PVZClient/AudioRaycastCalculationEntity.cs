@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AudioRaycastCalculationEntityData))]
-	public class AudioRaycastCalculationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AudioRaycastCalculationEntityData>
+	[EntityBinding(DataType = "AudioRaycastCalculationEntityData")]
+	public class AudioRaycastCalculationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AudioRaycastCalculationEntityData Data => data as FrostySdk.Ebx.AudioRaycastCalculationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AudioRaycastCalculation";
 
-		public AudioRaycastCalculationEntity(FrostySdk.Ebx.AudioRaycastCalculationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AudioRaycastCalculationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIObjectTagComponentData))]
-	public class UIObjectTagComponent : GameComponent, IEntityData<FrostySdk.Ebx.UIObjectTagComponentData>
+	[EntityBinding(DataType = "UIObjectTagComponentData")]
+	public class UIObjectTagComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.UIObjectTagComponentData Data => data as FrostySdk.Ebx.UIObjectTagComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIObjectTagComponent";
 
-		public UIObjectTagComponent(FrostySdk.Ebx.UIObjectTagComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIObjectTagComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

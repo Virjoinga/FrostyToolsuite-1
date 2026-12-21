@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,15 +14,15 @@ using D3D11 = Vortice.Direct3D11;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.LocatorEntityData))]
-    public class LocatorEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.LocatorEntityData>
+    [EntityBinding(DataType = "LocatorEntityData")]
+    public class LocatorEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.LocatorEntityData Data => data as FrostySdk.Ebx.LocatorEntityData;
+        public new dynamic Data => data;
 
         public ObjRenderable MeshData { get; private set; }
 
-        public LocatorEntity(FrostySdk.Ebx.LocatorEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public LocatorEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
 

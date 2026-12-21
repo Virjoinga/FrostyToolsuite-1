@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICharacterObjectTagComponentData))]
-	public class UICharacterObjectTagComponent : UIObjectTagComponent, IEntityData<FrostySdk.Ebx.UICharacterObjectTagComponentData>
+	[EntityBinding(DataType = "UICharacterObjectTagComponentData")]
+	public class UICharacterObjectTagComponent : UIObjectTagComponent
 	{
-		public new FrostySdk.Ebx.UICharacterObjectTagComponentData Data => data as FrostySdk.Ebx.UICharacterObjectTagComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICharacterObjectTagComponent";
 
-		public UICharacterObjectTagComponent(FrostySdk.Ebx.UICharacterObjectTagComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICharacterObjectTagComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

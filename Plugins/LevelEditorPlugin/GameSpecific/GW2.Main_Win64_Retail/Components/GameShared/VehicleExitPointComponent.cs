@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VehicleExitPointComponentData))]
-	public class VehicleExitPointComponent : GameComponent, IEntityData<FrostySdk.Ebx.VehicleExitPointComponentData>
+	[EntityBinding(DataType = "VehicleExitPointComponentData")]
+	public class VehicleExitPointComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.VehicleExitPointComponentData Data => data as FrostySdk.Ebx.VehicleExitPointComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VehicleExitPointComponent";
 
-		public VehicleExitPointComponent(FrostySdk.Ebx.VehicleExitPointComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public VehicleExitPointComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CustomizeSoldierEntityData))]
-	public class CustomizeSoldierEntity : CustomizeBaseEntity, IEntityData<FrostySdk.Ebx.CustomizeSoldierEntityData>
+	[EntityBinding(DataType = "CustomizeSoldierEntityData")]
+	public class CustomizeSoldierEntity : CustomizeBaseEntity
 	{
-		public new FrostySdk.Ebx.CustomizeSoldierEntityData Data => data as FrostySdk.Ebx.CustomizeSoldierEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CustomizeSoldier";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CustomizeSoldierEntity(FrostySdk.Ebx.CustomizeSoldierEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CustomizeSoldierEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WeaponCharacterProxyComponentData))]
-	public class WeaponCharacterProxyComponent : GameComponent, IEntityData<FrostySdk.Ebx.WeaponCharacterProxyComponentData>
+	[EntityBinding(DataType = "WeaponCharacterProxyComponentData")]
+	public class WeaponCharacterProxyComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.WeaponCharacterProxyComponentData Data => data as FrostySdk.Ebx.WeaponCharacterProxyComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WeaponCharacterProxyComponent";
 
-		public WeaponCharacterProxyComponent(FrostySdk.Ebx.WeaponCharacterProxyComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WeaponCharacterProxyComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

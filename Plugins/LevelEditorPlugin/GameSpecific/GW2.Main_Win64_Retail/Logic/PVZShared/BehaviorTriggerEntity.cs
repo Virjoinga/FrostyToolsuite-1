@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BehaviorTriggerEntityData))]
-	public class BehaviorTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BehaviorTriggerEntityData>
+	[EntityBinding(DataType = "BehaviorTriggerEntityData")]
+	public class BehaviorTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BehaviorTriggerEntityData Data => data as FrostySdk.Ebx.BehaviorTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BehaviorTrigger";
 
-		public BehaviorTriggerEntity(FrostySdk.Ebx.BehaviorTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BehaviorTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

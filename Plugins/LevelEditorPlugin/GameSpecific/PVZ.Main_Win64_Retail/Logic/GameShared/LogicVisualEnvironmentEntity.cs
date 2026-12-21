@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LogicVisualEnvironmentEntityData))]
-	public class LogicVisualEnvironmentEntity : LogicEntity, IEntityData<FrostySdk.Ebx.LogicVisualEnvironmentEntityData>
+	[EntityBinding(DataType = "LogicVisualEnvironmentEntityData")]
+	public class LogicVisualEnvironmentEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.LogicVisualEnvironmentEntityData Data => data as FrostySdk.Ebx.LogicVisualEnvironmentEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LogicVisualEnvironment";
 
-		public LogicVisualEnvironmentEntity(FrostySdk.Ebx.LogicVisualEnvironmentEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LogicVisualEnvironmentEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

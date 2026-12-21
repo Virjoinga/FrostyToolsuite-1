@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PhysicsHingeConstraintInitialStanceData))]
-	public class PhysicsHingeConstraintInitialStance : PhysicsConstraintInitialStance, IEntityData<FrostySdk.Ebx.PhysicsHingeConstraintInitialStanceData>
+	[EntityBinding(DataType = "PhysicsHingeConstraintInitialStanceData")]
+	public class PhysicsHingeConstraintInitialStance : PhysicsConstraintInitialStance
 	{
-		public new FrostySdk.Ebx.PhysicsHingeConstraintInitialStanceData Data => data as FrostySdk.Ebx.PhysicsHingeConstraintInitialStanceData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PhysicsHingeConstraintInitialStance";
 
-		public PhysicsHingeConstraintInitialStance(FrostySdk.Ebx.PhysicsHingeConstraintInitialStanceData inData, Entity inParent)
-			: base(inData, inParent)
+		public PhysicsHingeConstraintInitialStance(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

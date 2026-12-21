@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DebugTextEntityData))]
-	public class DebugTextEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.DebugTextEntityData>
+	[EntityBinding(DataType = "DebugTextEntityData")]
+	public class DebugTextEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.DebugTextEntityData Data => data as FrostySdk.Ebx.DebugTextEntityData;
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public new dynamic Data => data;
+		public override dynamic Realm => Data.Realm;
 
-		public DebugTextEntity(FrostySdk.Ebx.DebugTextEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DebugTextEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

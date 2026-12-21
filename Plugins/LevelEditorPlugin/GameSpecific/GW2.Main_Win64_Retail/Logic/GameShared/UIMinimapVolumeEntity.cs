@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIMinimapVolumeEntityData))]
-	public class UIMinimapVolumeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIMinimapVolumeEntityData>
+	[EntityBinding(DataType = "UIMinimapVolumeEntityData")]
+	public class UIMinimapVolumeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIMinimapVolumeEntityData Data => data as FrostySdk.Ebx.UIMinimapVolumeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIMinimapVolume";
 
-		public UIMinimapVolumeEntity(FrostySdk.Ebx.UIMinimapVolumeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIMinimapVolumeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

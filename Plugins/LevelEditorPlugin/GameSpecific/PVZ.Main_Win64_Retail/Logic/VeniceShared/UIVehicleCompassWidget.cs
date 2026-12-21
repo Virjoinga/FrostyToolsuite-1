@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIVehicleCompassWidgetData))]
-	public class UIVehicleCompassWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIVehicleCompassWidgetData>
+	[EntityBinding(DataType = "UIVehicleCompassWidgetData")]
+	public class UIVehicleCompassWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIVehicleCompassWidgetData Data => data as FrostySdk.Ebx.UIVehicleCompassWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIVehicleCompassWidget";
 
-		public UIVehicleCompassWidget(FrostySdk.Ebx.UIVehicleCompassWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIVehicleCompassWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

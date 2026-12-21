@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Editors;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Editors;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,22 +7,22 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.SpatialPrefabReferenceObjectData))]
-    public class SpatialPrefabReferenceObject : SpatialReferenceObject, IEntityData<FrostySdk.Ebx.SpatialPrefabReferenceObjectData>
+    [ExcludeGames(GW1 = true)]
+    [EntityBinding(DataType = "SpatialPrefabReferenceObjectData")]
+    public class SpatialPrefabReferenceObject : SpatialReferenceObject
     {
-        public new FrostySdk.Ebx.SpatialPrefabReferenceObjectData Data => data as FrostySdk.Ebx.SpatialPrefabReferenceObjectData;
+        public new dynamic Data => data;
         public new Assets.SpatialPrefabBlueprint Blueprint => blueprint as Assets.SpatialPrefabBlueprint;
 
-        public SpatialPrefabReferenceObject(FrostySdk.Ebx.SpatialPrefabReferenceObjectData inData, Entity inParent, EntityWorld inWorld)
-            : base(inData, inParent, inWorld)
+        public SpatialPrefabReferenceObject(dynamic inData, Entity inParent, EntityWorld inWorld)
+            : base((object)inData, inParent, inWorld)
         {
         }
 
-        public SpatialPrefabReferenceObject(FrostySdk.Ebx.SpatialPrefabReferenceObjectData inData, Entity inParent)
-            : this(inData, inParent, null)
+        public SpatialPrefabReferenceObject(dynamic inData, Entity inParent)
+            : this((object)inData, inParent, null)
         {
         }
 
@@ -52,4 +53,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-#endif

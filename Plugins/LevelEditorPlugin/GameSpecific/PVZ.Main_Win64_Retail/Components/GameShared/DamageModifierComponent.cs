@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DamageModifierComponentData))]
-	public class DamageModifierComponent : GameComponent, IEntityData<FrostySdk.Ebx.DamageModifierComponentData>
+	[EntityBinding(DataType = "DamageModifierComponentData")]
+	public class DamageModifierComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.DamageModifierComponentData Data => data as FrostySdk.Ebx.DamageModifierComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DamageModifierComponent";
 
-		public DamageModifierComponent(FrostySdk.Ebx.DamageModifierComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DamageModifierComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

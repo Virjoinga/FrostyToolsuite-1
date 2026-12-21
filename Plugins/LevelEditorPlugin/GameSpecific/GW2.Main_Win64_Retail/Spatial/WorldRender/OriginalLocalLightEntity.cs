@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OriginalLocalLightEntityData))]
-	public class OriginalLocalLightEntity : LocalLightEntity, IEntityData<FrostySdk.Ebx.OriginalLocalLightEntityData>
+	[EntityBinding(DataType = "OriginalLocalLightEntityData")]
+	public class OriginalLocalLightEntity : LocalLightEntity
 	{
-		public new FrostySdk.Ebx.OriginalLocalLightEntityData Data => data as FrostySdk.Ebx.OriginalLocalLightEntityData;
+		public new dynamic Data => data;
 
-		public OriginalLocalLightEntity(FrostySdk.Ebx.OriginalLocalLightEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public OriginalLocalLightEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

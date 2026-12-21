@@ -1,3 +1,4 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
@@ -5,10 +6,10 @@ using FrostySdk.Ebx;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ComponentEntityData))]
-	public class ComponentEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.ComponentEntityData>, IComponentEntity
+	[EntityBinding(DataType = "ComponentEntityData")]
+	public class ComponentEntity : SpatialEntity, IComponentEntity
 	{
-		public new FrostySdk.Ebx.ComponentEntityData Data => data as FrostySdk.Ebx.ComponentEntityData;
+		public new dynamic Data => data;
 		public override bool RequiresTransformUpdate
 		{
 			get => requiresTransformUpdate;
@@ -49,8 +50,8 @@ namespace LevelEditorPlugin.Entities
 
 		protected List<Entity> components = new List<Entity>();
 
-		public ComponentEntity(FrostySdk.Ebx.ComponentEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ComponentEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 
@@ -90,7 +91,7 @@ namespace LevelEditorPlugin.Entities
 					System.Diagnostics.Debug.Assert(false);
 				}
 
-				GameObjectData objectData = objPointer.GetObjectAs<FrostySdk.Ebx.GameObjectData>();
+				dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(objPointer, "GameObjectData");
 				Entity component = CreateEntity(objectData);
 
 				if (component != null)

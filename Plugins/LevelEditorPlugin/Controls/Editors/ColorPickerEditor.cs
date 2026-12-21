@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Controls.Editors;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Controls.Editors;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,7 +24,7 @@ namespace LevelEditorPlugin.Controls.Editors
     {
         public static readonly DependencyProperty SelectedColorTextProperty = DependencyProperty.Register("SelectedColorText", typeof(string), typeof(ColorPickerControl), new FrameworkPropertyMetadata("", OnSelectedColorTextChanged));
         public static readonly DependencyProperty SelectedColorProperty = DependencyProperty.Register("SelectedColor", typeof(Brush), typeof(ColorPickerControl), new FrameworkPropertyMetadata(Brushes.Black));
-        public static readonly DependencyProperty ResultProperty = DependencyProperty.Register("Result", typeof(FrostySdk.Ebx.Vec4), typeof(ColorPickerControl), new FrameworkPropertyMetadata(null));
+        public static readonly DependencyProperty ResultProperty = DependencyProperty.Register("Result", typeof(object), typeof(ColorPickerControl), new FrameworkPropertyMetadata(null));
 
         public string SelectedColorText
         {
@@ -35,9 +36,9 @@ namespace LevelEditorPlugin.Controls.Editors
             get => (Brush)GetValue(SelectedColorProperty);
             set => SetValue(SelectedColorProperty, value);
         }
-        public FrostySdk.Ebx.Vec4 Result
+        public dynamic Result
         {
-            get => (FrostySdk.Ebx.Vec4)GetValue(ResultProperty);
+            get => (dynamic)GetValue(ResultProperty);
             set => SetValue(ResultProperty, value);
         }
 
@@ -76,7 +77,7 @@ namespace LevelEditorPlugin.Controls.Editors
                 return;
 
             ctrl.SelectedColor = new SolidColorBrush(Color.FromArgb(255, r, g, b));
-            ctrl.Result = new FrostySdk.Ebx.Vec4() { x = r / 255.0f, y = g / 255.0f, z = b / 255.0f, w = 1.0f };
+            ctrl.Result = EbxHelper.Create("Vec4", o0 => { o0.x = r / 255.0f; o0.y = g / 255.0f; o0.z = b / 255.0f; o0.w = 1.0f; });
         }
     }
 }

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RootingComponentData))]
-	public class RootingComponent : GameComponent, IEntityData<FrostySdk.Ebx.RootingComponentData>
+	[EntityBinding(DataType = "RootingComponentData")]
+	public class RootingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.RootingComponentData Data => data as FrostySdk.Ebx.RootingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RootingComponent";
 
-		public RootingComponent(FrostySdk.Ebx.RootingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RootingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

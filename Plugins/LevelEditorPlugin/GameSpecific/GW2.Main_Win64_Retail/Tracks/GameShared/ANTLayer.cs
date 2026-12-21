@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTLayerData))]
-	public class ANTLayer : TimelineTrack, IEntityData<FrostySdk.Ebx.ANTLayerData>
+	[EntityBinding(DataType = "ANTLayerData")]
+	public class ANTLayer : TimelineTrack
 	{
-		public new FrostySdk.Ebx.ANTLayerData Data => data as FrostySdk.Ebx.ANTLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTLayer";
 
-		public ANTLayer(FrostySdk.Ebx.ANTLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

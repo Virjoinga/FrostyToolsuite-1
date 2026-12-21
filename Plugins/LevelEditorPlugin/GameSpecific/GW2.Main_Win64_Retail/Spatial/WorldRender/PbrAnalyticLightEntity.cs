@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PbrAnalyticLightEntityData))]
-	public class PbrAnalyticLightEntity : LocalLightEntity, IEntityData<FrostySdk.Ebx.PbrAnalyticLightEntityData>
+	[EntityBinding(DataType = "PbrAnalyticLightEntityData")]
+	public class PbrAnalyticLightEntity : LocalLightEntity
 	{
-		public new FrostySdk.Ebx.PbrAnalyticLightEntityData Data => data as FrostySdk.Ebx.PbrAnalyticLightEntityData;
+		public new dynamic Data => data;
 
-		public PbrAnalyticLightEntity(FrostySdk.Ebx.PbrAnalyticLightEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PbrAnalyticLightEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

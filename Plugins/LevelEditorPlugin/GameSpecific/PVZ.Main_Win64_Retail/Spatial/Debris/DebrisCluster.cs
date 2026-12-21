@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DebrisClusterData))]
-	public class DebrisCluster : GameComponentEntity, IEntityData<FrostySdk.Ebx.DebrisClusterData>
+	[EntityBinding(DataType = "DebrisClusterData")]
+	public class DebrisCluster : GameComponentEntity
 	{
-		public new FrostySdk.Ebx.DebrisClusterData Data => data as FrostySdk.Ebx.DebrisClusterData;
+		public new dynamic Data => data;
 
-		public DebrisCluster(FrostySdk.Ebx.DebrisClusterData inData, Entity inParent)
-			: base(inData, inParent)
+		public DebrisCluster(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

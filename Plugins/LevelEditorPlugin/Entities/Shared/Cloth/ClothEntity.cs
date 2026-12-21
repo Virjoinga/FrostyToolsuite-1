@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render.Proxies;
 using System;
@@ -9,14 +10,14 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.ClothEntityData))]
-    public class ClothEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.ClothEntityData>
+    [EntityBinding(DataType = "ClothEntityData")]
+    public class ClothEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.ClothEntityData Data => data as FrostySdk.Ebx.ClothEntityData;
+        public new dynamic Data => data;
         public Assets.MeshAsset Mesh { get; private set; }
 
-        public ClothEntity(FrostySdk.Ebx.ClothEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public ClothEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             Mesh = LoadedAssetManager.Instance.LoadAsset<Assets.MeshAsset>(this, Data.Mesh);
         }

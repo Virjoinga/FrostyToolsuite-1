@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LensScopeComponentData))]
-	public class LensScopeComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.LensScopeComponentData>
+	[EntityBinding(DataType = "LensScopeComponentData")]
+	public class LensScopeComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.LensScopeComponentData Data => data as FrostySdk.Ebx.LensScopeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LensScopeComponent";
 
-		public LensScopeComponent(FrostySdk.Ebx.LensScopeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public LensScopeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

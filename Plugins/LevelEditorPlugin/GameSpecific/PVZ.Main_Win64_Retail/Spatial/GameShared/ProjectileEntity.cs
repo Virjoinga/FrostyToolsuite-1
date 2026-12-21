@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ProjectileEntityData))]
-	public class ProjectileEntity : GamePhysicsEntity, IEntityData<FrostySdk.Ebx.ProjectileEntityData>
+	[EntityBinding(DataType = "ProjectileEntityData")]
+	public class ProjectileEntity : GamePhysicsEntity
 	{
-		public new FrostySdk.Ebx.ProjectileEntityData Data => data as FrostySdk.Ebx.ProjectileEntityData;
+		public new dynamic Data => data;
 
-		public ProjectileEntity(FrostySdk.Ebx.ProjectileEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ProjectileEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

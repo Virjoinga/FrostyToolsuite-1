@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RagdollPhysicsComponentData))]
-	public class RagdollPhysicsComponent : PhysicsComponent, IEntityData<FrostySdk.Ebx.RagdollPhysicsComponentData>
+	[EntityBinding(DataType = "RagdollPhysicsComponentData")]
+	public class RagdollPhysicsComponent : PhysicsComponent
 	{
-		public new FrostySdk.Ebx.RagdollPhysicsComponentData Data => data as FrostySdk.Ebx.RagdollPhysicsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RagdollPhysicsComponent";
 
-		public RagdollPhysicsComponent(FrostySdk.Ebx.RagdollPhysicsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RagdollPhysicsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

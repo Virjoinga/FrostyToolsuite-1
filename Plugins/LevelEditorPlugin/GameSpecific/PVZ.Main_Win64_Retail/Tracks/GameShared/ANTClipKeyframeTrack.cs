@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTClipKeyframeTrackData))]
-	public class ANTClipKeyframeTrack : TimelineTrack, IEntityData<FrostySdk.Ebx.ANTClipKeyframeTrackData>
+	[EntityBinding(DataType = "ANTClipKeyframeTrackData")]
+	public class ANTClipKeyframeTrack : TimelineTrack
 	{
-		public new FrostySdk.Ebx.ANTClipKeyframeTrackData Data => data as FrostySdk.Ebx.ANTClipKeyframeTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTClipKeyframeTrack";
 
-		public ANTClipKeyframeTrack(FrostySdk.Ebx.ANTClipKeyframeTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTClipKeyframeTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

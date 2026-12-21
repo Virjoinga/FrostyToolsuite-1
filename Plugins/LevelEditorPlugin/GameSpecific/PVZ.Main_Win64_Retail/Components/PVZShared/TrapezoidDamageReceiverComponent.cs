@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TrapezoidDamageReceiverComponentData))]
-	public class TrapezoidDamageReceiverComponent : GameComponent, IEntityData<FrostySdk.Ebx.TrapezoidDamageReceiverComponentData>
+	[EntityBinding(DataType = "TrapezoidDamageReceiverComponentData")]
+	public class TrapezoidDamageReceiverComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.TrapezoidDamageReceiverComponentData Data => data as FrostySdk.Ebx.TrapezoidDamageReceiverComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TrapezoidDamageReceiverComponent";
 
-		public TrapezoidDamageReceiverComponent(FrostySdk.Ebx.TrapezoidDamageReceiverComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public TrapezoidDamageReceiverComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

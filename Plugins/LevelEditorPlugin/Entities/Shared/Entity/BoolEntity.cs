@@ -1,17 +1,18 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BoolEntityData))]
-	public class BoolEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BoolEntityData>
+	[EntityBinding(DataType = "BoolEntityData")]
+	public class BoolEntity : LogicEntity
 	{
         protected readonly int Event_SetTrue = Frosty.Hash.Fnv1.HashString("SetTrue");
         protected readonly int Event_SetFalse = Frosty.Hash.Fnv1.HashString("SetFalse");
         protected readonly int Property_Value = Frosty.Hash.Fnv1.HashString("Value");
 
-        public new FrostySdk.Ebx.BoolEntityData Data => data as FrostySdk.Ebx.BoolEntityData;
+        public new dynamic Data => data;
 		public override string DisplayName => "Bool";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
             get => new List<ConnectionDesc>()
@@ -35,8 +36,8 @@ namespace LevelEditorPlugin.Entities
         protected Event<InputEvent> setTrueEvent;
         protected Event<InputEvent> setFalseEvent;
 
-        public BoolEntity(FrostySdk.Ebx.BoolEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public BoolEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
             valueProperty = new Property<bool>(this, Property_Value);

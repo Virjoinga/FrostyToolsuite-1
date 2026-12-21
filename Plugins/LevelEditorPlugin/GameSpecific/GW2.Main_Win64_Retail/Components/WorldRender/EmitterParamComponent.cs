@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EmitterParamComponentData))]
-	public class EmitterParamComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.EmitterParamComponentData>
+	[EntityBinding(DataType = "EmitterParamComponentData")]
+	public class EmitterParamComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.EmitterParamComponentData Data => data as FrostySdk.Ebx.EmitterParamComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EmitterParamComponent";
 
-		public EmitterParamComponent(FrostySdk.Ebx.EmitterParamComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public EmitterParamComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

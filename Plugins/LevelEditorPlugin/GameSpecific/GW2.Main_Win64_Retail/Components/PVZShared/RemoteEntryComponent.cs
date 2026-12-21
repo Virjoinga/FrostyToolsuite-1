@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RemoteEntryComponentData))]
-	public class RemoteEntryComponent : PVZVehicleEntryComponent, IEntityData<FrostySdk.Ebx.RemoteEntryComponentData>
+	[EntityBinding(DataType = "RemoteEntryComponentData")]
+	public class RemoteEntryComponent : PVZVehicleEntryComponent
 	{
-		public new FrostySdk.Ebx.RemoteEntryComponentData Data => data as FrostySdk.Ebx.RemoteEntryComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RemoteEntryComponent";
 
-		public RemoteEntryComponent(FrostySdk.Ebx.RemoteEntryComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RemoteEntryComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

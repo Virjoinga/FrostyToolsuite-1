@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICoinzTickerMessageWidgetData))]
-	public class UICoinzTickerMessageWidget : UITickerMessageWidget, IEntityData<FrostySdk.Ebx.UICoinzTickerMessageWidgetData>
+	[EntityBinding(DataType = "UICoinzTickerMessageWidgetData")]
+	public class UICoinzTickerMessageWidget : UITickerMessageWidget
 	{
-		public new FrostySdk.Ebx.UICoinzTickerMessageWidgetData Data => data as FrostySdk.Ebx.UICoinzTickerMessageWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICoinzTickerMessageWidget";
 
-		public UICoinzTickerMessageWidget(FrostySdk.Ebx.UICoinzTickerMessageWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICoinzTickerMessageWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BFUIElementColorizedBitmapEntityData))]
-	public class BFUIElementColorizedBitmapEntity : UIElementBitmapEntity, IEntityData<FrostySdk.Ebx.BFUIElementColorizedBitmapEntityData>
+	[EntityBinding(DataType = "BFUIElementColorizedBitmapEntityData")]
+	public class BFUIElementColorizedBitmapEntity : UIElementBitmapEntity
 	{
-		public new FrostySdk.Ebx.BFUIElementColorizedBitmapEntityData Data => data as FrostySdk.Ebx.BFUIElementColorizedBitmapEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BFUIElementColorizedBitmap";
 
-		public BFUIElementColorizedBitmapEntity(FrostySdk.Ebx.BFUIElementColorizedBitmapEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BFUIElementColorizedBitmapEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

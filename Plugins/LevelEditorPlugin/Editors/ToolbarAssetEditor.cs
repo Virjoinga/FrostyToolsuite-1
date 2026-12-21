@@ -427,18 +427,13 @@ namespace LevelEditorPlugin.Editors
         {
             Window win = App.EditorWindow as Window;
 
-            Grid g = win.Content as Grid;
-            g = g.Children[0] as Grid;
-            g = g.Children[1] as Grid;
-
-            Border b = g.Children[0] as Border;
-            DockPanel dp = b.Child as DockPanel;
-            b = dp.Children[1] as Border;
-
             // Inject a template selector into the toolbar items control so that new
             // types of toolbar items can be defined
 
-            ItemsControl ic = b.Child as ItemsControl;
+            ItemsControl ic = win?.FindName("AssetEditorToolbarItems") as ItemsControl;
+            if (ic == null)
+                return;
+
             ic.ItemTemplate = null;
             ic.ItemTemplateSelector = new ToolbarItemTemplateSelector(
                 new List<DataTemplate>()

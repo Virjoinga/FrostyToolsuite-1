@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DebugMenuItemEntityData))]
-	public class DebugMenuItemEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DebugMenuItemEntityData>
+	[EntityBinding(DataType = "DebugMenuItemEntityData")]
+	public class DebugMenuItemEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DebugMenuItemEntityData Data => data as FrostySdk.Ebx.DebugMenuItemEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DebugMenuItem";
 
-		public DebugMenuItemEntity(FrostySdk.Ebx.DebugMenuItemEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DebugMenuItemEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

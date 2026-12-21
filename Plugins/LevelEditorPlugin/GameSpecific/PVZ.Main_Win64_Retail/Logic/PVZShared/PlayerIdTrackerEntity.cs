@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerIdTrackerEntityData))]
-	public class PlayerIdTrackerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayerIdTrackerEntityData>
+	[EntityBinding(DataType = "PlayerIdTrackerEntityData")]
+	public class PlayerIdTrackerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayerIdTrackerEntityData Data => data as FrostySdk.Ebx.PlayerIdTrackerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayerIdTracker";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PlayerIdTrackerEntity(FrostySdk.Ebx.PlayerIdTrackerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerIdTrackerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

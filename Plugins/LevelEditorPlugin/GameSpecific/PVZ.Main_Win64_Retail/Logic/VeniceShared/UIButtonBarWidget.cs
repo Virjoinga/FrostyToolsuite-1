@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIButtonBarWidgetData))]
-	public class UIButtonBarWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIButtonBarWidgetData>
+	[EntityBinding(DataType = "UIButtonBarWidgetData")]
+	public class UIButtonBarWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIButtonBarWidgetData Data => data as FrostySdk.Ebx.UIButtonBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIButtonBarWidget";
 
-		public UIButtonBarWidget(FrostySdk.Ebx.UIButtonBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIButtonBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerIteratorEntityData))]
-	public class PlayerIteratorEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayerIteratorEntityData>
+	[EntityBinding(DataType = "PlayerIteratorEntityData")]
+	public class PlayerIteratorEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayerIteratorEntityData Data => data as FrostySdk.Ebx.PlayerIteratorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayerIterator";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PlayerIteratorEntity(FrostySdk.Ebx.PlayerIteratorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerIteratorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

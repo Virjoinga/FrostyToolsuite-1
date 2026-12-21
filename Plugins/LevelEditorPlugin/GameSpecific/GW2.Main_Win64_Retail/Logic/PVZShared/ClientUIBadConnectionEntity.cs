@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientUIBadConnectionEntityData))]
-	public class ClientUIBadConnectionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientUIBadConnectionEntityData>
+	[EntityBinding(DataType = "ClientUIBadConnectionEntityData")]
+	public class ClientUIBadConnectionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientUIBadConnectionEntityData Data => data as FrostySdk.Ebx.ClientUIBadConnectionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientUIBadConnection";
 
-		public ClientUIBadConnectionEntity(FrostySdk.Ebx.ClientUIBadConnectionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientUIBadConnectionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

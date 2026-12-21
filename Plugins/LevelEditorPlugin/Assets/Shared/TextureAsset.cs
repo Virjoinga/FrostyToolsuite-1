@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Viewport;
 using FrostySdk.IO;
 using FrostySdk.Resources;
@@ -218,10 +219,10 @@ namespace LevelEditorPlugin.Assets
         }
     }
 
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.TextureBaseAsset))]
-    public class TextureAsset : Asset, IAssetData<FrostySdk.Ebx.TextureBaseAsset>
+    [AssetBinding(DataType = "TextureBaseAsset")]
+    public class TextureAsset : Asset
     {
-        public FrostySdk.Ebx.TextureBaseAsset Data => data as FrostySdk.Ebx.TextureBaseAsset;
+        public dynamic Data => data;
         public BitmapImage Texture
         {
             get
@@ -237,8 +238,8 @@ namespace LevelEditorPlugin.Assets
 
         protected BitmapImage bitmapImage;
 
-        public TextureAsset(Guid fileGuid, FrostySdk.Ebx.TextureBaseAsset inData)
-            : base(fileGuid, inData)
+        public TextureAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }

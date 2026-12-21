@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZReviveSphereComponentData))]
-	public class PVZReviveSphereComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZReviveSphereComponentData>
+	[EntityBinding(DataType = "PVZReviveSphereComponentData")]
+	public class PVZReviveSphereComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZReviveSphereComponentData Data => data as FrostySdk.Ebx.PVZReviveSphereComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZReviveSphereComponent";
 
-		public PVZReviveSphereComponent(FrostySdk.Ebx.PVZReviveSphereComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZReviveSphereComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

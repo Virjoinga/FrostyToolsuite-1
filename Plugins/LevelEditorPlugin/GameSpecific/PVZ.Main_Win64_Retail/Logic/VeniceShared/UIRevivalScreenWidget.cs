@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIRevivalScreenWidgetData))]
-	public class UIRevivalScreenWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIRevivalScreenWidgetData>
+	[EntityBinding(DataType = "UIRevivalScreenWidgetData")]
+	public class UIRevivalScreenWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIRevivalScreenWidgetData Data => data as FrostySdk.Ebx.UIRevivalScreenWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIRevivalScreenWidget";
 
-		public UIRevivalScreenWidget(FrostySdk.Ebx.UIRevivalScreenWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIRevivalScreenWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

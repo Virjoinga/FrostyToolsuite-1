@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UINuiSkeletonFeedbackWidgetData))]
-	public class UINuiSkeletonFeedbackWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UINuiSkeletonFeedbackWidgetData>
+	[EntityBinding(DataType = "UINuiSkeletonFeedbackWidgetData")]
+	public class UINuiSkeletonFeedbackWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UINuiSkeletonFeedbackWidgetData Data => data as FrostySdk.Ebx.UINuiSkeletonFeedbackWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UINuiSkeletonFeedbackWidget";
 
-		public UINuiSkeletonFeedbackWidget(FrostySdk.Ebx.UINuiSkeletonFeedbackWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UINuiSkeletonFeedbackWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

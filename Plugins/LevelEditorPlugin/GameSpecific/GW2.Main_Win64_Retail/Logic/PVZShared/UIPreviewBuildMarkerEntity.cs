@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPreviewBuildMarkerEntityData))]
-	public class UIPreviewBuildMarkerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIPreviewBuildMarkerEntityData>
+	[EntityBinding(DataType = "UIPreviewBuildMarkerEntityData")]
+	public class UIPreviewBuildMarkerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIPreviewBuildMarkerEntityData Data => data as FrostySdk.Ebx.UIPreviewBuildMarkerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPreviewBuildMarker";
 
-		public UIPreviewBuildMarkerEntity(FrostySdk.Ebx.UIPreviewBuildMarkerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPreviewBuildMarkerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

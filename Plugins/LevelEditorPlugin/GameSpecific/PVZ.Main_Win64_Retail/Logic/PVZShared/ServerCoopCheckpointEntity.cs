@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ServerCoopCheckpointEntityData))]
-	public class ServerCoopCheckpointEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ServerCoopCheckpointEntityData>
+	[EntityBinding(DataType = "ServerCoopCheckpointEntityData")]
+	public class ServerCoopCheckpointEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ServerCoopCheckpointEntityData Data => data as FrostySdk.Ebx.ServerCoopCheckpointEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ServerCoopCheckpoint";
 
-		public ServerCoopCheckpointEntity(FrostySdk.Ebx.ServerCoopCheckpointEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ServerCoopCheckpointEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

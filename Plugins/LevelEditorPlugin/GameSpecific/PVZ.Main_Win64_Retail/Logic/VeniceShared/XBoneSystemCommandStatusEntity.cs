@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.XBoneSystemCommandStatusEntityData))]
-	public class XBoneSystemCommandStatusEntity : LogicEntity, IEntityData<FrostySdk.Ebx.XBoneSystemCommandStatusEntityData>
+	[EntityBinding(DataType = "XBoneSystemCommandStatusEntityData")]
+	public class XBoneSystemCommandStatusEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.XBoneSystemCommandStatusEntityData Data => data as FrostySdk.Ebx.XBoneSystemCommandStatusEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "XBoneSystemCommandStatus";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public XBoneSystemCommandStatusEntity(FrostySdk.Ebx.XBoneSystemCommandStatusEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public XBoneSystemCommandStatusEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

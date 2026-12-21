@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlanarReflectionLocatorEntityData))]
-	public class PlanarReflectionLocatorEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PlanarReflectionLocatorEntityData>
+	[EntityBinding(DataType = "PlanarReflectionLocatorEntityData")]
+	public class PlanarReflectionLocatorEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PlanarReflectionLocatorEntityData Data => data as FrostySdk.Ebx.PlanarReflectionLocatorEntityData;
+		public new dynamic Data => data;
 
-		public PlanarReflectionLocatorEntity(FrostySdk.Ebx.PlanarReflectionLocatorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlanarReflectionLocatorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

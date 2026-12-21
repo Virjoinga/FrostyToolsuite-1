@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CustomizeCharacterEntityData))]
-	public class CustomizeCharacterEntity : CustomizeBaseEntity, IEntityData<FrostySdk.Ebx.CustomizeCharacterEntityData>
+	[EntityBinding(DataType = "CustomizeCharacterEntityData")]
+	public class CustomizeCharacterEntity : CustomizeBaseEntity
 	{
-		public new FrostySdk.Ebx.CustomizeCharacterEntityData Data => data as FrostySdk.Ebx.CustomizeCharacterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CustomizeCharacter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CustomizeCharacterEntity(FrostySdk.Ebx.CustomizeCharacterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CustomizeCharacterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

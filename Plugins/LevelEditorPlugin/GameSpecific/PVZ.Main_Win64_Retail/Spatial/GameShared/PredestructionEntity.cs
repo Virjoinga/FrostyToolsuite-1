@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PredestructionEntityData))]
-	public class PredestructionEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PredestructionEntityData>
+	[EntityBinding(DataType = "PredestructionEntityData")]
+	public class PredestructionEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PredestructionEntityData Data => data as FrostySdk.Ebx.PredestructionEntityData;
+		public new dynamic Data => data;
 
-		public PredestructionEntity(FrostySdk.Ebx.PredestructionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PredestructionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

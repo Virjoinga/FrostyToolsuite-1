@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoldierGripComponentData))]
-	public class SoldierGripComponent : GameComponent, IEntityData<FrostySdk.Ebx.SoldierGripComponentData>
+	[EntityBinding(DataType = "SoldierGripComponentData")]
+	public class SoldierGripComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SoldierGripComponentData Data => data as FrostySdk.Ebx.SoldierGripComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoldierGripComponent";
 
-		public SoldierGripComponent(FrostySdk.Ebx.SoldierGripComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoldierGripComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DeathListenerEntityData))]
-	public class DeathListenerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DeathListenerEntityData>
+	[EntityBinding(DataType = "DeathListenerEntityData")]
+	public class DeathListenerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DeathListenerEntityData Data => data as FrostySdk.Ebx.DeathListenerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DeathListener";
 
-		public DeathListenerEntity(FrostySdk.Ebx.DeathListenerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DeathListenerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

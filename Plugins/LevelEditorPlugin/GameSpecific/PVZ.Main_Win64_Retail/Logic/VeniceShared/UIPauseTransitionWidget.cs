@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPauseTransitionWidgetData))]
-	public class UIPauseTransitionWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIPauseTransitionWidgetData>
+	[EntityBinding(DataType = "UIPauseTransitionWidgetData")]
+	public class UIPauseTransitionWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIPauseTransitionWidgetData Data => data as FrostySdk.Ebx.UIPauseTransitionWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPauseTransitionWidget";
 
-		public UIPauseTransitionWidget(FrostySdk.Ebx.UIPauseTransitionWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPauseTransitionWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

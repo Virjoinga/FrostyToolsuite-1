@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoundEntityTrackTransformLayerData))]
-	public class SoundEntityTrackTransformLayer : LayeredTransformTrack, IEntityData<FrostySdk.Ebx.SoundEntityTrackTransformLayerData>
+	[EntityBinding(DataType = "SoundEntityTrackTransformLayerData")]
+	public class SoundEntityTrackTransformLayer : LayeredTransformTrack
 	{
-		public new FrostySdk.Ebx.SoundEntityTrackTransformLayerData Data => data as FrostySdk.Ebx.SoundEntityTrackTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoundEntityTrackTransformLayer";
 
-		public SoundEntityTrackTransformLayer(FrostySdk.Ebx.SoundEntityTrackTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoundEntityTrackTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

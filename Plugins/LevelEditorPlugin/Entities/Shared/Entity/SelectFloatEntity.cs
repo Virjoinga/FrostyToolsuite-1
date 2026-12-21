@@ -1,17 +1,18 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectFloatEntityData))]
-	public class SelectFloatEntity : SelectPropertyEntity, IEntityData<FrostySdk.Ebx.SelectFloatEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "SelectFloatEntityData")]
+	public class SelectFloatEntity : SelectPropertyEntity
 	{
 		protected readonly int Event_OnSelected = Frosty.Hash.Fnv1.HashString("OnSelected");
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.SelectFloatEntityData Data => data as FrostySdk.Ebx.SelectFloatEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SelectFloat";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get
@@ -29,8 +30,8 @@ namespace LevelEditorPlugin.Entities
 		protected Event<OutputEvent> onSelectedEvent;
 		protected List<Event<InputEvent>> selectEvents = new List<Event<InputEvent>>();
 
-		public SelectFloatEntity(FrostySdk.Ebx.SelectFloatEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SelectFloatEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			for (int i = 0; i < inData.Inputs.Count; i++)
@@ -76,5 +77,3 @@ namespace LevelEditorPlugin.Entities
 		}
 	}
 }
-
-#endif

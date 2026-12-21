@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICreditsWidgetData))]
-	public class UICreditsWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICreditsWidgetData>
+	[EntityBinding(DataType = "UICreditsWidgetData")]
+	public class UICreditsWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICreditsWidgetData Data => data as FrostySdk.Ebx.UICreditsWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICreditsWidget";
 
-		public UICreditsWidget(FrostySdk.Ebx.UICreditsWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICreditsWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

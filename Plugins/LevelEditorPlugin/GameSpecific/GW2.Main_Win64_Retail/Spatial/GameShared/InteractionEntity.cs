@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.InteractionEntityData))]
-	public class InteractionEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.InteractionEntityData>
+	[EntityBinding(DataType = "InteractionEntityData")]
+	public class InteractionEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.InteractionEntityData Data => data as FrostySdk.Ebx.InteractionEntityData;
+		public new dynamic Data => data;
 
-		public InteractionEntity(FrostySdk.Ebx.InteractionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public InteractionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

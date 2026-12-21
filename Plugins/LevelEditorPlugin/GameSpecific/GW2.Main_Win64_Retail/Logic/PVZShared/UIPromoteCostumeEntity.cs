@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPromoteCostumeEntityData))]
-	public class UIPromoteCostumeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIPromoteCostumeEntityData>
+	[EntityBinding(DataType = "UIPromoteCostumeEntityData")]
+	public class UIPromoteCostumeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIPromoteCostumeEntityData Data => data as FrostySdk.Ebx.UIPromoteCostumeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPromoteCostume";
 
-		public UIPromoteCostumeEntity(FrostySdk.Ebx.UIPromoteCostumeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPromoteCostumeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

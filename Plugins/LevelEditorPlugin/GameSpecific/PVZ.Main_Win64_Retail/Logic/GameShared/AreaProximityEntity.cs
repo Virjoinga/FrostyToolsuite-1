@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AreaProximityEntityData))]
-	public class AreaProximityEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AreaProximityEntityData>
+	[EntityBinding(DataType = "AreaProximityEntityData")]
+	public class AreaProximityEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AreaProximityEntityData Data => data as FrostySdk.Ebx.AreaProximityEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AreaProximity";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public AreaProximityEntity(FrostySdk.Ebx.AreaProximityEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AreaProximityEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

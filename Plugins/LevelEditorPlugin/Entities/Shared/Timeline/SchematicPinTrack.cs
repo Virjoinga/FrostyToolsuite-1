@@ -1,12 +1,13 @@
+using LevelEditorPlugin.Library;
 
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SchematicPinTrackData))]
-	public class SchematicPinTrack : TimelineTrack, IEntityData<FrostySdk.Ebx.SchematicPinTrackData>, ITimelineCustomTrackName
+	[EntityBinding(DataType = "SchematicPinTrackData")]
+	public class SchematicPinTrack : TimelineTrack, ITimelineCustomTrackName
 	{
-		public new FrostySdk.Ebx.SchematicPinTrackData Data => data as FrostySdk.Ebx.SchematicPinTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SchematicPinTrack";
 		string ITimelineCustomTrackName.DisplayName => trackName;
         public override IEnumerable<ConnectionDesc> Properties
@@ -31,12 +32,13 @@ namespace LevelEditorPlugin.Entities
 
 		protected string trackName;
 
-        public SchematicPinTrack(FrostySdk.Ebx.SchematicPinTrackData inData, Entity inParent)
-			: base(inData, inParent)
+        public SchematicPinTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
-#if !GW1
-			trackName = FrostySdk.Utils.GetString(Data.TargetPinNameHash);
-#endif
+			if (!GameProfile.IsGW1)
+			{
+				trackName = FrostySdk.Utils.GetString(Data.TargetPinNameHash);
+			}
 		}
 	}
 }

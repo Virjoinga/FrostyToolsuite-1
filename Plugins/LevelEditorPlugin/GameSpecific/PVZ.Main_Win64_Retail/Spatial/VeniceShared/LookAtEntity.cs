@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LookAtEntityData))]
-	public class LookAtEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.LookAtEntityData>
+	[EntityBinding(DataType = "LookAtEntityData")]
+	public class LookAtEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.LookAtEntityData Data => data as FrostySdk.Ebx.LookAtEntityData;
+		public new dynamic Data => data;
 
-		public LookAtEntity(FrostySdk.Ebx.LookAtEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LookAtEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BreakablePhysicsBodyData))]
-	public class BreakablePhysicsBody : RigidBody, IEntityData<FrostySdk.Ebx.BreakablePhysicsBodyData>
+	[EntityBinding(DataType = "BreakablePhysicsBodyData")]
+	public class BreakablePhysicsBody : RigidBody
 	{
-		public new FrostySdk.Ebx.BreakablePhysicsBodyData Data => data as FrostySdk.Ebx.BreakablePhysicsBodyData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BreakablePhysicsBody";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public BreakablePhysicsBody(FrostySdk.Ebx.BreakablePhysicsBodyData inData, Entity inParent)
-			: base(inData, inParent)
+		public BreakablePhysicsBody(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

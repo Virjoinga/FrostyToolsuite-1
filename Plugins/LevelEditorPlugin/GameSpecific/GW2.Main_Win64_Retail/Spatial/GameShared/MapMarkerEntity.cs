@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MapMarkerEntityData))]
-	public class MapMarkerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.MapMarkerEntityData>
+	[EntityBinding(DataType = "MapMarkerEntityData")]
+	public class MapMarkerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.MapMarkerEntityData Data => data as FrostySdk.Ebx.MapMarkerEntityData;
+		public new dynamic Data => data;
 
-		public MapMarkerEntity(FrostySdk.Ebx.MapMarkerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MapMarkerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CustomizationEntityData))]
-	public class CustomizationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CustomizationEntityData>
+	[EntityBinding(DataType = "CustomizationEntityData")]
+	public class CustomizationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CustomizationEntityData Data => data as FrostySdk.Ebx.CustomizationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Customization";
 
-		public CustomizationEntity(FrostySdk.Ebx.CustomizationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CustomizationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

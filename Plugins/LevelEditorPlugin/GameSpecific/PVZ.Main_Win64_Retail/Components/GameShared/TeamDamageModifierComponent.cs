@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TeamDamageModifierComponentData))]
-	public class TeamDamageModifierComponent : DamageModifierComponent, IEntityData<FrostySdk.Ebx.TeamDamageModifierComponentData>
+	[EntityBinding(DataType = "TeamDamageModifierComponentData")]
+	public class TeamDamageModifierComponent : DamageModifierComponent
 	{
-		public new FrostySdk.Ebx.TeamDamageModifierComponentData Data => data as FrostySdk.Ebx.TeamDamageModifierComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TeamDamageModifierComponent";
 
-		public TeamDamageModifierComponent(FrostySdk.Ebx.TeamDamageModifierComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public TeamDamageModifierComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ExplicitEnumTypeLogicEntityData))]
-	public class ExplicitEnumTypeLogicEntity : EnumLogicEntityBase, IEntityData<FrostySdk.Ebx.ExplicitEnumTypeLogicEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "ExplicitEnumTypeLogicEntityData")]
+	public class ExplicitEnumTypeLogicEntity : EnumLogicEntityBase
 	{
-		public new FrostySdk.Ebx.ExplicitEnumTypeLogicEntityData Data => data as FrostySdk.Ebx.ExplicitEnumTypeLogicEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ExplicitEnumTypeLogic";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ExplicitEnumTypeLogicEntity(FrostySdk.Ebx.ExplicitEnumTypeLogicEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ExplicitEnumTypeLogicEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

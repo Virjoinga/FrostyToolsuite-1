@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BlockAimAssistEntityData))]
-	public class BlockAimAssistEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.BlockAimAssistEntityData>
+	[EntityBinding(DataType = "BlockAimAssistEntityData")]
+	public class BlockAimAssistEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.BlockAimAssistEntityData Data => data as FrostySdk.Ebx.BlockAimAssistEntityData;
+		public new dynamic Data => data;
 
-		public BlockAimAssistEntity(FrostySdk.Ebx.BlockAimAssistEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BlockAimAssistEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

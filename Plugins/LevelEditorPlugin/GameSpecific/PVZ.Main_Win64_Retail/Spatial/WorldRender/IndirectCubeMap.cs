@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IndirectCubeMapData))]
-	public class IndirectCubeMap : SpatialEntity, IEntityData<FrostySdk.Ebx.IndirectCubeMapData>
+	[EntityBinding(DataType = "IndirectCubeMapData")]
+	public class IndirectCubeMap : SpatialEntity
 	{
-		public new FrostySdk.Ebx.IndirectCubeMapData Data => data as FrostySdk.Ebx.IndirectCubeMapData;
+		public new dynamic Data => data;
 
-		public IndirectCubeMap(FrostySdk.Ebx.IndirectCubeMapData inData, Entity inParent)
-			: base(inData, inParent)
+		public IndirectCubeMap(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

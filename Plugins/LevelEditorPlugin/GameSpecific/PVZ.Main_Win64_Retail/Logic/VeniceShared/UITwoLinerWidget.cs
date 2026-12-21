@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITwoLinerWidgetData))]
-	public class UITwoLinerWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UITwoLinerWidgetData>
+	[EntityBinding(DataType = "UITwoLinerWidgetData")]
+	public class UITwoLinerWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UITwoLinerWidgetData Data => data as FrostySdk.Ebx.UITwoLinerWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITwoLinerWidget";
 
-		public UITwoLinerWidget(FrostySdk.Ebx.UITwoLinerWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITwoLinerWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

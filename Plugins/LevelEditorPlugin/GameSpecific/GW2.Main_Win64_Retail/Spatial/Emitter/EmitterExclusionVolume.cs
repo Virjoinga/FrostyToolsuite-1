@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EmitterExclusionVolumeData))]
-	public class EmitterExclusionVolume : SpatialEntity, IEntityData<FrostySdk.Ebx.EmitterExclusionVolumeData>
+	[EntityBinding(DataType = "EmitterExclusionVolumeData")]
+	public class EmitterExclusionVolume : SpatialEntity
 	{
-		public new FrostySdk.Ebx.EmitterExclusionVolumeData Data => data as FrostySdk.Ebx.EmitterExclusionVolumeData;
+		public new dynamic Data => data;
 
-		public EmitterExclusionVolume(FrostySdk.Ebx.EmitterExclusionVolumeData inData, Entity inParent)
-			: base(inData, inParent)
+		public EmitterExclusionVolume(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

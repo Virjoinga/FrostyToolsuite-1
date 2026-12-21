@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Controls;
 using FrostySdk.Attributes;
 using LevelEditorPlugin.Editors;
@@ -579,7 +580,7 @@ namespace LevelEditorPlugin.Editors
             if (!e.Item.Parent.DisplayName.Contains("Transform") || e.Item.Parent.Value.GetType().Name != "LinearTransform")
                 return;
 
-            var t = e.Item.Parent.Value as FrostySdk.Ebx.LinearTransform;
+            var t = EbxHelper.As(e.Item.Parent.Value, "LinearTransform");
 
             float rx = MathHelper.ToRadians(t.Rotation.x);
             float ry = MathHelper.ToRadians(t.Rotation.y);

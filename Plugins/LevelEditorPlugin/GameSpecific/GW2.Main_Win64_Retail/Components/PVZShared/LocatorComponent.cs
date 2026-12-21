@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LocatorComponentData))]
-	public class LocatorComponent : GameComponent, IEntityData<FrostySdk.Ebx.LocatorComponentData>
+	[EntityBinding(DataType = "LocatorComponentData")]
+	public class LocatorComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.LocatorComponentData Data => data as FrostySdk.Ebx.LocatorComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LocatorComponent";
 
-		public LocatorComponent(FrostySdk.Ebx.LocatorComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public LocatorComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

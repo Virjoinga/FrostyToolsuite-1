@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTBoneTrackData))]
-	public class ANTBoneTrack : LayeredTransformTrack, IEntityData<FrostySdk.Ebx.ANTBoneTrackData>
+	[EntityBinding(DataType = "ANTBoneTrackData")]
+	public class ANTBoneTrack : LayeredTransformTrack
 	{
-		public new FrostySdk.Ebx.ANTBoneTrackData Data => data as FrostySdk.Ebx.ANTBoneTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTBoneTrack";
 
-		public ANTBoneTrack(FrostySdk.Ebx.ANTBoneTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTBoneTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

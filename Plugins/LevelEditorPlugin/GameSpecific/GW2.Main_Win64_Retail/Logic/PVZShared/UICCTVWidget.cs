@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICCTVWidgetData))]
-	public class UICCTVWidget : UIWidgetEntity, IEntityData<FrostySdk.Ebx.UICCTVWidgetData>
+	[EntityBinding(DataType = "UICCTVWidgetData")]
+	public class UICCTVWidget : UIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICCTVWidgetData Data => data as FrostySdk.Ebx.UICCTVWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICCTVWidget";
 
-		public UICCTVWidget(FrostySdk.Ebx.UICCTVWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICCTVWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

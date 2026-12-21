@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RoadData))]
-	public class Road : Ribbon, IEntityData<FrostySdk.Ebx.RoadData>
+	[EntityBinding(DataType = "RoadData")]
+	public class Road : Ribbon
 	{
-		public new FrostySdk.Ebx.RoadData Data => data as FrostySdk.Ebx.RoadData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Road";
 
-		public Road(FrostySdk.Ebx.RoadData inData, Entity inParent)
-			: base(inData, inParent)
+		public Road(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

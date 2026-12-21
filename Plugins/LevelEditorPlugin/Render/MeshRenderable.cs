@@ -1,4 +1,6 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using FrostySdk.Managers.Entries;
+using Frosty.Core;
 using Frosty.Core.Viewport;
 using Frosty.Hash;
 using FrostySdk;
@@ -793,7 +795,7 @@ namespace LevelEditorPlugin.Render
                     Vector3 b = Vector3.Cross(n, t) * vertex.Bitangent.W;
 
                     vertex.Bitangent = new Vector4(b.X, b.Y, b.Z, 1.0f);
-                    vertex.Bitangent = Vector4.Normalize(vertex.Bitangent);
+                    vertex.Bitangent = MathCompat.SafeNormalize(vertex.Bitangent);
                     vertices[v] = vertex;
                 }
             }
@@ -833,7 +835,7 @@ namespace LevelEditorPlugin.Render
         public float CullScreenArea { get; private set; } = 0.0f;
 
 
-        public MeshRenderable(RenderCreateState state, MeshSet meshSet, Guid meshGuid, FrostySdk.Ebx.MeshLodGroup lodGroup, MeshRenderSkeleton skeleton)
+        public MeshRenderable(RenderCreateState state, MeshSet meshSet, Guid meshGuid, dynamic lodGroup, MeshRenderSkeleton skeleton)
         {
             LodDistances[0] = lodGroup.Lod1Distance;
             LodDistances[1] = lodGroup.Lod2Distance;

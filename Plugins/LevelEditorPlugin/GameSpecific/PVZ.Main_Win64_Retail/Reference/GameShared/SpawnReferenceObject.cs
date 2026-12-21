@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpawnReferenceObjectData))]
-	public class SpawnReferenceObject : ReferenceObject, IEntityData<FrostySdk.Ebx.SpawnReferenceObjectData>
+	[EntityBinding(DataType = "SpawnReferenceObjectData")]
+	public class SpawnReferenceObject : ReferenceObject
 	{
-		public new FrostySdk.Ebx.SpawnReferenceObjectData Data => data as FrostySdk.Ebx.SpawnReferenceObjectData;
+		public new dynamic Data => data;
 
-		public SpawnReferenceObject(FrostySdk.Ebx.SpawnReferenceObjectData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpawnReferenceObject(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

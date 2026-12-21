@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTVec3TrackData))]
-	public class ANTVec3Track : Vec3Track, IEntityData<FrostySdk.Ebx.ANTVec3TrackData>
+	[EntityBinding(DataType = "ANTVec3TrackData")]
+	public class ANTVec3Track : Vec3Track
 	{
-		public new FrostySdk.Ebx.ANTVec3TrackData Data => data as FrostySdk.Ebx.ANTVec3TrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTVec3Track";
 
-		public ANTVec3Track(FrostySdk.Ebx.ANTVec3TrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTVec3Track(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

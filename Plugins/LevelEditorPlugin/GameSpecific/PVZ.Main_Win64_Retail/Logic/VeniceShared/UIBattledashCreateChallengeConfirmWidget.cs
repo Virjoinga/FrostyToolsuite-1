@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBattledashCreateChallengeConfirmWidgetData))]
-	public class UIBattledashCreateChallengeConfirmWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBattledashCreateChallengeConfirmWidgetData>
+	[EntityBinding(DataType = "UIBattledashCreateChallengeConfirmWidgetData")]
+	public class UIBattledashCreateChallengeConfirmWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBattledashCreateChallengeConfirmWidgetData Data => data as FrostySdk.Ebx.UIBattledashCreateChallengeConfirmWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBattledashCreateChallengeConfirmWidget";
 
-		public UIBattledashCreateChallengeConfirmWidget(FrostySdk.Ebx.UIBattledashCreateChallengeConfirmWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBattledashCreateChallengeConfirmWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

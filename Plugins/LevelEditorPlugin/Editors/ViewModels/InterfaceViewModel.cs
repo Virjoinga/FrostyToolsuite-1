@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using LevelEditorPlugin.Converters;
 using LevelEditorPlugin.Entities;
 using System;
@@ -44,11 +45,11 @@ namespace LevelEditorPlugin.Editors
         }
         public ICommand PushCommand => m_pushCommand;
 
-        private DataField m_dataField;
+        private dynamic m_dataField;
         private string m_dataValue;
         private ICommand m_pushCommand;
 
-        public InputPropertyViewModel(DataField inDataField, ICommand interfacePushCommand)
+        public InputPropertyViewModel(dynamic inDataField, ICommand interfacePushCommand)
         {
             m_dataField = inDataField;
             m_dataValue = m_dataField.Value;
@@ -84,10 +85,10 @@ namespace LevelEditorPlugin.Editors
             }
         }
 
-        private DataField m_dataField;
+        private dynamic m_dataField;
         private string m_dataValue;
 
-        public OutputPropertyViewModel(DataField inDataField)
+        public OutputPropertyViewModel(dynamic inDataField)
         {
             m_dataField = inDataField;
             m_dataValue = m_dataField.Value;
@@ -111,10 +112,10 @@ namespace LevelEditorPlugin.Editors
         public int Hash => m_dynamicEvent.Id;
         public ICommand PushCommand => m_pushCommand;
 
-        private DynamicEvent m_dynamicEvent;
+        private dynamic m_dynamicEvent;
         private ICommand m_pushCommand;
 
-        public InputEventViewModel(DynamicEvent inEvent, ICommand interfacePushCommand)
+        public InputEventViewModel(dynamic inEvent, ICommand interfacePushCommand)
         {
             m_dynamicEvent = inEvent;
             m_pushCommand = new RelayCommand((o) => { interfacePushCommand.Execute(this); });
@@ -167,12 +168,12 @@ namespace LevelEditorPlugin.Editors
             }
         }
 
-        private DynamicEvent m_dynamicEvent;
+        private dynamic m_dynamicEvent;
         private bool m_triggered;
         private Timer m_timer;
         private float m_alpha;
 
-        public OutputEventViewModel(DynamicEvent inEvent)
+        public OutputEventViewModel(dynamic inEvent)
         {
             m_dynamicEvent = inEvent;
             m_timer = new Timer(OnTimer, null, Timeout.Infinite, Timeout.Infinite);
@@ -200,9 +201,9 @@ namespace LevelEditorPlugin.Editors
         public string Name => m_dynamicLink.Name;
         public int Hash => m_dynamicLink.Id;
 
-        private DynamicLink m_dynamicLink;
+        private dynamic m_dynamicLink;
 
-        public InputLinkViewModel(DynamicLink inLink)
+        public InputLinkViewModel(dynamic inLink)
         {
             m_dynamicLink = inLink;
         }
@@ -224,9 +225,9 @@ namespace LevelEditorPlugin.Editors
         public string Name => m_dynamicLink.Name;
         public int Hash => m_dynamicLink.Id;
 
-        private DynamicLink m_dynamicLink;
+        private dynamic m_dynamicLink;
 
-        public OutputLinkViewModel(DynamicLink inLink)
+        public OutputLinkViewModel(dynamic inLink)
         {
             m_dynamicLink = inLink;
         }
@@ -261,33 +262,33 @@ namespace LevelEditorPlugin.Editors
             if (m_owner.Interface != null)
             {
                 // input property
-                foreach (DataField dataField in m_owner.Interface.Data.Fields.Where(df => df.AccessType == FrostySdk.Ebx.FieldAccessType.FieldAccessType_Target || df.AccessType == FrostySdk.Ebx.FieldAccessType.FieldAccessType_SourceAndTarget))
+                foreach (dynamic dataField in EbxHelper.Items((object)m_owner.Interface.Data.Fields).Where(df => df.AccessType == EbxHelper.Enum("FieldAccessType", "FieldAccessType_Target") || df.AccessType == EbxHelper.Enum("FieldAccessType", "FieldAccessType_SourceAndTarget")))
                 {
                     m_interfaceVars.Add(new InputPropertyViewModel(dataField, new RelayCommand(OnPushPropertyCommand)));
                 }
                 // input event
-                foreach (DynamicEvent dynamicEvent in m_owner.Interface.Data.InputEvents)
+                foreach (dynamic dynamicEvent in m_owner.Interface.Data.InputEvents)
                 {
                     m_interfaceVars.Add(new InputEventViewModel(dynamicEvent, new RelayCommand(OnPushEventCommand)));
                 }
                 // input link
-                foreach (DynamicLink dynamicLink in m_owner.Interface.Data.InputLinks)
+                foreach (dynamic dynamicLink in m_owner.Interface.Data.InputLinks)
                 {
                     m_interfaceVars.Add(new InputLinkViewModel(dynamicLink));
                 }
 
                 // output property
-                foreach (DataField dataField in m_owner.Interface.Data.Fields.Where(df => df.AccessType == FrostySdk.Ebx.FieldAccessType.FieldAccessType_Source || df.AccessType == FrostySdk.Ebx.FieldAccessType.FieldAccessType_SourceAndTarget))
+                foreach (dynamic dataField in EbxHelper.Items((object)m_owner.Interface.Data.Fields).Where(df => df.AccessType == EbxHelper.Enum("FieldAccessType", "FieldAccessType_Source") || df.AccessType == EbxHelper.Enum("FieldAccessType", "FieldAccessType_SourceAndTarget")))
                 {
                     m_interfaceVars.Add(new OutputPropertyViewModel(dataField));
                 }
                 // output event
-                foreach (DynamicEvent dynamicEvent in m_owner.Interface.Data.OutputEvents)
+                foreach (dynamic dynamicEvent in m_owner.Interface.Data.OutputEvents)
                 {
                     m_interfaceVars.Add(new OutputEventViewModel(dynamicEvent));
                 }
                 // output link
-                foreach (DynamicLink dynamicLink in m_owner.Interface.Data.OutputLinks)
+                foreach (dynamic dynamicLink in m_owner.Interface.Data.OutputLinks)
                 {
                     m_interfaceVars.Add(new OutputLinkViewModel(dynamicLink));
                 }

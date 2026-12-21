@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BreakableModelHealthComponentData))]
-	public class BreakableModelHealthComponent : GameHealthComponent, IEntityData<FrostySdk.Ebx.BreakableModelHealthComponentData>
+	[EntityBinding(DataType = "BreakableModelHealthComponentData")]
+	public class BreakableModelHealthComponent : GameHealthComponent
 	{
-		public new FrostySdk.Ebx.BreakableModelHealthComponentData Data => data as FrostySdk.Ebx.BreakableModelHealthComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BreakableModelHealthComponent";
 
-		public BreakableModelHealthComponent(FrostySdk.Ebx.BreakableModelHealthComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BreakableModelHealthComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

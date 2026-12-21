@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZFriendZoneEntityData))]
-	public class PVZFriendZoneEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZFriendZoneEntityData>
+	[EntityBinding(DataType = "PVZFriendZoneEntityData")]
+	public class PVZFriendZoneEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZFriendZoneEntityData Data => data as FrostySdk.Ebx.PVZFriendZoneEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZFriendZone";
 
-		public PVZFriendZoneEntity(FrostySdk.Ebx.PVZFriendZoneEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZFriendZoneEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

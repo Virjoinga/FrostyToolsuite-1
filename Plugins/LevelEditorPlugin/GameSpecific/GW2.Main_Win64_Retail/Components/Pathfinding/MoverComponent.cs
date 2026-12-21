@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MoverComponentData))]
-	public class MoverComponent : GameComponent, IEntityData<FrostySdk.Ebx.MoverComponentData>
+	[EntityBinding(DataType = "MoverComponentData")]
+	public class MoverComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.MoverComponentData Data => data as FrostySdk.Ebx.MoverComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MoverComponent";
 
-		public MoverComponent(FrostySdk.Ebx.MoverComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public MoverComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

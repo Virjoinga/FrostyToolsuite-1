@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ExplosionPackPhysicsComponentData))]
-	public class ExplosionPackPhysicsComponent : GamePhysicsComponent, IEntityData<FrostySdk.Ebx.ExplosionPackPhysicsComponentData>
+	[EntityBinding(DataType = "ExplosionPackPhysicsComponentData")]
+	public class ExplosionPackPhysicsComponent : GamePhysicsComponent
 	{
-		public new FrostySdk.Ebx.ExplosionPackPhysicsComponentData Data => data as FrostySdk.Ebx.ExplosionPackPhysicsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ExplosionPackPhysicsComponent";
 
-		public ExplosionPackPhysicsComponent(FrostySdk.Ebx.ExplosionPackPhysicsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ExplosionPackPhysicsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

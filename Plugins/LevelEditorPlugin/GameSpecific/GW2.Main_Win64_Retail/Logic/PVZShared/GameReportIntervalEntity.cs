@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GameReportIntervalEntityData))]
-	public class GameReportIntervalEntity : LogicEntity, IEntityData<FrostySdk.Ebx.GameReportIntervalEntityData>
+	[EntityBinding(DataType = "GameReportIntervalEntityData")]
+	public class GameReportIntervalEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.GameReportIntervalEntityData Data => data as FrostySdk.Ebx.GameReportIntervalEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GameReportInterval";
 
-		public GameReportIntervalEntity(FrostySdk.Ebx.GameReportIntervalEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public GameReportIntervalEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

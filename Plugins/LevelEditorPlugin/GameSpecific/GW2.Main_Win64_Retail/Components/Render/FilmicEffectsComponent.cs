@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FilmicEffectsComponentData))]
-	public class FilmicEffectsComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.FilmicEffectsComponentData>
+	[EntityBinding(DataType = "FilmicEffectsComponentData")]
+	public class FilmicEffectsComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.FilmicEffectsComponentData Data => data as FrostySdk.Ebx.FilmicEffectsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FilmicEffectsComponent";
 
-		public FilmicEffectsComponent(FrostySdk.Ebx.FilmicEffectsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public FilmicEffectsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICustomizeVehiclesTabBarWidgetData))]
-	public class UICustomizeVehiclesTabBarWidget : UITabBarWidget, IEntityData<FrostySdk.Ebx.UICustomizeVehiclesTabBarWidgetData>
+	[EntityBinding(DataType = "UICustomizeVehiclesTabBarWidgetData")]
+	public class UICustomizeVehiclesTabBarWidget : UITabBarWidget
 	{
-		public new FrostySdk.Ebx.UICustomizeVehiclesTabBarWidgetData Data => data as FrostySdk.Ebx.UICustomizeVehiclesTabBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICustomizeVehiclesTabBarWidget";
 
-		public UICustomizeVehiclesTabBarWidget(FrostySdk.Ebx.UICustomizeVehiclesTabBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICustomizeVehiclesTabBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

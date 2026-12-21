@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Editors;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Editors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,10 +9,10 @@ using FrostySdk.Ebx;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.TimelineTrackData))]
-    public class TimelineTrack : Entity, IEntityData<FrostySdk.Ebx.TimelineTrackData>, ITimelineTrackEntity, IContainerOfEntities
+    [EntityBinding(DataType = "TimelineTrackData")]
+    public class TimelineTrack : Entity, ITimelineTrackEntity, IContainerOfEntities
     {
-        public FrostySdk.Ebx.TimelineTrackData Data => data as FrostySdk.Ebx.TimelineTrackData;
+        public dynamic Data => data;
         public virtual string Icon => "";
         public TimelineEntity Timeline => owningTimeline;
         public IEnumerable<TimelineTrack> Tracks => tracks;
@@ -21,8 +22,8 @@ namespace LevelEditorPlugin.Entities
         protected List<TimelineTrack> tracks = new List<TimelineTrack>();
         protected TimelineEntity owningTimeline;
 
-        public TimelineTrack(FrostySdk.Ebx.TimelineTrackData inData, Entity inParent)
-            : base(inData, inParent)
+        public TimelineTrack(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             owningTimeline = FindAncestor<TimelineEntity>();
         }
@@ -90,7 +91,7 @@ namespace LevelEditorPlugin.Entities
 
         protected TimelineTrack CreateEntityFromRef(FrostySdk.Ebx.PointerRef pr)
         {
-            TimelineTrackData objectData = pr.GetObjectAs<FrostySdk.Ebx.TimelineTrackData>();
+            dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(pr, "TimelineTrackData");
             return CreateEntity(objectData) as TimelineTrack;
         }
     }

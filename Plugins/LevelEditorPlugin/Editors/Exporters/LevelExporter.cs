@@ -1,4 +1,6 @@
-﻿using Frosty.Core;
+﻿using FrostySdk.Managers.Entries;
+using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Controls;
 using Frosty.Core.Viewport;
 using Frosty.Core.Windows;
@@ -39,10 +41,8 @@ namespace LevelEditorPlugin.Editors.Exporters
             [DisplayName("Use Alpha In Materials")]
             public bool UseAlpha { get; set; } = true;
 
-#if !GW1
             [DisplayName("Use Emission In Materials")]
             public bool UseEmission { get; set; } = false;
-#endif
             [DisplayName("Terrain Decimation (none = 1)")]
             public float TerrainDecimation { get; set; } = 0.05f;
         }
@@ -68,9 +68,7 @@ namespace LevelEditorPlugin.Editors.Exporters
                 LODIndex = Config.Get("LODIndex", 0),
                 ExportPrefabs = Config.Get("ExportPrefabs", true),
                 UseAlpha = Config.Get("UseAlpha", true),
-#if !GW1
                 UseEmission = Config.Get("UseEmission", false),
-#endif
                 TerrainDecimation = Config.Get("TerrainDecimation", 0.05f)
             };
 
@@ -81,9 +79,10 @@ namespace LevelEditorPlugin.Editors.Exporters
                 Config.Add("LODIndex", exportSettings.LODIndex);
                 Config.Add("ExportPrefabs", exportSettings.ExportPrefabs);
                 Config.Add("UseAlpha", exportSettings.UseAlpha);
-#if !GW1
-                Config.Add("UseEmission", exportSettings.UseEmission);
-#endif
+                if (!GameProfile.IsGW1)
+                {
+                    Config.Add("UseEmission", exportSettings.UseEmission);
+                }
                 Config.Add("TerrainDecimation", exportSettings.TerrainDecimation);
 
                 Config.Save();
@@ -139,9 +138,10 @@ namespace LevelEditorPlugin.Editors.Exporters
                 xmlWriterMeshes.WriteElementString("LODIndex", exportSettings.LODIndex.ToString());
                 xmlWriterMeshes.WriteElementString("ExportPrefabs", exportSettings.ExportPrefabs.ToString());
                 xmlWriterMeshes.WriteElementString("UseAlpha", exportSettings.UseAlpha.ToString());
-#if !GW1
-                xmlWriterMeshes.WriteElementString("UseEmission", exportSettings.UseEmission.ToString());
-#endif
+                if (!GameProfile.IsGW1)
+                {
+                    xmlWriterMeshes.WriteElementString("UseEmission", exportSettings.UseEmission.ToString());
+                }
                 xmlWriterMeshes.WriteElementString("TerrainDecimation", exportSettings.TerrainDecimation.ToString());
 
                 xmlWriterMeshes.WriteEndElement();
@@ -177,11 +177,7 @@ namespace LevelEditorPlugin.Editors.Exporters
 
                 foreach (Entities.Entity entity in entityList)
                 {
-#if GW1
-                    if (entity is Entities.PointLightEntity light)
-#else
-                    if (entity is Entities.PbrSphereLightEntity light)
-#endif
+                    if (EbxHelper.Is(entity.GetRawData(), GameProfile.IsGW1 ? "PointLightEntityData" : "PbrSphereLightEntityData") && entity is Entities.Entity light)
                     {
                         EbxAssetEntry entry = App.AssetManager.GetEbxEntry(light.Owner.FileGuid);
 
@@ -219,7 +215,7 @@ namespace LevelEditorPlugin.Editors.Exporters
             });
         }
 
-        private void ExportObjects(List<object> objects, FrostyTaskWindow task, FBXExporter exporter, LinearTransform offset = null)
+        private void ExportObjects(List<object> objects, FrostyTaskWindow task, FBXExporter exporter, dynamic offset = null)
         {
             string basePath = Path.Combine(Environment.CurrentDirectory, "Levels", rootLayer.LayerName);
 
@@ -230,11 +226,11 @@ namespace LevelEditorPlugin.Editors.Exporters
             xmlWriterMeshes.WriteStartElement("StaticModelInstances");
 
             int count = 0;
-            foreach (object entity in objects.Where(e => e is StaticModelGroupElementEntity || e is StaticModelGroupElementEntityData))
+            foreach (object entity in objects.Where(e => e is StaticModelGroupElementEntity || PluginDataTypes.IsStaticModelGroupElementEntityData(e)))
             {
                 xmlWriterMeshes.WriteStartElement("StaticModelGroupElementEntity");
 
-                StaticModelGroupElementEntityData smiData = (entity as StaticModelGroupElementEntity)?.Data ?? entity as StaticModelGroupElementEntityData;
+                dynamic smiData = (entity is StaticModelGroupElementEntity smge) ? smge.Data : entity;
 
                 //Get required assets (Object blueprint, mesh asset)
                 EbxAssetEntry objBlueprint = App.AssetManager.GetEbxEntry(smiData.Blueprint.External.FileGuid);
@@ -279,7 +275,7 @@ namespace LevelEditorPlugin.Editors.Exporters
                     hasExportedMesh[path] = true;
                 }
 
-                LinearTransform transform = smiData.Transform;
+                dynamic transform = smiData.Transform;
                 if (offset != null)
                 {
                     transform = Entities.Entity.MakeLinearTransform(
@@ -302,22 +298,18 @@ namespace LevelEditorPlugin.Editors.Exporters
 
             int instanceCount = 0;
 
-#if GW1
-            foreach (object entity in objects.Where(e => e is ReferenceObject || e is ReferenceObjectData))
-#else
-            foreach (object entity in objects.Where(e => e is ObjectReferenceObject || e is ObjectReferenceObjectData))
-#endif
+            foreach (object entity in objects.Where(e => GameProfile.IsGW1
+                ? (e is ReferenceObject || EbxHelper.Is(e, "ReferenceObjectData"))
+                : (e is ObjectReferenceObject || EbxHelper.Is(e, "ObjectReferenceObjectData"))))
             {
-#if GW1
-                ReferenceObjectData data = (entity as ReferenceObject)?.Data ?? entity as ReferenceObjectData;
-#else
-                ObjectReferenceObjectData data = (entity as ObjectReferenceObject)?.Data ?? entity as ObjectReferenceObjectData;
-#endif
+                dynamic data = GameProfile.IsGW1
+                    ? ((entity as ReferenceObject)?.Data ?? EbxHelper.As(entity, "ReferenceObjectData"))
+                    : ((entity as ObjectReferenceObject)?.Data ?? EbxHelper.As(entity, "ObjectReferenceObjectData"));
                 if (data.GetType().Name == "ObjectReferenceObjectData" || data.GetType().Name == "ReferenceObjectData")
                 {
                     EbxAssetEntry objBlueprint = App.AssetManager.GetEbxEntry(data.Blueprint.External.FileGuid);
 
-                    LinearTransform blueprintTransform = data.BlueprintTransform;
+                    dynamic blueprintTransform = data.BlueprintTransform;
 
                     if (offset != null)
                     {
@@ -335,15 +327,15 @@ namespace LevelEditorPlugin.Editors.Exporters
                 }
             }
 
-            foreach (object entity in objects.Where(e => e is ReferenceObject || e is ReferenceObjectData))
+            foreach (object entity in objects.Where(e => e is ReferenceObject || EbxHelper.Is(e, "ReferenceObjectData")))
             {
-                ReferenceObjectData data = (entity as ReferenceObject)?.Data ?? entity as ReferenceObjectData;
+                dynamic data = (entity as ReferenceObject)?.Data ?? EbxHelper.As(entity, "ReferenceObjectData");
 
                 EbxAssetEntry objBlueprint = App.AssetManager.GetEbxEntry(data.Blueprint.External.FileGuid);
 
                 if (objBlueprint != null)
                 {
-                    LinearTransform blueprintTransform = data.BlueprintTransform;
+                    dynamic blueprintTransform = data.BlueprintTransform;
 
                     if (offset != null)
                     {
@@ -383,11 +375,7 @@ namespace LevelEditorPlugin.Editors.Exporters
                     // also export any lights in the prefab
                     foreach (var obj in asset.Objects)
                     {
-#if GW1
-                        if (obj is PointLightEntityData light)
-#else
-                        if (obj is PbrSphereLightEntityData light)
-#endif
+                        if (EbxHelper.Is(obj, GameProfile.IsGW1 ? "PointLightEntityData" : "PbrSphereLightEntityData") && EbxHelper.As(obj, GameProfile.IsGW1 ? "PointLightEntityData" : "PbrSphereLightEntityData") is var light)
                         {
                             AssetDefinition assetDefinition = App.PluginManager.GetAssetDefinition(objBlueprint.Type) ?? new AssetDefinition();
 
@@ -412,7 +400,7 @@ namespace LevelEditorPlugin.Editors.Exporters
             xmlWriterMeshes.WriteElementString("ObjectCount", instanceCount.ToString());
         }
 
-        private bool ExportObjectBlueprint(EbxAssetEntry objBlueprint, LinearTransform transform, string meshPath, string texturePath, FrostyTaskWindow task, FBXExporter exporter)
+        private bool ExportObjectBlueprint(EbxAssetEntry objBlueprint, dynamic transform, string meshPath, string texturePath, FrostyTaskWindow task, FBXExporter exporter)
         {
             if (objBlueprint == null)
                 return false;
@@ -464,7 +452,7 @@ namespace LevelEditorPlugin.Editors.Exporters
             return true;
         }
 
-        private void WriteTransformToXML(XmlWriter xmlWriter, LinearTransform smiTransform)
+        private void WriteTransformToXML(XmlWriter xmlWriter, dynamic smiTransform)
         {
             xmlWriter.WriteStartElement("Transform");
             xmlWriter.WriteStartElement("LinearTransform");
@@ -507,7 +495,7 @@ namespace LevelEditorPlugin.Editors.Exporters
         {
             try
             {
-                MeshAsset meshAsset = App.AssetManager.GetEbx(meshAssetEbx).RootObject as MeshAsset;
+                dynamic meshAsset = EbxHelper.As(App.AssetManager.GetEbx(meshAssetEbx).RootObject, "MeshAsset");
 
                 xmlWriter.WriteStartElement("Material");
                 xmlWriter.WriteElementString("Name", meshAssetEbx.Name);

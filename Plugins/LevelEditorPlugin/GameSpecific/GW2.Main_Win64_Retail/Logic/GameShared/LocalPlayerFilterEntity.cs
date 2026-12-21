@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LocalPlayerFilterEntityData))]
-	public class LocalPlayerFilterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.LocalPlayerFilterEntityData>
+	[EntityBinding(DataType = "LocalPlayerFilterEntityData")]
+	public class LocalPlayerFilterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.LocalPlayerFilterEntityData Data => data as FrostySdk.Ebx.LocalPlayerFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LocalPlayerFilter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public LocalPlayerFilterEntity(FrostySdk.Ebx.LocalPlayerFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LocalPlayerFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

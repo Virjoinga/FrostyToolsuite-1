@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CheckpointEntityData))]
-	public class CheckpointEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CheckpointEntityData>
+	[EntityBinding(DataType = "CheckpointEntityData")]
+	public class CheckpointEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CheckpointEntityData Data => data as FrostySdk.Ebx.CheckpointEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Checkpoint";
 
-		public CheckpointEntity(FrostySdk.Ebx.CheckpointEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CheckpointEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

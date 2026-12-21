@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DebugPropertySyncEntityData))]
-	public class DebugPropertySyncEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DebugPropertySyncEntityData>
+	[EntityBinding(DataType = "DebugPropertySyncEntityData")]
+	public class DebugPropertySyncEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DebugPropertySyncEntityData Data => data as FrostySdk.Ebx.DebugPropertySyncEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DebugPropertySync";
 
-		public DebugPropertySyncEntity(FrostySdk.Ebx.DebugPropertySyncEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DebugPropertySyncEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

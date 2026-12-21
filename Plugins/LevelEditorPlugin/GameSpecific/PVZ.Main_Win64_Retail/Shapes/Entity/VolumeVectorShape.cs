@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VolumeVectorShapeData))]
-	public class VolumeVectorShape : VectorShape, IEntityData<FrostySdk.Ebx.VolumeVectorShapeData>
+	[EntityBinding(DataType = "VolumeVectorShapeData")]
+	public class VolumeVectorShape : VectorShape
 	{
-		public new FrostySdk.Ebx.VolumeVectorShapeData Data => data as FrostySdk.Ebx.VolumeVectorShapeData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VolumeVectorShape";
 
-		public VolumeVectorShape(FrostySdk.Ebx.VolumeVectorShapeData inData, Entity inParent)
-			: base(inData, inParent)
+		public VolumeVectorShape(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

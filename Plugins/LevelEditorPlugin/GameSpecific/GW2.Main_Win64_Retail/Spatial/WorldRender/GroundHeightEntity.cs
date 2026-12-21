@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GroundHeightEntityData))]
-	public class GroundHeightEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.GroundHeightEntityData>
+	[EntityBinding(DataType = "GroundHeightEntityData")]
+	public class GroundHeightEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.GroundHeightEntityData Data => data as FrostySdk.Ebx.GroundHeightEntityData;
+		public new dynamic Data => data;
 
-		public GroundHeightEntity(FrostySdk.Ebx.GroundHeightEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public GroundHeightEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

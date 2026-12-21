@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LightEffectEntityData))]
-	public class LightEffectEntity : EffectEntity, IEntityData<FrostySdk.Ebx.LightEffectEntityData>
+	[EntityBinding(DataType = "LightEffectEntityData")]
+	public class LightEffectEntity : EffectEntity
 	{
-		public new FrostySdk.Ebx.LightEffectEntityData Data => data as FrostySdk.Ebx.LightEffectEntityData;
+		public new dynamic Data => data;
 
-		public LightEffectEntity(FrostySdk.Ebx.LightEffectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LightEffectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

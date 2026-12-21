@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PhysicsRagdollContraintData))]
-	public class PhysicsRagdollContraint : PhysicsConstraint, IEntityData<FrostySdk.Ebx.PhysicsRagdollContraintData>
+	[EntityBinding(DataType = "PhysicsRagdollContraintData")]
+	public class PhysicsRagdollContraint : PhysicsConstraint
 	{
-		public new FrostySdk.Ebx.PhysicsRagdollContraintData Data => data as FrostySdk.Ebx.PhysicsRagdollContraintData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PhysicsRagdollContraint";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PhysicsRagdollContraint(FrostySdk.Ebx.PhysicsRagdollContraintData inData, Entity inParent)
-			: base(inData, inParent)
+		public PhysicsRagdollContraint(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

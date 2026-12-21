@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LadderEntityData))]
-	public class LadderEntity : StaticModelEntity, IEntityData<FrostySdk.Ebx.LadderEntityData>
+	[EntityBinding(DataType = "LadderEntityData")]
+	public class LadderEntity : StaticModelEntity
 	{
-		public new FrostySdk.Ebx.LadderEntityData Data => data as FrostySdk.Ebx.LadderEntityData;
+		public new dynamic Data => data;
 
-		public LadderEntity(FrostySdk.Ebx.LadderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LadderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

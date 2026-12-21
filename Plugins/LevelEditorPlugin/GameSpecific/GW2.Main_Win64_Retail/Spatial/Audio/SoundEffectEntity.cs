@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoundEffectEntityData))]
-	public class SoundEffectEntity : ChildEffectEntity, IEntityData<FrostySdk.Ebx.SoundEffectEntityData>
+	[EntityBinding(DataType = "SoundEffectEntityData")]
+	public class SoundEffectEntity : ChildEffectEntity
 	{
-		public new FrostySdk.Ebx.SoundEffectEntityData Data => data as FrostySdk.Ebx.SoundEffectEntityData;
+		public new dynamic Data => data;
 
-		public SoundEffectEntity(FrostySdk.Ebx.SoundEffectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoundEffectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

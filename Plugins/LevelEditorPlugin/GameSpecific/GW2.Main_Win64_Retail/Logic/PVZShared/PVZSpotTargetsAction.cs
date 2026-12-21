@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSpotTargetsActionData))]
-	public class PVZSpotTargetsAction : PVZResurrectionAction, IEntityData<FrostySdk.Ebx.PVZSpotTargetsActionData>
+	[EntityBinding(DataType = "PVZSpotTargetsActionData")]
+	public class PVZSpotTargetsAction : PVZResurrectionAction
 	{
-		public new FrostySdk.Ebx.PVZSpotTargetsActionData Data => data as FrostySdk.Ebx.PVZSpotTargetsActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSpotTargetsAction";
 
-		public PVZSpotTargetsAction(FrostySdk.Ebx.PVZSpotTargetsActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSpotTargetsAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

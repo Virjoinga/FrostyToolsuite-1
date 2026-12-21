@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VaseEntityData))]
-	public class VaseEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VaseEntityData>
+	[EntityBinding(DataType = "VaseEntityData")]
+	public class VaseEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VaseEntityData Data => data as FrostySdk.Ebx.VaseEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Vase";
 
-		public VaseEntity(FrostySdk.Ebx.VaseEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VaseEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

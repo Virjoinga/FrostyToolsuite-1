@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Editors;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Managers;
 using System;
 using System.Collections.Generic;
@@ -7,22 +8,22 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.LogicPrefabReferenceObjectData))]
-    public class LogicPrefabReferenceObject : LogicReferenceObject, IEntityData<FrostySdk.Ebx.LogicPrefabReferenceObjectData>
+    [ExcludeGames(GW1 = true)]
+    [EntityBinding(DataType = "LogicPrefabReferenceObjectData")]
+    public class LogicPrefabReferenceObject : LogicReferenceObject
     {
-        public new FrostySdk.Ebx.LogicPrefabReferenceObjectData Data => data as FrostySdk.Ebx.LogicPrefabReferenceObjectData;
+        public new dynamic Data => data;
         public new Assets.LogicPrefabBlueprint Blueprint => blueprint as Assets.LogicPrefabBlueprint;
 
-        public LogicPrefabReferenceObject(FrostySdk.Ebx.LogicPrefabReferenceObjectData inData, Entity inParent, EntityWorld inWorld)
-            : base(inData, inParent, inWorld)
+        public LogicPrefabReferenceObject(dynamic inData, Entity inParent, EntityWorld inWorld)
+            : base((object)inData, inParent, inWorld)
         {
         }
 
-        public LogicPrefabReferenceObject(FrostySdk.Ebx.LogicPrefabReferenceObjectData inData, Entity inParent)
-            : this(inData, inParent, null)
+        public LogicPrefabReferenceObject(dynamic inData, Entity inParent)
+            : this((object)inData, inParent, null)
         {
         }
 
@@ -35,7 +36,7 @@ namespace LevelEditorPlugin.Entities
         public override void RemoveEntity(Entity inEntity)
         {
             Guid instanceGuid = inEntity.InstanceGuid;
-            Blueprint.Data.Objects.Remove(Blueprint.Data.Objects.Find(p => p.GetInstanceGuid() == instanceGuid));
+            Blueprint.Data.Objects.Remove(EbxHelper.Items((object)Blueprint.Data.Objects).FirstOrDefault(p => LevelEditorPlugin.Editors.Utils.GetInstanceGuid(p) == instanceGuid));
         }
 
         protected override void Initialize()
@@ -50,4 +51,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-#endif

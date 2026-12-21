@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIElementLayerEntityData))]
-	public class UIElementLayerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIElementLayerEntityData>
+	[EntityBinding(DataType = "UIElementLayerEntityData")]
+	public class UIElementLayerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIElementLayerEntityData Data => data as FrostySdk.Ebx.UIElementLayerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIElementLayer";
 
-		public UIElementLayerEntity(FrostySdk.Ebx.UIElementLayerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIElementLayerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

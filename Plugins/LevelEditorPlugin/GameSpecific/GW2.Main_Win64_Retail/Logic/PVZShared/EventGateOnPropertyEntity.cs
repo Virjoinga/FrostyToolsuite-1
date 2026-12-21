@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventGateOnPropertyEntityData))]
-	public class EventGateOnPropertyEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventGateOnPropertyEntityData>
+	[EntityBinding(DataType = "EventGateOnPropertyEntityData")]
+	public class EventGateOnPropertyEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.EventGateOnPropertyEntityData Data => data as FrostySdk.Ebx.EventGateOnPropertyEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventGateOnProperty";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public EventGateOnPropertyEntity(FrostySdk.Ebx.EventGateOnPropertyEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EventGateOnPropertyEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

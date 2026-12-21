@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RadarScanActionData))]
-	public class RadarScanAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.RadarScanActionData>
+	[EntityBinding(DataType = "RadarScanActionData")]
+	public class RadarScanAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.RadarScanActionData Data => data as FrostySdk.Ebx.RadarScanActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RadarScanAction";
 
-		public RadarScanAction(FrostySdk.Ebx.RadarScanActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public RadarScanAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,4 +1,6 @@
-﻿using Frosty.Core;
+﻿using FrostySdk.Managers.Entries;
+using LevelEditorPlugin.Library;
+using Frosty.Core;
 using FrostySdk.Ebx;
 using FrostySdk.Managers;
 using System;
@@ -10,15 +12,15 @@ using FrostySdk.IO;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.MeshVariationDatabase))]
-    public class MeshVariationDatabase : Asset, IAssetData<FrostySdk.Ebx.MeshVariationDatabase>
+    [AssetBinding(DataType = "MeshVariationDatabase")]
+    public class MeshVariationDatabase : Asset
     {
-        public FrostySdk.Ebx.MeshVariationDatabase Data => data as FrostySdk.Ebx.MeshVariationDatabase;
+        public dynamic Data => data;
 
         private static Dictionary<uint, FrostySdk.IO.EbxImportReference> variationNameCache = new Dictionary<uint, FrostySdk.IO.EbxImportReference>();
 
-        public MeshVariationDatabase(Guid fileGuid, FrostySdk.Ebx.MeshVariationDatabase inData)
-            : base(fileGuid, inData)
+        public MeshVariationDatabase(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
 
@@ -32,7 +34,7 @@ namespace LevelEditorPlugin.Assets
                 foreach (EbxAssetEntry ebxEntry in App.AssetManager.EnumerateEbx("ObjectVariation"))
                 {
                     EbxAsset ebxAsset = App.AssetManager.GetEbx(ebxEntry);
-                    ObjectVariation variation = ebxAsset.RootObject as ObjectVariation;
+                    dynamic variation = EbxHelper.As(ebxAsset.RootObject, "ObjectVariation");
 
                     variationNameCache.Add(variation.NameHash, new FrostySdk.IO.EbxImportReference() { FileGuid = ebxEntry.Guid, ClassGuid = ebxAsset.RootInstanceGuid });
                 }

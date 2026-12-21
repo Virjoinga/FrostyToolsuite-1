@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIEndOfRoundEntityData))]
-	public class PVZUIEndOfRoundEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZUIEndOfRoundEntityData>
+	[EntityBinding(DataType = "PVZUIEndOfRoundEntityData")]
+	public class PVZUIEndOfRoundEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZUIEndOfRoundEntityData Data => data as FrostySdk.Ebx.PVZUIEndOfRoundEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIEndOfRound";
 
-		public PVZUIEndOfRoundEntity(FrostySdk.Ebx.PVZUIEndOfRoundEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIEndOfRoundEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

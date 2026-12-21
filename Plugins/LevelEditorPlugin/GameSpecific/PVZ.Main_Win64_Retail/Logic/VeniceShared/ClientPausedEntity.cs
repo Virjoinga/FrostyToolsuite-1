@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientPausedEntityData))]
-	public class ClientPausedEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientPausedEntityData>
+	[EntityBinding(DataType = "ClientPausedEntityData")]
+	public class ClientPausedEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientPausedEntityData Data => data as FrostySdk.Ebx.ClientPausedEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientPaused";
 
-		public ClientPausedEntity(FrostySdk.Ebx.ClientPausedEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientPausedEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

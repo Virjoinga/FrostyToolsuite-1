@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIListRowSliderWidgetData))]
-	public class UIListRowSliderWidget : UIListRowLabelWidget, IEntityData<FrostySdk.Ebx.UIListRowSliderWidgetData>
+	[EntityBinding(DataType = "UIListRowSliderWidgetData")]
+	public class UIListRowSliderWidget : UIListRowLabelWidget
 	{
-		public new FrostySdk.Ebx.UIListRowSliderWidgetData Data => data as FrostySdk.Ebx.UIListRowSliderWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIListRowSliderWidget";
 
-		public UIListRowSliderWidget(FrostySdk.Ebx.UIListRowSliderWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIListRowSliderWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

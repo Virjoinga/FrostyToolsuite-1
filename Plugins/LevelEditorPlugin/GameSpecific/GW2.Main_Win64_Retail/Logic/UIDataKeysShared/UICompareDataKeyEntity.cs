@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICompareDataKeyEntityData))]
-	public class UICompareDataKeyEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UICompareDataKeyEntityData>
+	[EntityBinding(DataType = "UICompareDataKeyEntityData")]
+	public class UICompareDataKeyEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UICompareDataKeyEntityData Data => data as FrostySdk.Ebx.UICompareDataKeyEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICompareDataKey";
 
-		public UICompareDataKeyEntity(FrostySdk.Ebx.UICompareDataKeyEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICompareDataKeyEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PathfindingSystemEntityData))]
-	public class PathfindingSystemEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PathfindingSystemEntityData>
+	[EntityBinding(DataType = "PathfindingSystemEntityData")]
+	public class PathfindingSystemEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PathfindingSystemEntityData Data => data as FrostySdk.Ebx.PathfindingSystemEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PathfindingSystem";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PathfindingSystemEntity(FrostySdk.Ebx.PathfindingSystemEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PathfindingSystemEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

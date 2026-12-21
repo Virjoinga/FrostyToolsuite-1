@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SubLevelStatusEntityData))]
-	public class SubLevelStatusEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SubLevelStatusEntityData>
+	[EntityBinding(DataType = "SubLevelStatusEntityData")]
+	public class SubLevelStatusEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SubLevelStatusEntityData Data => data as FrostySdk.Ebx.SubLevelStatusEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SubLevelStatus";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SubLevelStatusEntity(FrostySdk.Ebx.SubLevelStatusEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SubLevelStatusEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

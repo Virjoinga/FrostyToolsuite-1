@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RepulsorControllerEntityData))]
-	public class RepulsorControllerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.RepulsorControllerEntityData>
+	[EntityBinding(DataType = "RepulsorControllerEntityData")]
+	public class RepulsorControllerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.RepulsorControllerEntityData Data => data as FrostySdk.Ebx.RepulsorControllerEntityData;
+		public new dynamic Data => data;
 
-		public RepulsorControllerEntity(FrostySdk.Ebx.RepulsorControllerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public RepulsorControllerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

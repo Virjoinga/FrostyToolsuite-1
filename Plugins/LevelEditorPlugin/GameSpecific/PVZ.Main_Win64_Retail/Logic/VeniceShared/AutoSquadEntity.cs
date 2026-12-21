@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AutoSquadEntityData))]
-	public class AutoSquadEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AutoSquadEntityData>
+	[EntityBinding(DataType = "AutoSquadEntityData")]
+	public class AutoSquadEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AutoSquadEntityData Data => data as FrostySdk.Ebx.AutoSquadEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AutoSquad";
 
-		public AutoSquadEntity(FrostySdk.Ebx.AutoSquadEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AutoSquadEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

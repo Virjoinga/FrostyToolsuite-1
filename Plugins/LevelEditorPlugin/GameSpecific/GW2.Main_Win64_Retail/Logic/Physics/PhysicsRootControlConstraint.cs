@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PhysicsRootControlConstraintData))]
-	public class PhysicsRootControlConstraint : PhysicsConstraint, IEntityData<FrostySdk.Ebx.PhysicsRootControlConstraintData>
+	[EntityBinding(DataType = "PhysicsRootControlConstraintData")]
+	public class PhysicsRootControlConstraint : PhysicsConstraint
 	{
-		public new FrostySdk.Ebx.PhysicsRootControlConstraintData Data => data as FrostySdk.Ebx.PhysicsRootControlConstraintData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PhysicsRootControlConstraint";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PhysicsRootControlConstraint(FrostySdk.Ebx.PhysicsRootControlConstraintData inData, Entity inParent)
-			: base(inData, inParent)
+		public PhysicsRootControlConstraint(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

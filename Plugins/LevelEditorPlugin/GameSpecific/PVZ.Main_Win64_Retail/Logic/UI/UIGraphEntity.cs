@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIGraphEntityData))]
-	public class UIGraphEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIGraphEntityData>
+	[EntityBinding(DataType = "UIGraphEntityData")]
+	public class UIGraphEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIGraphEntityData Data => data as FrostySdk.Ebx.UIGraphEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIGraph";
 
-		public UIGraphEntity(FrostySdk.Ebx.UIGraphEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIGraphEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

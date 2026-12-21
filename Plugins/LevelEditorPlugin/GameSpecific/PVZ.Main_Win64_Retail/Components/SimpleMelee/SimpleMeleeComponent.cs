@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SimpleMeleeComponentData))]
-	public class SimpleMeleeComponent : GameComponent, IEntityData<FrostySdk.Ebx.SimpleMeleeComponentData>
+	[EntityBinding(DataType = "SimpleMeleeComponentData")]
+	public class SimpleMeleeComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SimpleMeleeComponentData Data => data as FrostySdk.Ebx.SimpleMeleeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SimpleMeleeComponent";
 
-		public SimpleMeleeComponent(FrostySdk.Ebx.SimpleMeleeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SimpleMeleeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

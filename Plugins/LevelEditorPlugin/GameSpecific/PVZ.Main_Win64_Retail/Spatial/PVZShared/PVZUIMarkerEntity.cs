@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIMarkerEntityData))]
-	public class PVZUIMarkerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PVZUIMarkerEntityData>
+	[EntityBinding(DataType = "PVZUIMarkerEntityData")]
+	public class PVZUIMarkerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PVZUIMarkerEntityData Data => data as FrostySdk.Ebx.PVZUIMarkerEntityData;
+		public new dynamic Data => data;
 
-		public PVZUIMarkerEntity(FrostySdk.Ebx.PVZUIMarkerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIMarkerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

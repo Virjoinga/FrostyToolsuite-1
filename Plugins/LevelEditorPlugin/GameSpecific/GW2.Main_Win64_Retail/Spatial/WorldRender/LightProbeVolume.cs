@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LightProbeVolumeData))]
-	public class LightProbeVolume : SpatialEntity, IEntityData<FrostySdk.Ebx.LightProbeVolumeData>
+	[EntityBinding(DataType = "LightProbeVolumeData")]
+	public class LightProbeVolume : SpatialEntity
 	{
-		public new FrostySdk.Ebx.LightProbeVolumeData Data => data as FrostySdk.Ebx.LightProbeVolumeData;
+		public new dynamic Data => data;
 
-		public LightProbeVolume(FrostySdk.Ebx.LightProbeVolumeData inData, Entity inParent)
-			: base(inData, inParent)
+		public LightProbeVolume(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TerrainFillDecalData))]
-	public class TerrainFillDecal : VisualVectorShape, IEntityData<FrostySdk.Ebx.TerrainFillDecalData>
+	[EntityBinding(DataType = "TerrainFillDecalData")]
+	public class TerrainFillDecal : VisualVectorShape
 	{
-		public new FrostySdk.Ebx.TerrainFillDecalData Data => data as FrostySdk.Ebx.TerrainFillDecalData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TerrainFillDecal";
 
-		public TerrainFillDecal(FrostySdk.Ebx.TerrainFillDecalData inData, Entity inParent)
-			: base(inData, inParent)
+		public TerrainFillDecal(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

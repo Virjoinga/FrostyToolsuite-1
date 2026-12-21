@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIQuestInfoEntityData))]
-	public class UIQuestInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIQuestInfoEntityData>
+	[EntityBinding(DataType = "UIQuestInfoEntityData")]
+	public class UIQuestInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIQuestInfoEntityData Data => data as FrostySdk.Ebx.UIQuestInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIQuestInfo";
 
-		public UIQuestInfoEntity(FrostySdk.Ebx.UIQuestInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIQuestInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

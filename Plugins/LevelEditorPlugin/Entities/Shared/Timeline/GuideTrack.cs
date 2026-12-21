@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GuideTrackData))]
-	public class GuideTrack : TimelineTrack, IEntityData<FrostySdk.Ebx.GuideTrackData>
+	[EntityBinding(DataType = "GuideTrackData")]
+	public class GuideTrack : TimelineTrack
 	{
-		public new FrostySdk.Ebx.GuideTrackData Data => data as FrostySdk.Ebx.GuideTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GuideTrack";
 
-		public GuideTrack(FrostySdk.Ebx.GuideTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public GuideTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BangerHealthModuleData))]
-	public class BangerHealthModule : GameComponent, IEntityData<FrostySdk.Ebx.BangerHealthModuleData>
+	[EntityBinding(DataType = "BangerHealthModuleData")]
+	public class BangerHealthModule : GameComponent
 	{
-		public new FrostySdk.Ebx.BangerHealthModuleData Data => data as FrostySdk.Ebx.BangerHealthModuleData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BangerHealthModule";
 
-		public BangerHealthModule(FrostySdk.Ebx.BangerHealthModuleData inData, Entity inParent)
-			: base(inData, inParent)
+		public BangerHealthModule(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

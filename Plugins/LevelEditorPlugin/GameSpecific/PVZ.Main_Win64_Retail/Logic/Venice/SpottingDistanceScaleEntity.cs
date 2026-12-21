@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpottingDistanceScaleEntityData))]
-	public class SpottingDistanceScaleEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SpottingDistanceScaleEntityData>
+	[EntityBinding(DataType = "SpottingDistanceScaleEntityData")]
+	public class SpottingDistanceScaleEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SpottingDistanceScaleEntityData Data => data as FrostySdk.Ebx.SpottingDistanceScaleEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SpottingDistanceScale";
 
-		public SpottingDistanceScaleEntity(FrostySdk.Ebx.SpottingDistanceScaleEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpottingDistanceScaleEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICustomizeItemListWidgetData))]
-	public class UICustomizeItemListWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICustomizeItemListWidgetData>
+	[EntityBinding(DataType = "UICustomizeItemListWidgetData")]
+	public class UICustomizeItemListWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICustomizeItemListWidgetData Data => data as FrostySdk.Ebx.UICustomizeItemListWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICustomizeItemListWidget";
 
-		public UICustomizeItemListWidget(FrostySdk.Ebx.UICustomizeItemListWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICustomizeItemListWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

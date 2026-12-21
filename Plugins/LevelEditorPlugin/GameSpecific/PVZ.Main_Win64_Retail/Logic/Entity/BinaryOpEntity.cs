@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BinaryOpEntityData))]
-	public class BinaryOpEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BinaryOpEntityData>
+	[EntityBinding(DataType = "BinaryOpEntityData")]
+	public class BinaryOpEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BinaryOpEntityData Data => data as FrostySdk.Ebx.BinaryOpEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BinaryOp";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public BinaryOpEntity(FrostySdk.Ebx.BinaryOpEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BinaryOpEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

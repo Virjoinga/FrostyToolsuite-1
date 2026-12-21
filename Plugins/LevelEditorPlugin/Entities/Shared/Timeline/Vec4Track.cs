@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.Vec4TrackData))]
-	public class Vec4Track : PropertyTrackBase, IEntityData<FrostySdk.Ebx.Vec4TrackData>
+	[EntityBinding(DataType = "Vec4TrackData")]
+	public class Vec4Track : PropertyTrackBase
 	{
-		public new FrostySdk.Ebx.Vec4TrackData Data => data as FrostySdk.Ebx.Vec4TrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Vec4Track";
 		public override string Icon => "Images/Tracks/Vec4Track.png";
 
-		public Vec4Track(FrostySdk.Ebx.Vec4TrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public Vec4Track(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			AddTrack(Data.X);
 			AddTrack(Data.Y);

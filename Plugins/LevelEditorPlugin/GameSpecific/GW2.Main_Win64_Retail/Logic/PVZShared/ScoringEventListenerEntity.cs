@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ScoringEventListenerEntityData))]
-	public class ScoringEventListenerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ScoringEventListenerEntityData>
+	[EntityBinding(DataType = "ScoringEventListenerEntityData")]
+	public class ScoringEventListenerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ScoringEventListenerEntityData Data => data as FrostySdk.Ebx.ScoringEventListenerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ScoringEventListener";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ScoringEventListenerEntity(FrostySdk.Ebx.ScoringEventListenerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ScoringEventListenerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

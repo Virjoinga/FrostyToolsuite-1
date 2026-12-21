@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TopPlayersEntityData))]
-	public class TopPlayersEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TopPlayersEntityData>
+	[EntityBinding(DataType = "TopPlayersEntityData")]
+	public class TopPlayersEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TopPlayersEntityData Data => data as FrostySdk.Ebx.TopPlayersEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TopPlayers";
 
-		public TopPlayersEntity(FrostySdk.Ebx.TopPlayersEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TopPlayersEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

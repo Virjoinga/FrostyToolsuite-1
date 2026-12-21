@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FixedStreamTelemetryHookEntityData))]
-	public class FixedStreamTelemetryHookEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FixedStreamTelemetryHookEntityData>
+	[EntityBinding(DataType = "FixedStreamTelemetryHookEntityData")]
+	public class FixedStreamTelemetryHookEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FixedStreamTelemetryHookEntityData Data => data as FrostySdk.Ebx.FixedStreamTelemetryHookEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FixedStreamTelemetryHook";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public FixedStreamTelemetryHookEntity(FrostySdk.Ebx.FixedStreamTelemetryHookEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FixedStreamTelemetryHookEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

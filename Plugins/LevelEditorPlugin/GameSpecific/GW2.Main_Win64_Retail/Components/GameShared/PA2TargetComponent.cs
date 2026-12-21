@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PA2TargetComponentData))]
-	public class PA2TargetComponent : GameComponent, IEntityData<FrostySdk.Ebx.PA2TargetComponentData>
+	[EntityBinding(DataType = "PA2TargetComponentData")]
+	public class PA2TargetComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PA2TargetComponentData Data => data as FrostySdk.Ebx.PA2TargetComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PA2TargetComponent";
 
-		public PA2TargetComponent(FrostySdk.Ebx.PA2TargetComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PA2TargetComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

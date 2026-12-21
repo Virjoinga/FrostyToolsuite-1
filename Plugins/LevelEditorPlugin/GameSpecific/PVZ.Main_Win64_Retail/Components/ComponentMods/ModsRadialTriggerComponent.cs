@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsRadialTriggerComponentData))]
-	public class ModsRadialTriggerComponent : ModsSignalTriggerComponent, IEntityData<FrostySdk.Ebx.ModsRadialTriggerComponentData>
+	[EntityBinding(DataType = "ModsRadialTriggerComponentData")]
+	public class ModsRadialTriggerComponent : ModsSignalTriggerComponent
 	{
-		public new FrostySdk.Ebx.ModsRadialTriggerComponentData Data => data as FrostySdk.Ebx.ModsRadialTriggerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsRadialTriggerComponent";
 
-		public ModsRadialTriggerComponent(FrostySdk.Ebx.ModsRadialTriggerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsRadialTriggerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

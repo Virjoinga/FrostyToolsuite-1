@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AnimationTurretRotationComponentData))]
-	public class AnimationTurretRotationComponent : GameComponent, IEntityData<FrostySdk.Ebx.AnimationTurretRotationComponentData>
+	[EntityBinding(DataType = "AnimationTurretRotationComponentData")]
+	public class AnimationTurretRotationComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AnimationTurretRotationComponentData Data => data as FrostySdk.Ebx.AnimationTurretRotationComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AnimationTurretRotationComponent";
 
-		public AnimationTurretRotationComponent(FrostySdk.Ebx.AnimationTurretRotationComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AnimationTurretRotationComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

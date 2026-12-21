@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AnimationSignalEntityData))]
-	public class AnimationSignalEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AnimationSignalEntityData>
+	[EntityBinding(DataType = "AnimationSignalEntityData")]
+	public class AnimationSignalEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AnimationSignalEntityData Data => data as FrostySdk.Ebx.AnimationSignalEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AnimationSignal";
 
-		public AnimationSignalEntity(FrostySdk.Ebx.AnimationSignalEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AnimationSignalEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

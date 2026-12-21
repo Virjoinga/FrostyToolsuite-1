@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DVRMomentsEntityData))]
-	public class DVRMomentsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DVRMomentsEntityData>
+	[EntityBinding(DataType = "DVRMomentsEntityData")]
+	public class DVRMomentsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DVRMomentsEntityData Data => data as FrostySdk.Ebx.DVRMomentsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DVRMoments";
 
-		public DVRMomentsEntity(FrostySdk.Ebx.DVRMomentsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DVRMomentsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

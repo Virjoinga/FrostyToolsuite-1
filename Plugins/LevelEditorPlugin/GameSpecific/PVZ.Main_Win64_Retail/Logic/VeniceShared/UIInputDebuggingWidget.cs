@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIInputDebuggingWidgetData))]
-	public class UIInputDebuggingWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIInputDebuggingWidgetData>
+	[EntityBinding(DataType = "UIInputDebuggingWidgetData")]
+	public class UIInputDebuggingWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIInputDebuggingWidgetData Data => data as FrostySdk.Ebx.UIInputDebuggingWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIInputDebuggingWidget";
 
-		public UIInputDebuggingWidget(FrostySdk.Ebx.UIInputDebuggingWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIInputDebuggingWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

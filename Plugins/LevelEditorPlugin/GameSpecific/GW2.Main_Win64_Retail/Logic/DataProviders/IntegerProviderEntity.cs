@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IntegerProviderEntityData))]
-	public class IntegerProviderEntity : ProviderEntity, IEntityData<FrostySdk.Ebx.IntegerProviderEntityData>
+	[EntityBinding(DataType = "IntegerProviderEntityData")]
+	public class IntegerProviderEntity : ProviderEntity
 	{
-		public new FrostySdk.Ebx.IntegerProviderEntityData Data => data as FrostySdk.Ebx.IntegerProviderEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "IntegerProvider";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public IntegerProviderEntity(FrostySdk.Ebx.IntegerProviderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public IntegerProviderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

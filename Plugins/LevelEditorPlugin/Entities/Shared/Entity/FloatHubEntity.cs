@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FloatHubEntityData))]
-	public class FloatHubEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FloatHubEntityData>
+	[EntityBinding(DataType = "FloatHubEntityData")]
+	public class FloatHubEntity : LogicEntity
 	{
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 		protected readonly int Property_InputSelect = Frosty.Hash.Fnv1.HashString("InputSelect");
 
-		public new FrostySdk.Ebx.FloatHubEntityData Data => data as FrostySdk.Ebx.FloatHubEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FloatHub";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
 			get
@@ -30,8 +31,8 @@ namespace LevelEditorPlugin.Entities
 		protected Property<int> inputSelectProperty;
 		protected Property<float> outProperty;
 
-		public FloatHubEntity(FrostySdk.Ebx.FloatHubEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FloatHubEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			for (int i = 0; i < Data.InputCount; i++)

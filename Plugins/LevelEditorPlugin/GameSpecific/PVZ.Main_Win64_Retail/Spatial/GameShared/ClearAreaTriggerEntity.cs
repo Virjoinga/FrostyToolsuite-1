@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClearAreaTriggerEntityData))]
-	public class ClearAreaTriggerEntity : TriggerEntity, IEntityData<FrostySdk.Ebx.ClearAreaTriggerEntityData>
+	[EntityBinding(DataType = "ClearAreaTriggerEntityData")]
+	public class ClearAreaTriggerEntity : TriggerEntity
 	{
-		public new FrostySdk.Ebx.ClearAreaTriggerEntityData Data => data as FrostySdk.Ebx.ClearAreaTriggerEntityData;
+		public new dynamic Data => data;
 
-		public ClearAreaTriggerEntity(FrostySdk.Ebx.ClearAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClearAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

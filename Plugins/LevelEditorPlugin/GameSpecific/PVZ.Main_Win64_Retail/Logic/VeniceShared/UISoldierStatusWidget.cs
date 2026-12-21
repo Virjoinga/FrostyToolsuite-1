@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISoldierStatusWidgetData))]
-	public class UISoldierStatusWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISoldierStatusWidgetData>
+	[EntityBinding(DataType = "UISoldierStatusWidgetData")]
+	public class UISoldierStatusWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISoldierStatusWidgetData Data => data as FrostySdk.Ebx.UISoldierStatusWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISoldierStatusWidget";
 
-		public UISoldierStatusWidget(FrostySdk.Ebx.UISoldierStatusWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISoldierStatusWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

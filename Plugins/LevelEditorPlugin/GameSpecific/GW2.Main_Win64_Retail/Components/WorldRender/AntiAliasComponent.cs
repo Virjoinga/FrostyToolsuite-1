@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AntiAliasComponentData))]
-	public class AntiAliasComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.AntiAliasComponentData>
+	[EntityBinding(DataType = "AntiAliasComponentData")]
+	public class AntiAliasComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.AntiAliasComponentData Data => data as FrostySdk.Ebx.AntiAliasComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AntiAliasComponent";
 
-		public AntiAliasComponent(FrostySdk.Ebx.AntiAliasComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AntiAliasComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

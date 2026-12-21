@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIHudInventoryWidgetData))]
-	public class UIHudInventoryWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIHudInventoryWidgetData>
+	[EntityBinding(DataType = "UIHudInventoryWidgetData")]
+	public class UIHudInventoryWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIHudInventoryWidgetData Data => data as FrostySdk.Ebx.UIHudInventoryWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIHudInventoryWidget";
 
-		public UIHudInventoryWidget(FrostySdk.Ebx.UIHudInventoryWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIHudInventoryWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

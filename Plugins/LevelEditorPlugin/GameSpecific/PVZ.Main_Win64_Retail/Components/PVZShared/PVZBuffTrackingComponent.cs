@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZBuffTrackingComponentData))]
-	public class PVZBuffTrackingComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZBuffTrackingComponentData>
+	[EntityBinding(DataType = "PVZBuffTrackingComponentData")]
+	public class PVZBuffTrackingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZBuffTrackingComponentData Data => data as FrostySdk.Ebx.PVZBuffTrackingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZBuffTrackingComponent";
 
-		public PVZBuffTrackingComponent(FrostySdk.Ebx.PVZBuffTrackingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZBuffTrackingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

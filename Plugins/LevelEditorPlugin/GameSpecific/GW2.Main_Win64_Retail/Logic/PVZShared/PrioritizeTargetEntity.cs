@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PrioritizeTargetEntityData))]
-	public class PrioritizeTargetEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PrioritizeTargetEntityData>
+	[EntityBinding(DataType = "PrioritizeTargetEntityData")]
+	public class PrioritizeTargetEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PrioritizeTargetEntityData Data => data as FrostySdk.Ebx.PrioritizeTargetEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PrioritizeTarget";
 
-		public PrioritizeTargetEntity(FrostySdk.Ebx.PrioritizeTargetEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PrioritizeTargetEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

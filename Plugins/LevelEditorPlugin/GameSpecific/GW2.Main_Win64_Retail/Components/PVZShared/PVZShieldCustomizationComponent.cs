@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZShieldCustomizationComponentData))]
-	public class PVZShieldCustomizationComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZShieldCustomizationComponentData>
+	[EntityBinding(DataType = "PVZShieldCustomizationComponentData")]
+	public class PVZShieldCustomizationComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZShieldCustomizationComponentData Data => data as FrostySdk.Ebx.PVZShieldCustomizationComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZShieldCustomizationComponent";
 
-		public PVZShieldCustomizationComponent(FrostySdk.Ebx.PVZShieldCustomizationComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZShieldCustomizationComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StreamingGateEntityData))]
-	public class StreamingGateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.StreamingGateEntityData>
+	[EntityBinding(DataType = "StreamingGateEntityData")]
+	public class StreamingGateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.StreamingGateEntityData Data => data as FrostySdk.Ebx.StreamingGateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StreamingGate";
 
-		public StreamingGateEntity(FrostySdk.Ebx.StreamingGateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StreamingGateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

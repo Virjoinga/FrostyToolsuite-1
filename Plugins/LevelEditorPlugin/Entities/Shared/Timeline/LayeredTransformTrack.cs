@@ -1,32 +1,32 @@
+using LevelEditorPlugin.Library;
 using FrostySdk;
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 using FrostySdk.Ebx;
 using System.Numerics;
 using Frosty.Core.Extensions;
-using LinearTransform = FrostySdk.Ebx.LinearTransform;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LayeredTransformTrackData))]
-	public class LayeredTransformTrack : PropertyTrackBase, IEntityData<FrostySdk.Ebx.LayeredTransformTrackData>
+	[EntityBinding(DataType = "LayeredTransformTrackData")]
+	public class LayeredTransformTrack : PropertyTrackBase
 	{
-		public new FrostySdk.Ebx.LayeredTransformTrackData Data => data as FrostySdk.Ebx.LayeredTransformTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LayeredTransformTrack";
 		public override string Icon => "Images/Tracks/TransformTrack.png";
 		public override object CurrentValue => currentValue;
 
 		protected Matrix4x4 currentValue;
 
-		protected Property<LinearTransform> sourceProperty;
-		protected Property<LinearTransform> targetProperty;
+		protected Property<dynamic> sourceProperty;
+		protected Property<dynamic> targetProperty;
 
-		public LayeredTransformTrack(FrostySdk.Ebx.LayeredTransformTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public LayeredTransformTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			foreach (PointerRef objPointer in Data.LayerTracks)
 			{
-				TransformLayerData objectData = objPointer.GetObjectAs<FrostySdk.Ebx.TransformLayerData>();
+				dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(objPointer, "TransformLayerData");
 				Entity track = CreateEntity(objectData);
 
 				if (track != null)
@@ -39,11 +39,11 @@ namespace LevelEditorPlugin.Entities
 			{
 				if (Data.SourcePinId != 0)
 				{
-					sourceProperty = new Property<LinearTransform>(owningTimeline, Data.SourcePinId, new LinearTransform());
+					sourceProperty = new Property<dynamic>(owningTimeline, Data.SourcePinId, EbxHelper.Create("LinearTransform")).WithEbxType("LinearTransform");
 				}
 				if (Data.TargetPinId != 0)
 				{
-					targetProperty = new Property<LinearTransform>(owningTimeline, Data.TargetPinId, new LinearTransform());
+					targetProperty = new Property<dynamic>(owningTimeline, Data.TargetPinId, EbxHelper.Create("LinearTransform")).WithEbxType("LinearTransform");
 				}
 			}
 		}

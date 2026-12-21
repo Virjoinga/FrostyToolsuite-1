@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DebugBuffComponentData))]
-	public class DebugBuffComponent : GameComponent, IEntityData<FrostySdk.Ebx.DebugBuffComponentData>
+	[EntityBinding(DataType = "DebugBuffComponentData")]
+	public class DebugBuffComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.DebugBuffComponentData Data => data as FrostySdk.Ebx.DebugBuffComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DebugBuffComponent";
 
-		public DebugBuffComponent(FrostySdk.Ebx.DebugBuffComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DebugBuffComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

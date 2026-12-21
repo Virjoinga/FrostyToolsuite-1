@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAreaTriggerEntityData))]
-	public class PVZAreaTriggerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PVZAreaTriggerEntityData>
+	[EntityBinding(DataType = "PVZAreaTriggerEntityData")]
+	public class PVZAreaTriggerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PVZAreaTriggerEntityData Data => data as FrostySdk.Ebx.PVZAreaTriggerEntityData;
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public new dynamic Data => data;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZAreaTriggerEntity(FrostySdk.Ebx.PVZAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

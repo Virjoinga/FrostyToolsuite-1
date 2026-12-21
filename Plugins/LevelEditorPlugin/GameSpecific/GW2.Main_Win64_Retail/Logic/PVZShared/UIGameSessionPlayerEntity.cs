@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIGameSessionPlayerEntityData))]
-	public class UIGameSessionPlayerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIGameSessionPlayerEntityData>
+	[EntityBinding(DataType = "UIGameSessionPlayerEntityData")]
+	public class UIGameSessionPlayerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIGameSessionPlayerEntityData Data => data as FrostySdk.Ebx.UIGameSessionPlayerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIGameSessionPlayer";
 
-		public UIGameSessionPlayerEntity(FrostySdk.Ebx.UIGameSessionPlayerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIGameSessionPlayerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

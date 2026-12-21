@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIHudFloodFillWidgetData))]
-	public class UIHudFloodFillWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIHudFloodFillWidgetData>
+	[EntityBinding(DataType = "UIHudFloodFillWidgetData")]
+	public class UIHudFloodFillWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIHudFloodFillWidgetData Data => data as FrostySdk.Ebx.UIHudFloodFillWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIHudFloodFillWidget";
 
-		public UIHudFloodFillWidget(FrostySdk.Ebx.UIHudFloodFillWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIHudFloodFillWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

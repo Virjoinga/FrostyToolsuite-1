@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.NISViewModeSetterEntityData))]
-	public class NISViewModeSetterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.NISViewModeSetterEntityData>
+	[EntityBinding(DataType = "NISViewModeSetterEntityData")]
+	public class NISViewModeSetterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.NISViewModeSetterEntityData Data => data as FrostySdk.Ebx.NISViewModeSetterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "NISViewModeSetter";
 
-		public NISViewModeSetterEntity(FrostySdk.Ebx.NISViewModeSetterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public NISViewModeSetterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

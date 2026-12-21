@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZInterpolationEntityData))]
-	public class PVZInterpolationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZInterpolationEntityData>
+	[EntityBinding(DataType = "PVZInterpolationEntityData")]
+	public class PVZInterpolationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZInterpolationEntityData Data => data as FrostySdk.Ebx.PVZInterpolationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZInterpolation";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZInterpolationEntity(FrostySdk.Ebx.PVZInterpolationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZInterpolationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

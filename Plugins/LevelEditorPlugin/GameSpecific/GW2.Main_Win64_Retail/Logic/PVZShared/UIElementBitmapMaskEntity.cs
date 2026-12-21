@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIElementBitmapMaskEntityData))]
-	public class UIElementBitmapMaskEntity : UIElementEntity, IEntityData<FrostySdk.Ebx.UIElementBitmapMaskEntityData>
+	[EntityBinding(DataType = "UIElementBitmapMaskEntityData")]
+	public class UIElementBitmapMaskEntity : UIElementEntity
 	{
-		public new FrostySdk.Ebx.UIElementBitmapMaskEntityData Data => data as FrostySdk.Ebx.UIElementBitmapMaskEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIElementBitmapMask";
 
-		public UIElementBitmapMaskEntity(FrostySdk.Ebx.UIElementBitmapMaskEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIElementBitmapMaskEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILocalizeTimeEntityData))]
-	public class UILocalizeTimeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UILocalizeTimeEntityData>
+	[EntityBinding(DataType = "UILocalizeTimeEntityData")]
+	public class UILocalizeTimeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UILocalizeTimeEntityData Data => data as FrostySdk.Ebx.UILocalizeTimeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILocalizeTime";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UILocalizeTimeEntity(FrostySdk.Ebx.UILocalizeTimeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILocalizeTimeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

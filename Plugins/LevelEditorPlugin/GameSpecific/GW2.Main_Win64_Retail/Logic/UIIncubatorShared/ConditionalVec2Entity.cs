@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ConditionalVec2EntityData))]
-	public class ConditionalVec2Entity : ConditionalStateEntity, IEntityData<FrostySdk.Ebx.ConditionalVec2EntityData>
+	[EntityBinding(DataType = "ConditionalVec2EntityData")]
+	public class ConditionalVec2Entity : ConditionalStateEntity
 	{
-		public new FrostySdk.Ebx.ConditionalVec2EntityData Data => data as FrostySdk.Ebx.ConditionalVec2EntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ConditionalVec2";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ConditionalVec2Entity(FrostySdk.Ebx.ConditionalVec2EntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ConditionalVec2Entity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

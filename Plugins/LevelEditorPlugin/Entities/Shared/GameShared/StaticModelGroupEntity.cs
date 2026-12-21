@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Editors;
 using System;
@@ -47,10 +48,10 @@ namespace LevelEditorPlugin.Entities
         }
     }
 
-    [EntityBinding(DataType = typeof(StaticModelGroupElementEntityData))]
-    public class StaticModelGroupElementEntity : Entity, IEntityData<StaticModelGroupElementEntityData>, ISpatialEntity
+    [EntityBinding(DataType = "StaticModelGroupElementEntityData")]
+    public class StaticModelGroupElementEntity : Entity, ISpatialEntity
     {
-        public StaticModelGroupElementEntityData Data => data as StaticModelGroupElementEntityData;
+        public dynamic Data => data;
         public override bool RequiresTransformUpdate
         {
             get => base.RequiresTransformUpdate;
@@ -64,11 +65,11 @@ namespace LevelEditorPlugin.Entities
         public Assets.ObjectBlueprint blueprint;
         private Entity entity;
 
-        public StaticModelGroupElementEntity(StaticModelGroupElementEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public StaticModelGroupElementEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             blueprint = LoadedAssetManager.Instance.LoadAsset<Assets.ObjectBlueprint>(new FrostySdk.IO.EbxImportReference() { FileGuid = Data.InternalBlueprint.External.FileGuid, ClassGuid = Guid.Empty });
-            entity = CreateEntity(blueprint.Data.Object.GetObjectAs<FrostySdk.Ebx.GameObjectData>());
+            entity = CreateEntity(LevelEditorPlugin.Editors.Utils.GetObjectAs(blueprint.Data.Object, "GameObjectData"));
 
             // For visibility in the property grid, will show the actual blueprint as opposed to the entity data
             Data.Blueprint = new FrostySdk.Ebx.PointerRef(new EbxImportReference() { FileGuid = blueprint.FileGuid, ClassGuid = blueprint.InstanceGuid });
@@ -132,28 +133,28 @@ namespace LevelEditorPlugin.Entities
         }
     }
 
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.StaticModelGroupEntityData))]
-    public class StaticModelGroupEntity : Entity, IEntityData<FrostySdk.Ebx.StaticModelGroupEntityData>, ISpatialReferenceEntity, ILayerEntity
+    [EntityBinding(DataType = "StaticModelGroupEntityData")]
+    public class StaticModelGroupEntity : Entity, ISpatialReferenceEntity, ILayerEntity
     {
-        public FrostySdk.Ebx.StaticModelGroupEntityData Data => data as FrostySdk.Ebx.StaticModelGroupEntityData;
+        public dynamic Data => data;
 
         private Resources.HavokPhysicsData physicsData;
         private List<Entity> entities = new List<Entity>();
         private int modificationCount;
 
-        public StaticModelGroupEntity(FrostySdk.Ebx.StaticModelGroupEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public StaticModelGroupEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             physicsData = GetPhysicsData(inData);
 
             int instCount = 0;
             int totalInstCount = 0;
 
-            foreach (StaticModelGroupMemberData member in inData.MemberDatas)
+            foreach (dynamic member in inData.MemberDatas)
             {
                 for (int i = 0; i < member.InstanceCount; i++)
                 {
-                    StaticModelGroupElementEntityData entityData = new StaticModelGroupElementEntityData();
+                    dynamic entityData = PluginDataTypes.CreateStaticModelGroupElementEntityData();
                     entityData.InternalBlueprint = member.MemberType;
 
                     if (member.InstanceTransforms.Count > 0 || physicsData != null)
@@ -192,9 +193,10 @@ namespace LevelEditorPlugin.Entities
                             }
 
                         }
-#if !GW1
-                        if (i < member.InstanceRenderingOverrides.Count) entityData.RenderingOverrides = member.InstanceRenderingOverrides[i];
-#endif
+                        if (!GameProfile.IsGW1)
+                        {
+                            if (i < member.InstanceRenderingOverrides.Count) entityData.RenderingOverrides = member.InstanceRenderingOverrides[i];
+                        }
                         if (i < member.InstanceRadiosityTypeOverride.Count) entityData.RadiosityTypeOverride = member.InstanceRadiosityTypeOverride[i];
                         if (i < member.InstanceTerrainShaderNodesEnable.Count) entityData.TerrainShaderNodesEnable = member.InstanceTerrainShaderNodesEnable[i];
 
@@ -237,7 +239,7 @@ namespace LevelEditorPlugin.Entities
                 int instanceIndex = 0;
                 bool ebxNeedsUpdating = false;
 
-                foreach (StaticModelGroupMemberData member in Data.MemberDatas)
+                foreach (dynamic member in Data.MemberDatas)
                 {
                     for (int i = 0; i < member.InstanceCount; i++)
                     {
@@ -284,7 +286,7 @@ namespace LevelEditorPlugin.Entities
                 int instanceIndex = 0;
                 bool ebxNeedsUpdating = false;
 
-                foreach (StaticModelGroupMemberData member in Data.MemberDatas)
+                foreach (dynamic member in Data.MemberDatas)
                 {
                     for (int i = 0; i < member.InstanceCount; i++)
                     {
@@ -352,45 +354,48 @@ namespace LevelEditorPlugin.Entities
                 entity.Destroy();
         }
 
-        private Resources.HavokPhysicsData GetPhysicsData(FrostySdk.Ebx.StaticModelGroupEntityData inData)
+        private Resources.HavokPhysicsData GetPhysicsData(dynamic inData)
         {
-#if GW1
-            if (inData.PhysicsData == null)
-                return null;
-
-            var physicsData = inData.PhysicsData.GetObjectAs<PhysicsEntityData>();
-
-            if (physicsData == null)
-                return null;
-
-            FrostySdk.Ebx.GroupHavokAsset havokAsset = physicsData.Asset.GetObjectAs<FrostySdk.Ebx.GroupHavokAsset>();
-
-            if (havokAsset == null)
-                return null;
-
-            return App.AssetManager.GetResAs<Resources.HavokPhysicsData>(App.AssetManager.GetResEntry(havokAsset.Resource));
-#else
-            foreach (PointerRef component in inData.Components)
+            if (GameProfile.IsGW1)
             {
-                FrostySdk.Ebx.GameObjectData gameObjectData = component.GetObjectAs<FrostySdk.Ebx.GameObjectData>();
-                if (gameObjectData is FrostySdk.Ebx.StaticModelGroupPhysicsComponentData)
-                {
-                    FrostySdk.Ebx.StaticModelGroupPhysicsComponentData physicsComponentData = (FrostySdk.Ebx.StaticModelGroupPhysicsComponentData)gameObjectData;
-                    foreach (PointerRef body in physicsComponentData.PhysicsBodies)
-                    {
-                        FrostySdk.Ebx.GroupRigidBodyData bodyData = body.GetObjectAs<FrostySdk.Ebx.GroupRigidBodyData>();
-                        FrostySdk.Ebx.GroupHavokAsset havokAsset = bodyData.Asset.GetObjectAs<FrostySdk.Ebx.GroupHavokAsset>();
+                if (inData.PhysicsData == null)
+                    return null;
 
-                        if (havokAsset != null)
+                var physicsData = LevelEditorPlugin.Editors.Utils.GetObjectAs(inData.PhysicsData, "PhysicsEntityData");
+
+                if (physicsData == null)
+                    return null;
+
+                dynamic havokAsset = LevelEditorPlugin.Editors.Utils.GetObjectAs(physicsData.Asset, "GroupHavokAsset");
+
+                if (havokAsset == null)
+                    return null;
+
+                return App.AssetManager.GetResAs<Resources.HavokPhysicsData>(App.AssetManager.GetResEntry(havokAsset.Resource));
+            }
+            else
+            {
+                foreach (PointerRef component in inData.Components)
+                {
+                    dynamic gameObjectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(component, "GameObjectData");
+                    if (EbxHelper.Is(gameObjectData, "StaticModelGroupPhysicsComponentData"))
+                    {
+                        dynamic physicsComponentData = (dynamic)gameObjectData;
+                        foreach (PointerRef body in physicsComponentData.PhysicsBodies)
                         {
-                            return App.AssetManager.GetResAs<Resources.HavokPhysicsData>(App.AssetManager.GetResEntry(havokAsset.Resource));
+                            dynamic bodyData = LevelEditorPlugin.Editors.Utils.GetObjectAs(body, "GroupRigidBodyData");
+                            dynamic havokAsset = LevelEditorPlugin.Editors.Utils.GetObjectAs(bodyData.Asset, "GroupHavokAsset");
+
+                            if (havokAsset != null)
+                            {
+                                return App.AssetManager.GetResAs<Resources.HavokPhysicsData>(App.AssetManager.GetResEntry(havokAsset.Resource));
+                            }
                         }
                     }
                 }
-            }
 
-            return null;
-#endif
+                return null;
+            }
         }
     }
 }

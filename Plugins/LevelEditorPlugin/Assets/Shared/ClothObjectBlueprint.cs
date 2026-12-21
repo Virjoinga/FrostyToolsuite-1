@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,13 +7,13 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.ClothObjectBlueprint))]
-    public class ClothObjectBlueprint : ObjectBlueprint, IAssetData<FrostySdk.Ebx.ClothObjectBlueprint>
+    [AssetBinding(DataType = "ClothObjectBlueprint")]
+    public class ClothObjectBlueprint : ObjectBlueprint
     {
-        public new FrostySdk.Ebx.ClothObjectBlueprint Data => data as FrostySdk.Ebx.ClothObjectBlueprint;
+        public new dynamic Data => data;
 
-        public ClothObjectBlueprint(Guid fileGuid, FrostySdk.Ebx.ClothObjectBlueprint inData)
-            : base(fileGuid, inData)
+        public ClothObjectBlueprint(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }

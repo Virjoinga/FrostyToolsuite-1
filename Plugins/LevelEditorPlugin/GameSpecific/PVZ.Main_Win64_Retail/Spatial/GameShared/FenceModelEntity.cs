@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FenceModelEntityData))]
-	public class FenceModelEntity : StaticModelEntity, IEntityData<FrostySdk.Ebx.FenceModelEntityData>
+	[EntityBinding(DataType = "FenceModelEntityData")]
+	public class FenceModelEntity : StaticModelEntity
 	{
-		public new FrostySdk.Ebx.FenceModelEntityData Data => data as FrostySdk.Ebx.FenceModelEntityData;
+		public new dynamic Data => data;
 
-		public FenceModelEntity(FrostySdk.Ebx.FenceModelEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FenceModelEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

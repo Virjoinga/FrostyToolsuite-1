@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VisualTerrainEntityData))]
-	public class VisualTerrainEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VisualTerrainEntityData>
+	[EntityBinding(DataType = "VisualTerrainEntityData")]
+	public class VisualTerrainEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VisualTerrainEntityData Data => data as FrostySdk.Ebx.VisualTerrainEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VisualTerrain";
 
-		public VisualTerrainEntity(FrostySdk.Ebx.VisualTerrainEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VisualTerrainEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

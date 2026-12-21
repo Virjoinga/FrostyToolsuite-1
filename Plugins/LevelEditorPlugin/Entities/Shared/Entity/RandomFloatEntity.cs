@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RandomFloatEntityData))]
-	public class RandomFloatEntity : LogicEntity, IEntityData<FrostySdk.Ebx.RandomFloatEntityData>
+	[EntityBinding(DataType = "RandomFloatEntityData")]
+	public class RandomFloatEntity : LogicEntity
 	{
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.RandomFloatEntityData Data => data as FrostySdk.Ebx.RandomFloatEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RandomFloat";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get => new List<ConnectionDesc>()
@@ -22,8 +23,8 @@ namespace LevelEditorPlugin.Entities
 		protected Property<float> outProperty;
 		protected static Random rand;
 
-		public RandomFloatEntity(FrostySdk.Ebx.RandomFloatEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public RandomFloatEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			outProperty = new Property<float>(this, Property_Out);

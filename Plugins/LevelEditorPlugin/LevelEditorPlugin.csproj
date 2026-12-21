@@ -1,91 +1,43 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
   <PropertyGroup>
-    <Configurations>MassEffect - Debug;MassEffect - Release;SWBF2 - Debug;SWBF2 - Release;GW2 - Debug;GW2 - Release;GW1 - Debug;GW1 - Release</Configurations>
+    <Configurations>Developer - Debug;Release - Alpha;Release - Beta;Release - Final</Configurations>
     <Platforms>x64</Platforms>
     <TargetFrameworks>net10.0-windows</TargetFrameworks>
     <AssemblyTitle>LevelEditorPlugin</AssemblyTitle>
     <Product>LevelEditorPlugin</Product>
     <Copyright>Copyright ©  2020</Copyright>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <UseWPF>true</UseWPF>
     <OutputType>Library</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MassEffect - Debug|x64'">
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Developer - Debug|x64' ">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\Developer\Debug\</OutputPath>
-    <DefineConstants>TRACE;DEBUG;MASS_EFFECT</DefineConstants>
+    <DefineConstants>TRACE;DEBUG;FROSTY_DEVELOPER</DefineConstants>
   </PropertyGroup>
-  
+
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release - Alpha|x64' ">
     <OutputPath>bin\Release\Alpha\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
+    <DefineConstants>TRACE;FROSTY_ALPHA</DefineConstants>
     <Optimize>true</Optimize>
   </PropertyGroup>
-  
+
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release - Beta|x64'">
     <OutputPath>bin\Release\Beta\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
   </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MassEffect - Release|x64'">
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release - Final|x64'">
     <OutputPath>bin\Release\Final\</OutputPath>
-    <DefineConstants>TRACE;MASS_EFFECT</DefineConstants>
+    <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
   </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='SWBF2 - Release|x64'">
-    <OutputPath>bin\Release\Final\</OutputPath>
-    <DefineConstants>TRACE;SWBF2</DefineConstants>
-    <Optimize>true</Optimize>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'GW2 - Debug|x64' ">
-    <DefineConstants>TRACE;DEBUG;GW2</DefineConstants>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'GW2 - Release|x64' ">
-    <DefineConstants>TRACE;GW2</DefineConstants>
-  </PropertyGroup>
 
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'GW1 - Debug|x64' ">
-        <DefineConstants>TRACE;DEBUG;GW1</DefineConstants>
-    </PropertyGroup>
-
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'GW1 - Release|x64' ">
-        <DefineConstants>TRACE;GW1</DefineConstants>
-    </PropertyGroup>
-  
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'SWBF2 - Debug|x64' ">
-    <DefineConstants>TRACE;DEBUG;SWBF2</DefineConstants>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='MassEffect - Debug|net48|x64'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='MassEffect - Release|net48|x64'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='SWBF2 - Release|net48|x64'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='SWBF2 - Debug|net48|x64'">
-    <OutputPath>bin\Developer\Debug\</OutputPath>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <DefineConstants>TRACE;SWBF2</DefineConstants>
-  </PropertyGroup>
-  
-  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release - Final|net48|x64'">
-    <DefineConstants>TRACE;MASS_EFFECT</DefineConstants>
-    <OutputPath>bin\Release\Final\</OutputPath>
-  </PropertyGroup>
-   
   <ItemGroup>
     <None Remove="Images\BeamBlueprintFileType.png" />
     <None Remove="Images\Bottom.png" />
@@ -175,24 +127,13 @@
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-      <Exec Command="xcopy /Y &quot;$(TargetPath)&quot; &quot;$(SolutionDir)bin\Developer\Debug\Plugins\LevelEditorPlugin.dll&quot;" />
+    <ItemGroup>
+      <PluginFiles Include="$(TargetDir)$(ProjectName).*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="$(SolutionDir)FrostyEditor\$(OutDir)Plugins\" />
   </Target>
 
   <ItemGroup>
-      <Reference Include="EbxClasses" Condition="'$(Configuration)' == 'SWBF2 - Debug' Or '$(Configuration)' == 'SWBF2 - Release'">
-        <HintPath>..\..\FrostyEditor\bin\Release\Final\Profiles\StarWarsIISDK.dll</HintPath>
-      </Reference>
-      <Reference Include="EbxClasses" Condition="'$(Configuration)' == 'MassEffect - Debug' Or '$(Configuration)' == 'MassEffect - Release'">
-        <HintPath>..\..\FrostyEditor\bin\Release\Final\Profiles\MassEffectSDK.dll</HintPath>
-      </Reference>
-      <Reference Include="EbxClasses" Condition="'$(Configuration)' == 'GW2 - Debug' Or '$(Configuration)' == 'GW2 - Release'">
-        <HintPath>..\..\FrostyEditor\bin\Release\Final\Profiles\PVZ2SDK.dll</HintPath>
-      </Reference>
-      <Reference Include="EbxClasses" Condition="'$(Configuration)' == 'GW1 - Debug' Or '$(Configuration)' == 'GW1 - Release'">
-          <HintPath>..\..\FrostyEditor\bin\Release\Final\Profiles\PVZ1SDK.dll</HintPath>
-      </Reference>
-      <Reference Include="EbxClasses">
-      </Reference>
       <Reference Include="Microsoft.CSharp" />
       <Reference Include="Newtonsoft.Json">
           <HintPath>..\..\FrostyEditor\bin\Release\Final\Newtonsoft.Json.dll</HintPath>
@@ -312,14 +253,6 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
-    
-    <Compile Remove="GameSpecific\starwarsbattlefrontii\**" Condition="'$(Configuration)' != 'SWBF2 - Debug' And '$(Configuration)' != 'SWBF2 - Release'" />
-    
-    <Compile Remove="GameSpecific\MassEffectAndromeda\**" Condition="'$(Configuration)' != 'MassEffect - Debug' And '$(Configuration)' != 'MassEffect - Release'" />
-
-    <Compile Remove="GameSpecific\GW2.Main_Win64_Retail\**" Condition="'$(Configuration)' != 'GW2 - Debug' And '$(Configuration)' != 'GW2 - Release'" />
-
-    <Compile Remove="GameSpecific\PVZ.Main_Win64_Retail\**" Condition="'$(Configuration)' != 'GW1 - Debug' And '$(Configuration)' != 'GW1 - Release'" />
   </ItemGroup>
 
   <ItemGroup>
@@ -341,13 +274,6 @@
     <Folder Include="Blender\" />
   </ItemGroup>
   
-  <ItemGroup>
-    <Page Remove="GameSpecific\starwarsbattlefrontii\**" Condition="'$(Configuration)' != 'SWBF2 - Debug' And '$(Configuration)' != 'SWBF2 - Release'" />
-    <Page Remove="GameSpecific\MassEffectAndromeda\**" Condition="'$(Configuration)' != 'MassEffect - Debug' And '$(Configuration)' != 'MassEffect - Release'" />
-    <Page Remove="GameSpecific\GW2.Main_Win64_Retail\**" Condition="'$(Configuration)' != 'GW2 - Debug' And '$(Configuration)' != 'GW2 - Release'" />
-    <Page Remove="GameSpecific\PVZ.Main_Win64_Retail\**" Condition="'$(Configuration)' != 'GW1 - Debug' And '$(Configuration)' != 'GW1 - Release'" />
-  </ItemGroup>
-
   <ItemGroup>
       <PackageReference Include="Vortice.Direct3D11" ExcludeAssets="runtime" Version="3.8.2" />
       <PackageReference Include="Vortice.DirectX" ExcludeAssets="runtime" Version="3.8.2" />

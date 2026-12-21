@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WeaponZeroingComponentData))]
-	public class WeaponZeroingComponent : GameComponent, IEntityData<FrostySdk.Ebx.WeaponZeroingComponentData>
+	[EntityBinding(DataType = "WeaponZeroingComponentData")]
+	public class WeaponZeroingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.WeaponZeroingComponentData Data => data as FrostySdk.Ebx.WeaponZeroingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WeaponZeroingComponent";
 
-		public WeaponZeroingComponent(FrostySdk.Ebx.WeaponZeroingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WeaponZeroingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

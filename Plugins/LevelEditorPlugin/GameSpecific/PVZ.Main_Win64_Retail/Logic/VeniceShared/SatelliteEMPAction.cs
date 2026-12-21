@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SatelliteEMPActionData))]
-	public class SatelliteEMPAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.SatelliteEMPActionData>
+	[EntityBinding(DataType = "SatelliteEMPActionData")]
+	public class SatelliteEMPAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.SatelliteEMPActionData Data => data as FrostySdk.Ebx.SatelliteEMPActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SatelliteEMPAction";
 
-		public SatelliteEMPAction(FrostySdk.Ebx.SatelliteEMPActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public SatelliteEMPAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

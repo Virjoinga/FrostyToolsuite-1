@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.KitPickupEntityData))]
-	public class KitPickupEntity : PickupEntity, IEntityData<FrostySdk.Ebx.KitPickupEntityData>
+	[EntityBinding(DataType = "KitPickupEntityData")]
+	public class KitPickupEntity : PickupEntity
 	{
-		public new FrostySdk.Ebx.KitPickupEntityData Data => data as FrostySdk.Ebx.KitPickupEntityData;
+		public new dynamic Data => data;
 
-		public KitPickupEntity(FrostySdk.Ebx.KitPickupEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public KitPickupEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

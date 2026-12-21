@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TrackPlayerEntityData))]
-	public class TrackPlayerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.TrackPlayerEntityData>
+	[EntityBinding(DataType = "TrackPlayerEntityData")]
+	public class TrackPlayerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.TrackPlayerEntityData Data => data as FrostySdk.Ebx.TrackPlayerEntityData;
+		public new dynamic Data => data;
 
-		public TrackPlayerEntity(FrostySdk.Ebx.TrackPlayerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TrackPlayerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

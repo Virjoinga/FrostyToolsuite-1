@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIDisconnectEntityData))]
-	public class UIDisconnectEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIDisconnectEntityData>
+	[EntityBinding(DataType = "UIDisconnectEntityData")]
+	public class UIDisconnectEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIDisconnectEntityData Data => data as FrostySdk.Ebx.UIDisconnectEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIDisconnect";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UIDisconnectEntity(FrostySdk.Ebx.UIDisconnectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIDisconnectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

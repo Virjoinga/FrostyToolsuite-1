@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RenderFramesTrackData))]
-	public class RenderFramesTrack : TimelineTrack, IEntityData<FrostySdk.Ebx.RenderFramesTrackData>
+	[EntityBinding(DataType = "RenderFramesTrackData")]
+	public class RenderFramesTrack : TimelineTrack
 	{
-		public new FrostySdk.Ebx.RenderFramesTrackData Data => data as FrostySdk.Ebx.RenderFramesTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RenderFramesTrack";
 
-		public RenderFramesTrack(FrostySdk.Ebx.RenderFramesTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public RenderFramesTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

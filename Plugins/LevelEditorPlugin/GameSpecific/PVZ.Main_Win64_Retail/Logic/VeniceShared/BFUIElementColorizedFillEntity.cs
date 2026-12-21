@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BFUIElementColorizedFillEntityData))]
-	public class BFUIElementColorizedFillEntity : UIElementFillEntity, IEntityData<FrostySdk.Ebx.BFUIElementColorizedFillEntityData>
+	[EntityBinding(DataType = "BFUIElementColorizedFillEntityData")]
+	public class BFUIElementColorizedFillEntity : UIElementFillEntity
 	{
-		public new FrostySdk.Ebx.BFUIElementColorizedFillEntityData Data => data as FrostySdk.Ebx.BFUIElementColorizedFillEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BFUIElementColorizedFill";
 
-		public BFUIElementColorizedFillEntity(FrostySdk.Ebx.BFUIElementColorizedFillEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BFUIElementColorizedFillEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSurvivalEntityData))]
-	public class PVZSurvivalEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZSurvivalEntityData>
+	[EntityBinding(DataType = "PVZSurvivalEntityData")]
+	public class PVZSurvivalEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZSurvivalEntityData Data => data as FrostySdk.Ebx.PVZSurvivalEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSurvival";
 
-		public PVZSurvivalEntity(FrostySdk.Ebx.PVZSurvivalEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSurvivalEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

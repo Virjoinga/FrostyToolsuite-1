@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaterInteractTurbulenceDisturbEntityData))]
-	public class WaterInteractTurbulenceDisturbEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.WaterInteractTurbulenceDisturbEntityData>
+	[EntityBinding(DataType = "WaterInteractTurbulenceDisturbEntityData")]
+	public class WaterInteractTurbulenceDisturbEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.WaterInteractTurbulenceDisturbEntityData Data => data as FrostySdk.Ebx.WaterInteractTurbulenceDisturbEntityData;
+		public new dynamic Data => data;
 
-		public WaterInteractTurbulenceDisturbEntity(FrostySdk.Ebx.WaterInteractTurbulenceDisturbEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaterInteractTurbulenceDisturbEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

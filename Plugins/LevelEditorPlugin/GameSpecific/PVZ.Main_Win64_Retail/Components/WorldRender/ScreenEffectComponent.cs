@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ScreenEffectComponentData))]
-	public class ScreenEffectComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.ScreenEffectComponentData>
+	[EntityBinding(DataType = "ScreenEffectComponentData")]
+	public class ScreenEffectComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.ScreenEffectComponentData Data => data as FrostySdk.Ebx.ScreenEffectComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ScreenEffectComponent";
 
-		public ScreenEffectComponent(FrostySdk.Ebx.ScreenEffectComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ScreenEffectComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

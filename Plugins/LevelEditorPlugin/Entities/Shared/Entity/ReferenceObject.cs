@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render.Proxies;
@@ -14,7 +15,6 @@ using Frosty.Core;
 using System.IO;
 using FrostySdk.Ebx;
 using FrostySdk.IO;
-using DataField = FrostySdk.Ebx.DataField;
 using LevelEditorPlugin.Converters;
 using Asset = LevelEditorPlugin.Assets.Asset;
 using ObjectBlueprint = LevelEditorPlugin.Assets.ObjectBlueprint;
@@ -22,10 +22,10 @@ using PrefabBlueprint = LevelEditorPlugin.Assets.PrefabBlueprint;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.ReferenceObjectData))]
+    [EntityBinding(DataType = "ReferenceObjectData")]
     public class ReferenceObject : Entity, ISpatialReferenceEntity, ILogicEntity
     {
-        public FrostySdk.Ebx.ReferenceObjectData Data => data as FrostySdk.Ebx.ReferenceObjectData;
+        public dynamic Data => data;
         public InterfaceDescriptor InterfaceDescriptor => interfaceDescriptor;
         public override string DisplayName => (blueprint != null) ? Path.GetFileName(blueprint.Name) : base.DisplayName;
         public long UniqueId => uniqueId;
@@ -49,14 +49,14 @@ namespace LevelEditorPlugin.Entities
                 List<ConnectionDesc> outLinks = new List<ConnectionDesc>();
                 if (Blueprint != null)
                 {
-                    InterfaceDescriptorData interfaceDesc = Blueprint.Data.Interface.GetObjectAs<FrostySdk.Ebx.InterfaceDescriptorData>();
+                    dynamic interfaceDesc = LevelEditorPlugin.Editors.Utils.GetObjectAs(Blueprint.Data.Interface, "InterfaceDescriptorData");
                     if (interfaceDesc != null)
                     {
-                        foreach (DynamicLink linkDesc in interfaceDesc.InputLinks)
+                        foreach (dynamic linkDesc in interfaceDesc.InputLinks)
                         {
                             outLinks.Add(new ConnectionDesc() { Name = linkDesc.Name, Direction = Direction.Out });
                         }
-                        foreach (DynamicLink linkDesc in interfaceDesc.OutputLinks)
+                        foreach (dynamic linkDesc in interfaceDesc.OutputLinks)
                         {
                             outLinks.Add(new ConnectionDesc() { Name = linkDesc.Name, Direction = Direction.In });
                         }
@@ -81,14 +81,14 @@ namespace LevelEditorPlugin.Entities
                 List<ConnectionDesc> outEvents = new List<ConnectionDesc>();
                 if (Blueprint != null)
                 {
-                    InterfaceDescriptorData interfaceDesc = Blueprint.Data.Interface.GetObjectAs<FrostySdk.Ebx.InterfaceDescriptorData>();
+                    dynamic interfaceDesc = LevelEditorPlugin.Editors.Utils.GetObjectAs(Blueprint.Data.Interface, "InterfaceDescriptorData");
                     if (interfaceDesc != null)
                     {
-                        foreach (DynamicEvent eventDesc in interfaceDesc.InputEvents)
+                        foreach (dynamic eventDesc in interfaceDesc.InputEvents)
                         {
                             outEvents.Add(new ConnectionDesc() { Name = eventDesc.Name, Direction = Direction.In });
                         }
-                        foreach (DynamicEvent eventDesc in interfaceDesc.OutputEvents)
+                        foreach (dynamic eventDesc in interfaceDesc.OutputEvents)
                         {
                             outEvents.Add(new ConnectionDesc() { Name = eventDesc.Name, Direction = Direction.Out });
                         }
@@ -113,20 +113,20 @@ namespace LevelEditorPlugin.Entities
                 List<ConnectionDesc> outProperties = new List<ConnectionDesc>();
                 if (Blueprint != null)
                 {
-                    InterfaceDescriptorData interfaceDesc = Blueprint.Data.Interface.GetObjectAs<FrostySdk.Ebx.InterfaceDescriptorData>();
+                    dynamic interfaceDesc = LevelEditorPlugin.Editors.Utils.GetObjectAs(Blueprint.Data.Interface, "InterfaceDescriptorData");
                     if (interfaceDesc != null)
                     {
-                        foreach (DataField fieldDesc in interfaceDesc.Fields)
+                        foreach (dynamic fieldDesc in interfaceDesc.Fields)
                         {
                             string fieldName = fieldDesc.Name;
                             if (Editors.Utils.IsFieldProperty(fieldName))
                                 continue;
 
-                            if (fieldDesc.AccessType == FrostySdk.Ebx.FieldAccessType.FieldAccessType_Source)
+                            if (fieldDesc.AccessType == EbxHelper.Enum("FieldAccessType", "FieldAccessType_Source"))
                             {
                                 outProperties.Add(new ConnectionDesc() { Name = fieldDesc.Name, Direction = Direction.Out });
                             }
-                            else if (fieldDesc.AccessType == FrostySdk.Ebx.FieldAccessType.FieldAccessType_Target)
+                            else if (fieldDesc.AccessType == EbxHelper.Enum("FieldAccessType", "FieldAccessType_Target"))
                             {
                                 outProperties.Add(new ConnectionDesc() { Name = fieldDesc.Name, Direction = Direction.In });
                             }
@@ -205,8 +205,8 @@ namespace LevelEditorPlugin.Entities
         protected List<IEvent> events = new List<IEvent>();
         protected List<ILink> links = new List<ILink>();
 
-        public ReferenceObject(FrostySdk.Ebx.ReferenceObjectData inData, Entity inParent, EntityWorld inWorld, PointerRef? inBlueprint = null)
-            : base(inData, inParent)
+        public ReferenceObject(dynamic inData, Entity inParent, EntityWorld inWorld, PointerRef? inBlueprint = null)
+            : base((object)inData, inParent)
         {
             if (inBlueprint != null)
             {
@@ -226,7 +226,7 @@ namespace LevelEditorPlugin.Entities
             {
                 if (blueprint.Data.Interface.Type != FrostySdk.IO.PointerRefType.Null)
                 {
-                    interfaceDescriptor = new InterfaceDescriptor(blueprint.Data.Interface.GetObjectAs<FrostySdk.Ebx.InterfaceDescriptorData>(), this);
+                    interfaceDescriptor = new InterfaceDescriptor(LevelEditorPlugin.Editors.Utils.GetObjectAs(blueprint.Data.Interface, "InterfaceDescriptorData"), this);
                 }
             }
             SpawnEntities();
@@ -234,8 +234,8 @@ namespace LevelEditorPlugin.Entities
             //InitializeSchematics();
         }
 
-        public ReferenceObject(FrostySdk.Ebx.ReferenceObjectData inData, Entity inParent)
-            : this(inData, inParent, null)
+        public ReferenceObject(dynamic inData, Entity inParent)
+            : this((object)inData, inParent, null)
         {   
         }
 
@@ -495,12 +495,14 @@ namespace LevelEditorPlugin.Entities
         public override void SetDefaultValues()
         {
             base.SetDefaultValues();
-#if !GW2 && !GW1
-            Data.LightmapScaleWithSize = true;
-#endif
-#if !SWBF2 && !GW2 && !GW1
-            Data.OverrideSpawningRadius = -1;
-#endif
+            if (!GameProfile.IsGW1 && !GameProfile.IsGW2)
+            {
+                Data.LightmapScaleWithSize = true;
+            }
+            if (!GameProfile.IsGW1 && !GameProfile.IsGW2)
+            {
+                Data.OverrideSpawningRadius = -1;
+            }
         }
 
         protected virtual void Initialize()
@@ -516,7 +518,7 @@ namespace LevelEditorPlugin.Entities
             if (blueprint is Assets.ObjectBlueprint)
             {
                 ObjectBlueprint objectBlueprint = blueprint as Assets.ObjectBlueprint;
-                GameObjectData objectData = objectBlueprint.Data.Object.GetObjectAs<FrostySdk.Ebx.GameObjectData>();
+                dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(objectBlueprint.Data.Object, "GameObjectData");
                 Entity entity = CreateEntity(objectData);
 
                 if (entity != null)
@@ -537,7 +539,7 @@ namespace LevelEditorPlugin.Entities
                         additionalAssets.Add(LoadedAssetManager.Instance.LoadAsset<Assets.Asset>(objPointer.External.FileGuid));
                     }
 
-                    GameObjectData objectData = objPointer.GetObjectAs<FrostySdk.Ebx.GameObjectData>();
+                    dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(objPointer, "GameObjectData");
                     Entity entity = CreateEntity(objectData);
 
                     if (entity != null)
@@ -555,9 +557,9 @@ namespace LevelEditorPlugin.Entities
                 EbxAsset ebxAsset = LoadedAssetManager.Instance.GetEbxAsset(blueprint.FileGuid);
                 foreach (object instance in ebxAsset.Objects)
                 {
-                    if (instance is FrostySdk.Ebx.BaseShapeData)
+                    if (EbxHelper.Is(instance, "BaseShapeData"))
                     {
-                        Entity entity = CreateEntity(instance as FrostySdk.Ebx.GameObjectData);
+                        Entity entity = CreateEntity(EbxHelper.As(instance, "GameObjectData"));
                         if (entity != null)
                         {
                             entities.Add(entity);
@@ -573,29 +575,30 @@ namespace LevelEditorPlugin.Entities
             if (interfaceDescriptor != null)
             {
                 // find all property values
-#if !GW1
-                foreach (PropertyConnection propertyConnection in Blueprint.Data.PropertyConnections.Where(pc => Editors.Utils.IsFieldProperty(((string)pc.SourceField))))
+                if (!GameProfile.IsGW1)
                 {
-                    ReferenceObject layerEntity = entities.Where(le =>
+                    foreach (dynamic propertyConnection in EbxHelper.Items((object)Blueprint.Data.PropertyConnections).Where(pc => Editors.Utils.IsFieldProperty(((string)pc.SourceField))))
                     {
-                        ReferenceObject refObjEntity = le as ReferenceObject;
-                        return refObjEntity?.Blueprint?.FileGuid == propertyConnection.Target.External.FileGuid;
+                        ReferenceObject layerEntity = entities.Where(le =>
+                        {
+                            ReferenceObject refObjEntity = le as ReferenceObject;
+                            return refObjEntity?.Blueprint?.FileGuid == propertyConnection.Target.External.FileGuid;
 
-                    }).FirstOrDefault() as ReferenceObject;
+                        }).FirstOrDefault() as ReferenceObject;
 
-                    if (layerEntity == null)
-                    {
-                        layerEntity = this;
-                    }
+                        if (layerEntity == null)
+                        {
+                            layerEntity = this;
+                        }
 
-                    Entity entity = layerEntity?.FindEntity(propertyConnection.Target.GetInstanceGuid());
-                    if (entity != null)
-                    {
-                        DataField field = interfaceDescriptor.Data.Fields.Find(f => f.Id == propertyConnection.SourceFieldId);
-                        entity.AddPropertyValue(propertyConnection.TargetField, field, propertyConnection, Blueprint);
+                        Entity entity = layerEntity?.FindEntity(propertyConnection.Target.GetInstanceGuid());
+                        if (entity != null)
+                        {
+                            dynamic field = EbxHelper.Items((object)interfaceDescriptor.Data.Fields).FirstOrDefault(f => f.Id == propertyConnection.SourceFieldId);
+                            entity.AddPropertyValue(propertyConnection.TargetField, field, propertyConnection, Blueprint);
+                        }
                     }
                 }
-#endif
             }
         }
 
@@ -604,7 +607,7 @@ namespace LevelEditorPlugin.Entities
             if (Blueprint == null)
                 return;
 
-            foreach (PropertyConnection propertyConnection in Blueprint.Data.PropertyConnections)
+            foreach (dynamic propertyConnection in Blueprint.Data.PropertyConnections)
             {
                 ISchematicsType sourceEntity = world.FindEntity(propertyConnection.Source.GetInstanceGuid()) as ISchematicsType;
                 ISchematicsType targetEntity = world.FindEntity(propertyConnection.Target.GetInstanceGuid()) as ISchematicsType;
@@ -621,7 +624,7 @@ namespace LevelEditorPlugin.Entities
                 targetEntity.AddPropertyConnection(propertyConnection.TargetFieldId, sourceEntity, propertyConnection.SourceFieldId);
             }
 
-            foreach (EventConnection eventConnection in Blueprint.Data.EventConnections)
+            foreach (dynamic eventConnection in Blueprint.Data.EventConnections)
             {
                 ISchematicsType sourceEntity = world.FindEntity(eventConnection.Source.GetInstanceGuid()) as ISchematicsType;
                 ISchematicsType targetEntity = world.FindEntity(eventConnection.Target.GetInstanceGuid()) as ISchematicsType;
@@ -638,7 +641,7 @@ namespace LevelEditorPlugin.Entities
                 sourceEntity.AddEventConnection(eventConnection.SourceEvent.Id, targetEntity, eventConnection.TargetEvent.Id);
             }
 
-            foreach (LinkConnection linkConnection in Blueprint.Data.LinkConnections)
+            foreach (dynamic linkConnection in Blueprint.Data.LinkConnections)
             {
                 ISchematicsType sourceEntity = world.FindEntity(linkConnection.Source.GetInstanceGuid()) as ISchematicsType;
                 ISchematicsType targetEntity = world.FindEntity(linkConnection.Target.GetInstanceGuid()) as ISchematicsType;

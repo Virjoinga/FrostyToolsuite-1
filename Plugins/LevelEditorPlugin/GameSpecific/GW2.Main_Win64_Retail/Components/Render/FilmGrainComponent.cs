@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FilmGrainComponentData))]
-	public class FilmGrainComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.FilmGrainComponentData>
+	[EntityBinding(DataType = "FilmGrainComponentData")]
+	public class FilmGrainComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.FilmGrainComponentData Data => data as FrostySdk.Ebx.FilmGrainComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FilmGrainComponent";
 
-		public FilmGrainComponent(FrostySdk.Ebx.FilmGrainComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public FilmGrainComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

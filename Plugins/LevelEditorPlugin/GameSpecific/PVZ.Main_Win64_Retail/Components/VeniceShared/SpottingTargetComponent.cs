@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpottingTargetComponentData))]
-	public class SpottingTargetComponent : GameComponent, IEntityData<FrostySdk.Ebx.SpottingTargetComponentData>
+	[EntityBinding(DataType = "SpottingTargetComponentData")]
+	public class SpottingTargetComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SpottingTargetComponentData Data => data as FrostySdk.Ebx.SpottingTargetComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SpottingTargetComponent";
 
-		public SpottingTargetComponent(FrostySdk.Ebx.SpottingTargetComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpottingTargetComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

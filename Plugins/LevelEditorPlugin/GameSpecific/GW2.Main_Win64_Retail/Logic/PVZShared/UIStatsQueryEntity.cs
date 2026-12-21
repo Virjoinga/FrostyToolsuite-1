@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIStatsQueryEntityData))]
-	public class UIStatsQueryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIStatsQueryEntityData>
+	[EntityBinding(DataType = "UIStatsQueryEntityData")]
+	public class UIStatsQueryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIStatsQueryEntityData Data => data as FrostySdk.Ebx.UIStatsQueryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIStatsQuery";
 
-		public UIStatsQueryEntity(FrostySdk.Ebx.UIStatsQueryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIStatsQueryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

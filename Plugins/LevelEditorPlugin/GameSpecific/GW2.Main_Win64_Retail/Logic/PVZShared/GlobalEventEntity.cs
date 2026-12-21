@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GlobalEventEntityData))]
-	public class GlobalEventEntity : LogicEntity, IEntityData<FrostySdk.Ebx.GlobalEventEntityData>
+	[EntityBinding(DataType = "GlobalEventEntityData")]
+	public class GlobalEventEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.GlobalEventEntityData Data => data as FrostySdk.Ebx.GlobalEventEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GlobalEvent";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public GlobalEventEntity(FrostySdk.Ebx.GlobalEventEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public GlobalEventEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

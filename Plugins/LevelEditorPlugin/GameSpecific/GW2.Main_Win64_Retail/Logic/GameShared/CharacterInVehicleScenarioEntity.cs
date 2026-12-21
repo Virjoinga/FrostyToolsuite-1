@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CharacterInVehicleScenarioEntityData))]
-	public class CharacterInVehicleScenarioEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CharacterInVehicleScenarioEntityData>
+	[EntityBinding(DataType = "CharacterInVehicleScenarioEntityData")]
+	public class CharacterInVehicleScenarioEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CharacterInVehicleScenarioEntityData Data => data as FrostySdk.Ebx.CharacterInVehicleScenarioEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CharacterInVehicleScenario";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CharacterInVehicleScenarioEntity(FrostySdk.Ebx.CharacterInVehicleScenarioEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CharacterInVehicleScenarioEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

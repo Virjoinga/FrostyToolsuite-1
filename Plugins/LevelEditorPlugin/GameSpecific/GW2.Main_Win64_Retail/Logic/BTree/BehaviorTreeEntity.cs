@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BehaviorTreeEntityData))]
-	public class BehaviorTreeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BehaviorTreeEntityData>
+	[EntityBinding(DataType = "BehaviorTreeEntityData")]
+	public class BehaviorTreeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BehaviorTreeEntityData Data => data as FrostySdk.Ebx.BehaviorTreeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BehaviorTree";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public BehaviorTreeEntity(FrostySdk.Ebx.BehaviorTreeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BehaviorTreeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

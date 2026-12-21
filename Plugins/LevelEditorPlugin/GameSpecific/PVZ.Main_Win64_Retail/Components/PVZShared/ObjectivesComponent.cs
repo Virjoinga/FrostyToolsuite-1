@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ObjectivesComponentData))]
-	public class ObjectivesComponent : GameComponent, IEntityData<FrostySdk.Ebx.ObjectivesComponentData>
+	[EntityBinding(DataType = "ObjectivesComponentData")]
+	public class ObjectivesComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.ObjectivesComponentData Data => data as FrostySdk.Ebx.ObjectivesComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ObjectivesComponent";
 
-		public ObjectivesComponent(FrostySdk.Ebx.ObjectivesComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ObjectivesComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

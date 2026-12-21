@@ -1,4 +1,5 @@
-﻿using FrostySdk.Attributes;
+using LevelEditorPlugin.Library;
+using FrostySdk.Attributes;
 using FrostySdk.IO;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Managers;
@@ -10,24 +11,26 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Entities
 {
-    public class WorldReferenceObjectData : FrostySdk.Ebx.SubWorldReferenceObjectData
+    [EntityBinding(DataType = "WorldReferenceObjectData")]
+    public class WorldReferenceObject : SubWorldReferenceObject
     {
-        [IsHidden]
-        public FrostySdk.Ebx.WorldData WorldData { get; set; }
-        [IsHidden]
-        public EbxAsset EbxAsset { get; set; }
-    }
-
-    [EntityBinding(DataType = typeof(WorldReferenceObjectData))]
-    public class WorldReferenceObject : SubWorldReferenceObject, IEntityData<WorldReferenceObjectData>
-    {
-        public new WorldReferenceObjectData Data => data as WorldReferenceObjectData;
+        public new dynamic Data => data;
         public new Assets.SubWorld Blueprint => blueprint as Assets.SubWorld;
         public Assets.SubWorld World { get; private set; }
 
-        public WorldReferenceObject(Guid assetGuid, FrostySdk.Ebx.WorldData data, EbxAsset ebxAsset, EntityWorld inWorld)
-            : base(new WorldReferenceObjectData() { Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference() { FileGuid = assetGuid, ClassGuid = data.GetInstanceGuid().ExportedGuid }), WorldData = data, AutoLoad = true, EbxAsset = ebxAsset }, null, inWorld)
+        public WorldReferenceObject(Guid assetGuid, dynamic data, EbxAsset ebxAsset, EntityWorld inWorld)
+            : base(CreateData(assetGuid, (object)data, ebxAsset), null, inWorld)
         {
+        }
+
+        private static object CreateData(Guid assetGuid, dynamic worldData, EbxAsset ebxAsset)
+        {
+            dynamic objData = PluginDataTypes.CreateWorldReferenceObjectData();
+            objData.Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference() { FileGuid = assetGuid, ClassGuid = worldData.GetInstanceGuid().ExportedGuid });
+            objData.WorldData = worldData;
+            objData.AutoLoad = true;
+            objData.EbxAsset = ebxAsset;
+            return objData;
         }
 
         protected override void Initialize()

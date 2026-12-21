@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IntegratorOrDifferentiatorEntityData))]
-	public class IntegratorOrDifferentiatorEntity : LogicEntity, IEntityData<FrostySdk.Ebx.IntegratorOrDifferentiatorEntityData>
+	[EntityBinding(DataType = "IntegratorOrDifferentiatorEntityData")]
+	public class IntegratorOrDifferentiatorEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.IntegratorOrDifferentiatorEntityData Data => data as FrostySdk.Ebx.IntegratorOrDifferentiatorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "IntegratorOrDifferentiator";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public IntegratorOrDifferentiatorEntity(FrostySdk.Ebx.IntegratorOrDifferentiatorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public IntegratorOrDifferentiatorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

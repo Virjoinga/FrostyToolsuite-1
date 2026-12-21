@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LinkedEntityTrackData))]
-	public class LinkedEntityTrack : EntityTrackBase, IEntityData<FrostySdk.Ebx.LinkedEntityTrackData>
+	[EntityBinding(DataType = "LinkedEntityTrackData")]
+	public class LinkedEntityTrack : EntityTrackBase
 	{
-		public new FrostySdk.Ebx.LinkedEntityTrackData Data => data as FrostySdk.Ebx.LinkedEntityTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LinkedEntityTrack";
 
-		public LinkedEntityTrack(FrostySdk.Ebx.LinkedEntityTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public LinkedEntityTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

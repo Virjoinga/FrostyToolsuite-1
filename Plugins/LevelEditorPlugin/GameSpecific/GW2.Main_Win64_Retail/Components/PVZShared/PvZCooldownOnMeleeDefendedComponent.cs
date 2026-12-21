@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PvZCooldownOnMeleeDefendedComponentData))]
-	public class PvZCooldownOnMeleeDefendedComponent : GameComponent, IEntityData<FrostySdk.Ebx.PvZCooldownOnMeleeDefendedComponentData>
+	[EntityBinding(DataType = "PvZCooldownOnMeleeDefendedComponentData")]
+	public class PvZCooldownOnMeleeDefendedComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PvZCooldownOnMeleeDefendedComponentData Data => data as FrostySdk.Ebx.PvZCooldownOnMeleeDefendedComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PvZCooldownOnMeleeDefendedComponent";
 
-		public PvZCooldownOnMeleeDefendedComponent(FrostySdk.Ebx.PvZCooldownOnMeleeDefendedComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PvZCooldownOnMeleeDefendedComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

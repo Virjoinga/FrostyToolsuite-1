@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AnimatedPointCloudComponentData))]
-	public class AnimatedPointCloudComponent : GameComponent, IEntityData<FrostySdk.Ebx.AnimatedPointCloudComponentData>
+	[EntityBinding(DataType = "AnimatedPointCloudComponentData")]
+	public class AnimatedPointCloudComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AnimatedPointCloudComponentData Data => data as FrostySdk.Ebx.AnimatedPointCloudComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AnimatedPointCloudComponent";
 
-		public AnimatedPointCloudComponent(FrostySdk.Ebx.AnimatedPointCloudComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AnimatedPointCloudComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

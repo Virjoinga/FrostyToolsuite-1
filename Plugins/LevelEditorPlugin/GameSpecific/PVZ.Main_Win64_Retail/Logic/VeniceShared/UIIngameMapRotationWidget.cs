@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIIngameMapRotationWidgetData))]
-	public class UIIngameMapRotationWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIIngameMapRotationWidgetData>
+	[EntityBinding(DataType = "UIIngameMapRotationWidgetData")]
+	public class UIIngameMapRotationWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIIngameMapRotationWidgetData Data => data as FrostySdk.Ebx.UIIngameMapRotationWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIIngameMapRotationWidget";
 
-		public UIIngameMapRotationWidget(FrostySdk.Ebx.UIIngameMapRotationWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIIngameMapRotationWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

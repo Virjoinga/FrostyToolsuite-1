@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CoopLobbyEntityData))]
-	public class CoopLobbyEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CoopLobbyEntityData>
+	[EntityBinding(DataType = "CoopLobbyEntityData")]
+	public class CoopLobbyEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CoopLobbyEntityData Data => data as FrostySdk.Ebx.CoopLobbyEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CoopLobby";
 
-		public CoopLobbyEntity(FrostySdk.Ebx.CoopLobbyEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CoopLobbyEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

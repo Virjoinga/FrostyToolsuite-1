@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZBoneCollisionEntityData))]
-	public class PVZBoneCollisionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZBoneCollisionEntityData>
+	[EntityBinding(DataType = "PVZBoneCollisionEntityData")]
+	public class PVZBoneCollisionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZBoneCollisionEntityData Data => data as FrostySdk.Ebx.PVZBoneCollisionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZBoneCollision";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZBoneCollisionEntity(FrostySdk.Ebx.PVZBoneCollisionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZBoneCollisionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

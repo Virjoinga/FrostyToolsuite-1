@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Controls;
 using FrostySdk.Interfaces;
 using LevelEditorPlugin.Controls;
@@ -73,18 +74,19 @@ namespace LevelEditorPlugin.Editors
 
         public override void Initialize()
         {
-#if !GW1
-            FrostySdk.Ebx.LogicPrefabReferenceObjectData objectData = new FrostySdk.Ebx.LogicPrefabReferenceObjectData()
+            if (!GameProfile.IsGW1)
             {
-                Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference() { FileGuid = Asset.FileGuid, ClassGuid = Asset.RootInstanceGuid })
-            };
+                dynamic objectData = EbxHelper.Create("LogicPrefabReferenceObjectData", o0 =>
+                {
+                    o0.Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference() { FileGuid = Asset.FileGuid, ClassGuid = Asset.RootInstanceGuid });
+                });
 
-            world = new EntityWorld();
-            world.OnSimulationUpdated += SimulationUpdated;
+                world = new EntityWorld();
+                world.OnSimulationUpdated += SimulationUpdated;
 
-            entity = Entity.CreateEntity(objectData, Asset.FileGuid, world) as LogicPrefabReferenceObject;
-            rootLayer = MakeFakeLayer();
-#endif
+                entity = Entity.CreateEntity(objectData, Asset.FileGuid, world) as LogicPrefabReferenceObject;
+                rootLayer = MakeFakeLayer();
+            }
             world.Initialize();
 
             if (entity.InterfaceDescriptor != null)

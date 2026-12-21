@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIDataKeyBitmapWidgetData))]
-	public class UIDataKeyBitmapWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIDataKeyBitmapWidgetData>
+	[EntityBinding(DataType = "UIDataKeyBitmapWidgetData")]
+	public class UIDataKeyBitmapWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIDataKeyBitmapWidgetData Data => data as FrostySdk.Ebx.UIDataKeyBitmapWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIDataKeyBitmapWidget";
 
-		public UIDataKeyBitmapWidget(FrostySdk.Ebx.UIDataKeyBitmapWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIDataKeyBitmapWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

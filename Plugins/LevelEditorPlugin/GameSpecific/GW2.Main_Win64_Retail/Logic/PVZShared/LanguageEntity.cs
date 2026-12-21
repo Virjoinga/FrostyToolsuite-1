@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LanguageEntityData))]
-	public class LanguageEntity : LogicEntity, IEntityData<FrostySdk.Ebx.LanguageEntityData>
+	[EntityBinding(DataType = "LanguageEntityData")]
+	public class LanguageEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.LanguageEntityData Data => data as FrostySdk.Ebx.LanguageEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Language";
 
-		public LanguageEntity(FrostySdk.Ebx.LanguageEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LanguageEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

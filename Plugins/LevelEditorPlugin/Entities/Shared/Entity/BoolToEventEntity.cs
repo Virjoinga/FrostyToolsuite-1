@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BoolToEventEntityData))]
-	public class BoolToEventEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BoolToEventEntityData>
+	[EntityBinding(DataType = "BoolToEventEntityData")]
+	public class BoolToEventEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BoolToEventEntityData Data => data as FrostySdk.Ebx.BoolToEventEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BoolToEvent";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public BoolToEventEntity(FrostySdk.Ebx.BoolToEventEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BoolToEventEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

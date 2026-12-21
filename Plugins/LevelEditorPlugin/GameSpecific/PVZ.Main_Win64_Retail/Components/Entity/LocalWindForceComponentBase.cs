@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LocalWindForceComponentBaseData))]
-	public class LocalWindForceComponentBase : GameComponent, IEntityData<FrostySdk.Ebx.LocalWindForceComponentBaseData>
+	[EntityBinding(DataType = "LocalWindForceComponentBaseData")]
+	public class LocalWindForceComponentBase : GameComponent
 	{
-		public new FrostySdk.Ebx.LocalWindForceComponentBaseData Data => data as FrostySdk.Ebx.LocalWindForceComponentBaseData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LocalWindForceComponentBase";
 
-		public LocalWindForceComponentBase(FrostySdk.Ebx.LocalWindForceComponentBaseData inData, Entity inParent)
-			: base(inData, inParent)
+		public LocalWindForceComponentBase(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

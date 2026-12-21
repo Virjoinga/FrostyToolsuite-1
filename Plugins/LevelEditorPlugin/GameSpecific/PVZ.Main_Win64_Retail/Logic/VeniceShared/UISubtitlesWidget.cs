@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISubtitlesWidgetData))]
-	public class UISubtitlesWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISubtitlesWidgetData>
+	[EntityBinding(DataType = "UISubtitlesWidgetData")]
+	public class UISubtitlesWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISubtitlesWidgetData Data => data as FrostySdk.Ebx.UISubtitlesWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISubtitlesWidget";
 
-		public UISubtitlesWidget(FrostySdk.Ebx.UISubtitlesWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISubtitlesWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

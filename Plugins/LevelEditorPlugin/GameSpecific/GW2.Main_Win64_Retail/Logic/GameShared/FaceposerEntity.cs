@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FaceposerEntityData))]
-	public class FaceposerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FaceposerEntityData>
+	[EntityBinding(DataType = "FaceposerEntityData")]
+	public class FaceposerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FaceposerEntityData Data => data as FrostySdk.Ebx.FaceposerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Faceposer";
 
-		public FaceposerEntity(FrostySdk.Ebx.FaceposerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FaceposerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

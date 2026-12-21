@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIWeaponAccessoryInfoWidgetData))]
-	public class UIWeaponAccessoryInfoWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIWeaponAccessoryInfoWidgetData>
+	[EntityBinding(DataType = "UIWeaponAccessoryInfoWidgetData")]
+	public class UIWeaponAccessoryInfoWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIWeaponAccessoryInfoWidgetData Data => data as FrostySdk.Ebx.UIWeaponAccessoryInfoWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIWeaponAccessoryInfoWidget";
 
-		public UIWeaponAccessoryInfoWidget(FrostySdk.Ebx.UIWeaponAccessoryInfoWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIWeaponAccessoryInfoWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

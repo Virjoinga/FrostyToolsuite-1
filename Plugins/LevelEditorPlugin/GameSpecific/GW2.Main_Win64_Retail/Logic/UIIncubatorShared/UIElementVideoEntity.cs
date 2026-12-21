@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIElementVideoEntityData))]
-	public class UIElementVideoEntity : UIElementEntity, IEntityData<FrostySdk.Ebx.UIElementVideoEntityData>
+	[EntityBinding(DataType = "UIElementVideoEntityData")]
+	public class UIElementVideoEntity : UIElementEntity
 	{
-		public new FrostySdk.Ebx.UIElementVideoEntityData Data => data as FrostySdk.Ebx.UIElementVideoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIElementVideo";
 
-		public UIElementVideoEntity(FrostySdk.Ebx.UIElementVideoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIElementVideoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

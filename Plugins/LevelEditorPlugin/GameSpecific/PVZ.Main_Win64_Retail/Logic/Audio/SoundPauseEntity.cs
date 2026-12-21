@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoundPauseEntityData))]
-	public class SoundPauseEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SoundPauseEntityData>
+	[EntityBinding(DataType = "SoundPauseEntityData")]
+	public class SoundPauseEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SoundPauseEntityData Data => data as FrostySdk.Ebx.SoundPauseEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoundPause";
 
-		public SoundPauseEntity(FrostySdk.Ebx.SoundPauseEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoundPauseEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

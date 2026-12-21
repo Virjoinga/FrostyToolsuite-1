@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WeaponInputRouterComponentData))]
-	public class WeaponInputRouterComponent : GameComponent, IEntityData<FrostySdk.Ebx.WeaponInputRouterComponentData>
+	[EntityBinding(DataType = "WeaponInputRouterComponentData")]
+	public class WeaponInputRouterComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.WeaponInputRouterComponentData Data => data as FrostySdk.Ebx.WeaponInputRouterComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WeaponInputRouterComponent";
 
-		public WeaponInputRouterComponent(FrostySdk.Ebx.WeaponInputRouterComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WeaponInputRouterComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

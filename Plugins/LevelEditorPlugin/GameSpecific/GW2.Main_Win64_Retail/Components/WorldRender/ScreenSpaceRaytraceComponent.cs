@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ScreenSpaceRaytraceComponentData))]
-	public class ScreenSpaceRaytraceComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.ScreenSpaceRaytraceComponentData>
+	[EntityBinding(DataType = "ScreenSpaceRaytraceComponentData")]
+	public class ScreenSpaceRaytraceComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.ScreenSpaceRaytraceComponentData Data => data as FrostySdk.Ebx.ScreenSpaceRaytraceComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ScreenSpaceRaytraceComponent";
 
-		public ScreenSpaceRaytraceComponent(FrostySdk.Ebx.ScreenSpaceRaytraceComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ScreenSpaceRaytraceComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

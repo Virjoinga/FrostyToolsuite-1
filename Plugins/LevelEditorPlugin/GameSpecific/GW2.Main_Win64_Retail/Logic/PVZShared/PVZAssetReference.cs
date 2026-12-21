@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAssetReferenceData))]
-	public class PVZAssetReference : LogicEntity, IEntityData<FrostySdk.Ebx.PVZAssetReferenceData>
+	[EntityBinding(DataType = "PVZAssetReferenceData")]
+	public class PVZAssetReference : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZAssetReferenceData Data => data as FrostySdk.Ebx.PVZAssetReferenceData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZAssetReference";
 
-		public PVZAssetReference(FrostySdk.Ebx.PVZAssetReferenceData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAssetReference(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

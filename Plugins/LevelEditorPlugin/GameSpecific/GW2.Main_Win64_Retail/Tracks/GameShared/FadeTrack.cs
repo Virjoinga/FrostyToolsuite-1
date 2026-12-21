@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FadeTrackData))]
-	public class FadeTrack : TimelineTrack, IEntityData<FrostySdk.Ebx.FadeTrackData>
+	[EntityBinding(DataType = "FadeTrackData")]
+	public class FadeTrack : TimelineTrack
 	{
-		public new FrostySdk.Ebx.FadeTrackData Data => data as FrostySdk.Ebx.FadeTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FadeTrack";
 
-		public FadeTrack(FrostySdk.Ebx.FadeTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public FadeTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

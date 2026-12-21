@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIProgressionBarWidgetData))]
-	public class UIProgressionBarWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIProgressionBarWidgetData>
+	[EntityBinding(DataType = "UIProgressionBarWidgetData")]
+	public class UIProgressionBarWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIProgressionBarWidgetData Data => data as FrostySdk.Ebx.UIProgressionBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIProgressionBarWidget";
 
-		public UIProgressionBarWidget(FrostySdk.Ebx.UIProgressionBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIProgressionBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

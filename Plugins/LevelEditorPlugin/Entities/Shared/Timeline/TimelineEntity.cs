@@ -1,3 +1,4 @@
+using LevelEditorPlugin.Library;
 using LevelEditorPlugin.Editors;
 using System;
 using System.Collections.Generic;
@@ -109,8 +110,8 @@ namespace LevelEditorPlugin.Entities
         }
     }
 
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TimelineEntityData))]
-	public class TimelineEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TimelineEntityData>, IContainerOfEntities
+	[EntityBinding(DataType = "TimelineEntityData")]
+	public class TimelineEntity : LogicEntity, IContainerOfEntities
 	{
         protected readonly int Event_Play = Frosty.Hash.Fnv1.HashString("Play");
         protected readonly int Event_Pause = Frosty.Hash.Fnv1.HashString("Pause");
@@ -123,9 +124,9 @@ namespace LevelEditorPlugin.Entities
         protected readonly int Property_PlaybackRate = Frosty.Hash.Fnv1.HashString("PlaybackRate");
         protected readonly int Property_ExternalTime = Frosty.Hash.Fnv1.HashString("ExternalTime");
 
-        public new FrostySdk.Ebx.TimelineEntityData Data => data as FrostySdk.Ebx.TimelineEntityData;
+        public new dynamic Data => data;
 		public override string DisplayName => "Timeline";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
             get
@@ -223,14 +224,14 @@ namespace LevelEditorPlugin.Entities
         private List<TimelineTrack> tracks = new List<TimelineTrack>();
         private ControllableTimer timer;
 
-        public TimelineEntity(FrostySdk.Ebx.TimelineEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public TimelineEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
-            TimelineData timelineData = Data.TimelineData.GetObjectAs<FrostySdk.Ebx.TimelineData>();
+            dynamic timelineData = LevelEditorPlugin.Editors.Utils.GetObjectAs(Data.TimelineData, "TimelineData");
             foreach (PointerRef objPointer in timelineData.Children)
             {
-                GameObjectData objectData = objPointer.GetObjectAs<FrostySdk.Ebx.GameObjectData>();
+                dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(objPointer, "GameObjectData");
                 Entity track = CreateEntity(objectData);
 
                 if (track != null)
@@ -258,9 +259,21 @@ namespace LevelEditorPlugin.Entities
 #if MASS_EFFECT
             timer = new ControllableTimer(Data.StartTime, Data.EndTime, Data.JumpTime, false, Data.Infinite, Data.PlaybackRate);
 #else
-            timer = new ControllableTimer(Data.StartTime, Data.EndTime, 0, false, Data.Infinite, Data.PlaybackRate);
+            timer = new ControllableTimer(Data.StartTime, Data.EndTime, 0, false, IsInfinite, Data.PlaybackRate);
 #endif
         }
+
+        private bool IsInfinite => EbxHelper.HasField((object)Data, "Infinite")
+            ? (bool)Data.Infinite
+            : EbxHelper.HasField((object)Data, "EndRule") && EbxHelper.EnumName(Data.EndRule) == "EndRule_Infinite";
+
+        private bool IsLooping => EbxHelper.HasField((object)Data, "Looping")
+            ? (bool)Data.Looping
+            : EbxHelper.HasField((object)Data, "EndRule") && EbxHelper.EnumName(Data.EndRule) == "EndRule_Loop";
+
+        private bool IsAutoPlay => EbxHelper.HasField((object)Data, "AutoPlay")
+            ? (bool)Data.AutoPlay
+            : EbxHelper.HasField((object)Data, "AutoPlayOption") && EbxHelper.EnumName(Data.AutoPlayOption) == "AutoPlay_AutoPlay";
 
         public void AddEntity(Entity inEntity)
         {
@@ -307,7 +320,7 @@ namespace LevelEditorPlugin.Entities
         {
             base.BeginSimulation();
 
-            if (Data.AutoPlay)
+            if (IsAutoPlay)
             {
                 timer.Start();
             }
@@ -321,9 +334,9 @@ namespace LevelEditorPlugin.Entities
 
                 if (elapsedTime >= Data.EndTime)
                 {
-                    if (!Data.Infinite)
+                    if (!IsInfinite)
                     {
-                        if (Data.Looping)
+                        if (IsLooping)
                         {
                             timer.Restart();
                         }

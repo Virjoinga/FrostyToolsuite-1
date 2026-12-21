@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TeamSetupControlEntityData))]
-	public class TeamSetupControlEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TeamSetupControlEntityData>
+	[EntityBinding(DataType = "TeamSetupControlEntityData")]
+	public class TeamSetupControlEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TeamSetupControlEntityData Data => data as FrostySdk.Ebx.TeamSetupControlEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TeamSetupControl";
 
-		public TeamSetupControlEntity(FrostySdk.Ebx.TeamSetupControlEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TeamSetupControlEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

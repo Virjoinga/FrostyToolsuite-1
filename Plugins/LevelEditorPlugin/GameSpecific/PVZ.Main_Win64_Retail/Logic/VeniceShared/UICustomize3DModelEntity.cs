@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICustomize3DModelEntityData))]
-	public class UICustomize3DModelEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UICustomize3DModelEntityData>
+	[EntityBinding(DataType = "UICustomize3DModelEntityData")]
+	public class UICustomize3DModelEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UICustomize3DModelEntityData Data => data as FrostySdk.Ebx.UICustomize3DModelEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICustomize3DModel";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UICustomize3DModelEntity(FrostySdk.Ebx.UICustomize3DModelEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICustomize3DModelEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

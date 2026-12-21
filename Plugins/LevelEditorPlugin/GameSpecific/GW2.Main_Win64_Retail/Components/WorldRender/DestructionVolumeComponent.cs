@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DestructionVolumeComponentData))]
-	public class DestructionVolumeComponent : GameComponent, IEntityData<FrostySdk.Ebx.DestructionVolumeComponentData>
+	[EntityBinding(DataType = "DestructionVolumeComponentData")]
+	public class DestructionVolumeComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.DestructionVolumeComponentData Data => data as FrostySdk.Ebx.DestructionVolumeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DestructionVolumeComponent";
 
-		public DestructionVolumeComponent(FrostySdk.Ebx.DestructionVolumeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DestructionVolumeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

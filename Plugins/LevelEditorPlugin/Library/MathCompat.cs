@@ -9,6 +9,18 @@ namespace LevelEditorPlugin.Library
     {
         private const float ZeroTolerance = 1e-6f;
 
+        public static Vector3 SafeNormalize(Vector3 v)
+        {
+            float length = v.Length();
+            return length > ZeroTolerance ? v / length : v;
+        }
+
+        public static Vector4 SafeNormalize(Vector4 v)
+        {
+            float length = v.Length();
+            return length > ZeroTolerance ? v / length : v;
+        }
+
         public static BoundingBox BoundingBoxFromSphere(BoundingSphere sphere)
         {
             Vector3 radius = new Vector3(sphere.Radius);
@@ -121,7 +133,7 @@ namespace LevelEditorPlugin.Library
 
             Vector3 nearPoint = Unproject(0.0f);
             Vector3 farPoint = Unproject(1.0f);
-            Vector3 direction = Vector3.Normalize(farPoint - nearPoint);
+            Vector3 direction = SafeNormalize(farPoint - nearPoint);
             return new Ray(nearPoint, direction);
         }
     }
@@ -151,7 +163,7 @@ namespace LevelEditorPlugin.Library
 
         public static CameraFrustum FromCamera(Vector3 cameraPos, Vector3 lookDir, Vector3 upDir, float fov, float znear, float zfar, float aspect)
         {
-            Matrix4x4 view = Matrix4x4.CreateLookAtLeftHanded(cameraPos, cameraPos + Vector3.Normalize(lookDir), Vector3.Normalize(upDir));
+            Matrix4x4 view = Matrix4x4.CreateLookAtLeftHanded(cameraPos, cameraPos + MathCompat.SafeNormalize(lookDir), MathCompat.SafeNormalize(upDir));
             Matrix4x4 projection = Matrix4x4.CreatePerspectiveFieldOfViewLeftHanded(fov, aspect, znear, zfar);
             return new CameraFrustum(view * projection);
         }

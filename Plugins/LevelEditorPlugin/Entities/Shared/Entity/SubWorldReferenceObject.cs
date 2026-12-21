@@ -1,4 +1,5 @@
-﻿using FrostySdk.Ebx;
+﻿using LevelEditorPlugin.Library;
+using FrostySdk.Ebx;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Managers;
 using System;
@@ -10,10 +11,10 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.SubWorldReferenceObjectData))]
-    public class SubWorldReferenceObject : ReferenceObject, IEntityData<FrostySdk.Ebx.SubWorldReferenceObjectData>, ILayerEntity
+    [EntityBinding(DataType = "SubWorldReferenceObjectData")]
+    public class SubWorldReferenceObject : ReferenceObject, ILayerEntity
     {
-        public new FrostySdk.Ebx.SubWorldReferenceObjectData Data => data as FrostySdk.Ebx.SubWorldReferenceObjectData;
+        public new dynamic Data => data;
         public new Assets.SubWorld Blueprint => blueprint as Assets.SubWorld;
         public override string DisplayName => Path.GetFileName(blueprint.Name);
         public override IEnumerable<ConnectionDesc> Events
@@ -47,13 +48,13 @@ namespace LevelEditorPlugin.Entities
         public Assets.NetworkRegistryAsset NetworkRegistry { get; protected set; }
         public Assets.MeshVariationDatabase MeshVariationDatabase { get; protected set; }
 
-        public SubWorldReferenceObject(FrostySdk.Ebx.SubWorldReferenceObjectData inData, Entity inParent, EntityWorld inWorld)
-            : base(inData, inParent, inWorld)
+        public SubWorldReferenceObject(dynamic inData, Entity inParent, EntityWorld inWorld)
+            : base((object)inData, inParent, inWorld)
         {
         }
 
-        public SubWorldReferenceObject(FrostySdk.Ebx.SubWorldReferenceObjectData inData, Entity inParent)
-            : this(inData, inParent, null)
+        public SubWorldReferenceObject(dynamic inData, Entity inParent)
+            : this((object)inData, inParent, null)
         {
         }
 

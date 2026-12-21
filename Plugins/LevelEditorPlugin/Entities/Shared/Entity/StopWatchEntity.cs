@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StopWatchEntityData))]
-	public class StopWatchEntity : LogicEntity, IEntityData<FrostySdk.Ebx.StopWatchEntityData>
+	[EntityBinding(DataType = "StopWatchEntityData")]
+	public class StopWatchEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.StopWatchEntityData Data => data as FrostySdk.Ebx.StopWatchEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StopWatch";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public StopWatchEntity(FrostySdk.Ebx.StopWatchEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StopWatchEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

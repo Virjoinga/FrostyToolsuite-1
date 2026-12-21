@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LensFlareEntityData))]
-	public class LensFlareEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.LensFlareEntityData>
+	[EntityBinding(DataType = "LensFlareEntityData")]
+	public class LensFlareEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.LensFlareEntityData Data => data as FrostySdk.Ebx.LensFlareEntityData;
+		public new dynamic Data => data;
 
-		public LensFlareEntity(FrostySdk.Ebx.LensFlareEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LensFlareEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

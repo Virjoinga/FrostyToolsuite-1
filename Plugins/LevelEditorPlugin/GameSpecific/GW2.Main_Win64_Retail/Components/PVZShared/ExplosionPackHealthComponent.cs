@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ExplosionPackHealthComponentData))]
-	public class ExplosionPackHealthComponent : GameHealthComponent, IEntityData<FrostySdk.Ebx.ExplosionPackHealthComponentData>
+	[EntityBinding(DataType = "ExplosionPackHealthComponentData")]
+	public class ExplosionPackHealthComponent : GameHealthComponent
 	{
-		public new FrostySdk.Ebx.ExplosionPackHealthComponentData Data => data as FrostySdk.Ebx.ExplosionPackHealthComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ExplosionPackHealthComponent";
 
-		public ExplosionPackHealthComponent(FrostySdk.Ebx.ExplosionPackHealthComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ExplosionPackHealthComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

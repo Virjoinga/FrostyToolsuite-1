@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UnderFireTriggerEntityData))]
-	public class UnderFireTriggerEntity : TriggerEntity, IEntityData<FrostySdk.Ebx.UnderFireTriggerEntityData>
+	[EntityBinding(DataType = "UnderFireTriggerEntityData")]
+	public class UnderFireTriggerEntity : TriggerEntity
 	{
-		public new FrostySdk.Ebx.UnderFireTriggerEntityData Data => data as FrostySdk.Ebx.UnderFireTriggerEntityData;
+		public new dynamic Data => data;
 
-		public UnderFireTriggerEntity(FrostySdk.Ebx.UnderFireTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UnderFireTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

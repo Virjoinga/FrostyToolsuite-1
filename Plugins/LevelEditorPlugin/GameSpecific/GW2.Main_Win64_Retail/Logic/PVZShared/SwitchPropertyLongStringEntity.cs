@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SwitchPropertyLongStringEntityData))]
-	public class SwitchPropertyLongStringEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SwitchPropertyLongStringEntityData>
+	[EntityBinding(DataType = "SwitchPropertyLongStringEntityData")]
+	public class SwitchPropertyLongStringEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SwitchPropertyLongStringEntityData Data => data as FrostySdk.Ebx.SwitchPropertyLongStringEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SwitchPropertyLongString";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SwitchPropertyLongStringEntity(FrostySdk.Ebx.SwitchPropertyLongStringEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SwitchPropertyLongStringEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

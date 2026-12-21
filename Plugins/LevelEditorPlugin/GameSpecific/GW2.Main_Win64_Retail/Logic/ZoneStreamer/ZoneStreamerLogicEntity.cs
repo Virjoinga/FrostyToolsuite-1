@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ZoneStreamerLogicEntityData))]
-	public class ZoneStreamerLogicEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ZoneStreamerLogicEntityData>
+	[EntityBinding(DataType = "ZoneStreamerLogicEntityData")]
+	public class ZoneStreamerLogicEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ZoneStreamerLogicEntityData Data => data as FrostySdk.Ebx.ZoneStreamerLogicEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ZoneStreamerLogic";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ZoneStreamerLogicEntity(FrostySdk.Ebx.ZoneStreamerLogicEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ZoneStreamerLogicEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

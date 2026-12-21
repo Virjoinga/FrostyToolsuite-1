@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VehicleEntityData))]
-	public class VehicleEntity : ControllableEntity, IEntityData<FrostySdk.Ebx.VehicleEntityData>
+	[EntityBinding(DataType = "VehicleEntityData")]
+	public class VehicleEntity : ControllableEntity
 	{
-		public new FrostySdk.Ebx.VehicleEntityData Data => data as FrostySdk.Ebx.VehicleEntityData;
+		public new dynamic Data => data;
 
-		public VehicleEntity(FrostySdk.Ebx.VehicleEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VehicleEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

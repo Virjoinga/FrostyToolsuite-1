@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.HighValueTargetActionData))]
-	public class HighValueTargetAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.HighValueTargetActionData>
+	[EntityBinding(DataType = "HighValueTargetActionData")]
+	public class HighValueTargetAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.HighValueTargetActionData Data => data as FrostySdk.Ebx.HighValueTargetActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "HighValueTargetAction";
 
-		public HighValueTargetAction(FrostySdk.Ebx.HighValueTargetActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public HighValueTargetAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

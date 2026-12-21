@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Entities;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Entities;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,7 +8,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Data;
-using DataField = FrostySdk.Ebx.DataField;
 
 namespace LevelEditorPlugin.Converters
 {
@@ -17,9 +17,9 @@ namespace LevelEditorPlugin.Converters
         {
             string[] arr = null;
 
-            if (value is DataField)
+            if (EbxHelper.Is(value, "DataField"))
             {
-                DataField dataField = (DataField)value;
+                dynamic dataField = (dynamic)value;
                 string strValue = dataField.Value;
                 arr = strValue.Split(new[] { ' ' }, 2);
             }

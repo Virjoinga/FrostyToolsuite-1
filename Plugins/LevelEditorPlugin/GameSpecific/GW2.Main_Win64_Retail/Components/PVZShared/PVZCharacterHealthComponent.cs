@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterHealthComponentData))]
-	public class PVZCharacterHealthComponent : CharacterHealthComponent, IEntityData<FrostySdk.Ebx.PVZCharacterHealthComponentData>
+	[EntityBinding(DataType = "PVZCharacterHealthComponentData")]
+	public class PVZCharacterHealthComponent : CharacterHealthComponent
 	{
-		public new FrostySdk.Ebx.PVZCharacterHealthComponentData Data => data as FrostySdk.Ebx.PVZCharacterHealthComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterHealthComponent";
 
-		public PVZCharacterHealthComponent(FrostySdk.Ebx.PVZCharacterHealthComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterHealthComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIAudioSettingsEntityData))]
-	public class PVZUIAudioSettingsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZUIAudioSettingsEntityData>
+	[EntityBinding(DataType = "PVZUIAudioSettingsEntityData")]
+	public class PVZUIAudioSettingsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZUIAudioSettingsEntityData Data => data as FrostySdk.Ebx.PVZUIAudioSettingsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIAudioSettings";
 
-		public PVZUIAudioSettingsEntity(FrostySdk.Ebx.PVZUIAudioSettingsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIAudioSettingsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

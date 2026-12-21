@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DynamicAOComponentData))]
-	public class DynamicAOComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.DynamicAOComponentData>
+	[EntityBinding(DataType = "DynamicAOComponentData")]
+	public class DynamicAOComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.DynamicAOComponentData Data => data as FrostySdk.Ebx.DynamicAOComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DynamicAOComponent";
 
-		public DynamicAOComponent(FrostySdk.Ebx.DynamicAOComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DynamicAOComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

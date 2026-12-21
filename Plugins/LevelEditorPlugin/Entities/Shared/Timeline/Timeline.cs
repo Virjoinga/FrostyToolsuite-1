@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TimelineData))]
-	public class Timeline : TimelineTrack, IEntityData<FrostySdk.Ebx.TimelineData>
+	[EntityBinding(DataType = "TimelineData")]
+	public class Timeline : TimelineTrack
 	{
-		public new FrostySdk.Ebx.TimelineData Data => data as FrostySdk.Ebx.TimelineData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Timeline";
 
-		public Timeline(FrostySdk.Ebx.TimelineData inData, Entity inParent)
-			: base(inData, inParent)
+		public Timeline(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

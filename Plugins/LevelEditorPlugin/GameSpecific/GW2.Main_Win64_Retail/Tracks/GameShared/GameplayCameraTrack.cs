@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GameplayCameraTrackData))]
-	public class GameplayCameraTrack : CameraTrackBase, IEntityData<FrostySdk.Ebx.GameplayCameraTrackData>
+	[EntityBinding(DataType = "GameplayCameraTrackData")]
+	public class GameplayCameraTrack : CameraTrackBase
 	{
-		public new FrostySdk.Ebx.GameplayCameraTrackData Data => data as FrostySdk.Ebx.GameplayCameraTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GameplayCameraTrack";
 
-		public GameplayCameraTrack(FrostySdk.Ebx.GameplayCameraTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public GameplayCameraTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

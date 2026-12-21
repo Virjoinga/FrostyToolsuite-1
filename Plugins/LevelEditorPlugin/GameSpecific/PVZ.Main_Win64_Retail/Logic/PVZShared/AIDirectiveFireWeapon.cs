@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIDirectiveFireWeaponData))]
-	public class AIDirectiveFireWeapon : AIDirective, IEntityData<FrostySdk.Ebx.AIDirectiveFireWeaponData>
+	[EntityBinding(DataType = "AIDirectiveFireWeaponData")]
+	public class AIDirectiveFireWeapon : AIDirective
 	{
-		public new FrostySdk.Ebx.AIDirectiveFireWeaponData Data => data as FrostySdk.Ebx.AIDirectiveFireWeaponData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIDirectiveFireWeapon";
 
-		public AIDirectiveFireWeapon(FrostySdk.Ebx.AIDirectiveFireWeaponData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIDirectiveFireWeapon(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

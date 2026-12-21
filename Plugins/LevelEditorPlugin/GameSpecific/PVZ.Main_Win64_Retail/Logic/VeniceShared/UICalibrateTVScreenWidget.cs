@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICalibrateTVScreenWidgetData))]
-	public class UICalibrateTVScreenWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICalibrateTVScreenWidgetData>
+	[EntityBinding(DataType = "UICalibrateTVScreenWidgetData")]
+	public class UICalibrateTVScreenWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICalibrateTVScreenWidgetData Data => data as FrostySdk.Ebx.UICalibrateTVScreenWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICalibrateTVScreenWidget";
 
-		public UICalibrateTVScreenWidget(FrostySdk.Ebx.UICalibrateTVScreenWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICalibrateTVScreenWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

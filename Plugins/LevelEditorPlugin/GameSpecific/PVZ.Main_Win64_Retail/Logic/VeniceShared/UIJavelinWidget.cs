@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIJavelinWidgetData))]
-	public class UIJavelinWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIJavelinWidgetData>
+	[EntityBinding(DataType = "UIJavelinWidgetData")]
+	public class UIJavelinWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIJavelinWidgetData Data => data as FrostySdk.Ebx.UIJavelinWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIJavelinWidget";
 
-		public UIJavelinWidget(FrostySdk.Ebx.UIJavelinWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIJavelinWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

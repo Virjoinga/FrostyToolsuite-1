@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIMigrateDataEntityData))]
-	public class UIMigrateDataEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIMigrateDataEntityData>
+	[EntityBinding(DataType = "UIMigrateDataEntityData")]
+	public class UIMigrateDataEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIMigrateDataEntityData Data => data as FrostySdk.Ebx.UIMigrateDataEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIMigrateData";
 
-		public UIMigrateDataEntity(FrostySdk.Ebx.UIMigrateDataEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIMigrateDataEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

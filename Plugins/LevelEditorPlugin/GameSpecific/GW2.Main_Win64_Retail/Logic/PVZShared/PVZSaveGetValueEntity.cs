@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSaveGetValueEntityData))]
-	public class PVZSaveGetValueEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZSaveGetValueEntityData>
+	[EntityBinding(DataType = "PVZSaveGetValueEntityData")]
+	public class PVZSaveGetValueEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZSaveGetValueEntityData Data => data as FrostySdk.Ebx.PVZSaveGetValueEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSaveGetValue";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZSaveGetValueEntity(FrostySdk.Ebx.PVZSaveGetValueEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSaveGetValueEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

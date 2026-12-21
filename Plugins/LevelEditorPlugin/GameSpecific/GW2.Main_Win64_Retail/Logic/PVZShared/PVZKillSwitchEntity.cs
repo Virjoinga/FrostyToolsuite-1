@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZKillSwitchEntityData))]
-	public class PVZKillSwitchEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZKillSwitchEntityData>
+	[EntityBinding(DataType = "PVZKillSwitchEntityData")]
+	public class PVZKillSwitchEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZKillSwitchEntityData Data => data as FrostySdk.Ebx.PVZKillSwitchEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZKillSwitch";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZKillSwitchEntity(FrostySdk.Ebx.PVZKillSwitchEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZKillSwitchEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

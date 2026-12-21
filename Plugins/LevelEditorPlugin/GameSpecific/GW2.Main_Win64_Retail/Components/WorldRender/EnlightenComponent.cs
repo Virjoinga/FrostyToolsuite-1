@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EnlightenComponentData))]
-	public class EnlightenComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.EnlightenComponentData>
+	[EntityBinding(DataType = "EnlightenComponentData")]
+	public class EnlightenComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.EnlightenComponentData Data => data as FrostySdk.Ebx.EnlightenComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EnlightenComponent";
 
-		public EnlightenComponent(FrostySdk.Ebx.EnlightenComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public EnlightenComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

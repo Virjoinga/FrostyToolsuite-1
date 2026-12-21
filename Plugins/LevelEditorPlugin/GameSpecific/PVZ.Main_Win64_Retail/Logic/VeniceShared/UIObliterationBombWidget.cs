@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIObliterationBombWidgetData))]
-	public class UIObliterationBombWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIObliterationBombWidgetData>
+	[EntityBinding(DataType = "UIObliterationBombWidgetData")]
+	public class UIObliterationBombWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIObliterationBombWidgetData Data => data as FrostySdk.Ebx.UIObliterationBombWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIObliterationBombWidget";
 
-		public UIObliterationBombWidget(FrostySdk.Ebx.UIObliterationBombWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIObliterationBombWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

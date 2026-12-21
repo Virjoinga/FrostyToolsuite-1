@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIFormatNumberEntityData))]
-	public class UIFormatNumberEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIFormatNumberEntityData>
+	[EntityBinding(DataType = "UIFormatNumberEntityData")]
+	public class UIFormatNumberEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIFormatNumberEntityData Data => data as FrostySdk.Ebx.UIFormatNumberEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIFormatNumber";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UIFormatNumberEntity(FrostySdk.Ebx.UIFormatNumberEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIFormatNumberEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

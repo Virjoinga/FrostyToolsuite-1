@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZControllableProjectileSpawnerEntityData))]
-	public class PVZControllableProjectileSpawnerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZControllableProjectileSpawnerEntityData>
+	[EntityBinding(DataType = "PVZControllableProjectileSpawnerEntityData")]
+	public class PVZControllableProjectileSpawnerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZControllableProjectileSpawnerEntityData Data => data as FrostySdk.Ebx.PVZControllableProjectileSpawnerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZControllableProjectileSpawner";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZControllableProjectileSpawnerEntity(FrostySdk.Ebx.PVZControllableProjectileSpawnerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZControllableProjectileSpawnerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

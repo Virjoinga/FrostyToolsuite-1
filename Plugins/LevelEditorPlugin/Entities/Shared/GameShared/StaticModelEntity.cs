@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Screens;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Screens;
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render;
@@ -15,10 +16,10 @@ using LevelEditorPlugin.Render.Proxies;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.StaticModelEntityData))]
-    public class StaticModelEntity : GamePhysicsEntity, IEntityData<FrostySdk.Ebx.StaticModelEntityData>
+    [EntityBinding(DataType = "StaticModelEntityData")]
+    public class StaticModelEntity : GamePhysicsEntity
     {
-        public new FrostySdk.Ebx.StaticModelEntityData Data => data as FrostySdk.Ebx.StaticModelEntityData;
+        public new dynamic Data => data;
         public Assets.MeshAsset Mesh { get; private set; }
         public override IEnumerable<ConnectionDesc> Links
         {
@@ -43,8 +44,8 @@ namespace LevelEditorPlugin.Entities
             }
         }
 
-        public StaticModelEntity(FrostySdk.Ebx.StaticModelEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public StaticModelEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             Mesh = LoadedAssetManager.Instance.LoadAsset<Assets.MeshAsset>(this, Data.Mesh);
         }

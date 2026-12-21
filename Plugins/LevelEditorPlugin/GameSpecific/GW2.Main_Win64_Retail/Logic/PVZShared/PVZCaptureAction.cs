@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCaptureActionData))]
-	public class PVZCaptureAction : PVZCommanderActionBase, IEntityData<FrostySdk.Ebx.PVZCaptureActionData>
+	[EntityBinding(DataType = "PVZCaptureActionData")]
+	public class PVZCaptureAction : PVZCommanderActionBase
 	{
-		public new FrostySdk.Ebx.PVZCaptureActionData Data => data as FrostySdk.Ebx.PVZCaptureActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCaptureAction";
 
-		public PVZCaptureAction(FrostySdk.Ebx.PVZCaptureActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCaptureAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

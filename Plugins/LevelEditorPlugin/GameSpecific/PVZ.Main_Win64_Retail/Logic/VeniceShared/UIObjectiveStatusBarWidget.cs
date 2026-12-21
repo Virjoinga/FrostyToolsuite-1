@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIObjectiveStatusBarWidgetData))]
-	public class UIObjectiveStatusBarWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIObjectiveStatusBarWidgetData>
+	[EntityBinding(DataType = "UIObjectiveStatusBarWidgetData")]
+	public class UIObjectiveStatusBarWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIObjectiveStatusBarWidgetData Data => data as FrostySdk.Ebx.UIObjectiveStatusBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIObjectiveStatusBarWidget";
 
-		public UIObjectiveStatusBarWidget(FrostySdk.Ebx.UIObjectiveStatusBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIObjectiveStatusBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

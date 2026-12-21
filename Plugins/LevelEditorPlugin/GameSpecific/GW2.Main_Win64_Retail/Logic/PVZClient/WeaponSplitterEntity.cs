@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WeaponSplitterEntityData))]
-	public class WeaponSplitterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.WeaponSplitterEntityData>
+	[EntityBinding(DataType = "WeaponSplitterEntityData")]
+	public class WeaponSplitterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.WeaponSplitterEntityData Data => data as FrostySdk.Ebx.WeaponSplitterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WeaponSplitter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public WeaponSplitterEntity(FrostySdk.Ebx.WeaponSplitterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WeaponSplitterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

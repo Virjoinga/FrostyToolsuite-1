@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SunDropEntityData))]
-	public class SunDropEntity : GrenadeEntity, IEntityData<FrostySdk.Ebx.SunDropEntityData>
+	[EntityBinding(DataType = "SunDropEntityData")]
+	public class SunDropEntity : GrenadeEntity
 	{
-		public new FrostySdk.Ebx.SunDropEntityData Data => data as FrostySdk.Ebx.SunDropEntityData;
+		public new dynamic Data => data;
 
-		public SunDropEntity(FrostySdk.Ebx.SunDropEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SunDropEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

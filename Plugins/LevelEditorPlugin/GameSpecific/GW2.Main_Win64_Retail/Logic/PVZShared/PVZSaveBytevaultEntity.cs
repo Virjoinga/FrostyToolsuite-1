@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSaveBytevaultEntityData))]
-	public class PVZSaveBytevaultEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZSaveBytevaultEntityData>
+	[EntityBinding(DataType = "PVZSaveBytevaultEntityData")]
+	public class PVZSaveBytevaultEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZSaveBytevaultEntityData Data => data as FrostySdk.Ebx.PVZSaveBytevaultEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSaveBytevault";
 
-		public PVZSaveBytevaultEntity(FrostySdk.Ebx.PVZSaveBytevaultEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSaveBytevaultEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

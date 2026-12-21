@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZWriteGameStateEntityData))]
-	public class PVZWriteGameStateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZWriteGameStateEntityData>
+	[EntityBinding(DataType = "PVZWriteGameStateEntityData")]
+	public class PVZWriteGameStateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZWriteGameStateEntityData Data => data as FrostySdk.Ebx.PVZWriteGameStateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZWriteGameState";
 
-		public PVZWriteGameStateEntity(FrostySdk.Ebx.PVZWriteGameStateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZWriteGameStateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

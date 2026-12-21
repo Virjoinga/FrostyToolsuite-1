@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MaskVolumeEntityData))]
-	public class MaskVolumeEntity : RenderVolumeEntity, IEntityData<FrostySdk.Ebx.MaskVolumeEntityData>
+	[EntityBinding(DataType = "MaskVolumeEntityData")]
+	public class MaskVolumeEntity : RenderVolumeEntity
 	{
-		public new FrostySdk.Ebx.MaskVolumeEntityData Data => data as FrostySdk.Ebx.MaskVolumeEntityData;
+		public new dynamic Data => data;
 
-		public MaskVolumeEntity(FrostySdk.Ebx.MaskVolumeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MaskVolumeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

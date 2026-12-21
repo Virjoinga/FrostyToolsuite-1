@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICommanderBarWidgetData))]
-	public class UICommanderBarWidget : UIProgressionBarWidget, IEntityData<FrostySdk.Ebx.UICommanderBarWidgetData>
+	[EntityBinding(DataType = "UICommanderBarWidgetData")]
+	public class UICommanderBarWidget : UIProgressionBarWidget
 	{
-		public new FrostySdk.Ebx.UICommanderBarWidgetData Data => data as FrostySdk.Ebx.UICommanderBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICommanderBarWidget";
 
-		public UICommanderBarWidget(FrostySdk.Ebx.UICommanderBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICommanderBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

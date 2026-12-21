@@ -14,9 +14,9 @@ namespace LevelEditorPlugin.Assets
         public string Name { get; protected set; }
         public uint NameHash { get; protected set; }
 
-        protected FrostySdk.Ebx.Asset data;
+        protected dynamic data;
 
-        public Asset(Guid fileGuid, FrostySdk.Ebx.Asset inData)
+        public Asset(Guid fileGuid, dynamic inData)
         {
             FileGuid = fileGuid;
             data = inData;
@@ -42,6 +42,6 @@ namespace LevelEditorPlugin.Assets
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
     public class AssetBindingAttribute : Attribute
     {
-        public Type DataType { get; set; }
+        public string DataType { get; set; }
     }
 }

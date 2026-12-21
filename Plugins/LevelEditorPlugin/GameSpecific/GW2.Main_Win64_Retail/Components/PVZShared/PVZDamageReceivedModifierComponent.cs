@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZDamageReceivedModifierComponentData))]
-	public class PVZDamageReceivedModifierComponent : DamageModifierComponent, IEntityData<FrostySdk.Ebx.PVZDamageReceivedModifierComponentData>
+	[EntityBinding(DataType = "PVZDamageReceivedModifierComponentData")]
+	public class PVZDamageReceivedModifierComponent : DamageModifierComponent
 	{
-		public new FrostySdk.Ebx.PVZDamageReceivedModifierComponentData Data => data as FrostySdk.Ebx.PVZDamageReceivedModifierComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZDamageReceivedModifierComponent";
 
-		public PVZDamageReceivedModifierComponent(FrostySdk.Ebx.PVZDamageReceivedModifierComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZDamageReceivedModifierComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

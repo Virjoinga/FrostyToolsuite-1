@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StateEventGateEntityData))]
-	public class StateEventGateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.StateEventGateEntityData>
+	[EntityBinding(DataType = "StateEventGateEntityData")]
+	public class StateEventGateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.StateEventGateEntityData Data => data as FrostySdk.Ebx.StateEventGateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StateEventGate";
 
-		public StateEventGateEntity(FrostySdk.Ebx.StateEventGateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StateEventGateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZPackInfoEntityData))]
-	public class PVZPackInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZPackInfoEntityData>
+	[EntityBinding(DataType = "PVZPackInfoEntityData")]
+	public class PVZPackInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZPackInfoEntityData Data => data as FrostySdk.Ebx.PVZPackInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZPackInfo";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZPackInfoEntity(FrostySdk.Ebx.PVZPackInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZPackInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Controls;
 using Frosty.Core.Viewport;
 using Frosty.Core.Windows;
@@ -116,33 +117,38 @@ namespace LevelEditorPlugin.Editors
                 }
                 MeshVariationDb.LoadModifiedVariations();
 
-#if GW1
-                FrostySdk.Ebx.SpatialReferenceObjectData objectData = new FrostySdk.Ebx.SpatialReferenceObjectData()
+                dynamic objectData;
+                SpatialReferenceObject refObj;
+                if (GameProfile.IsGW1)
                 {
-                    Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference()
+                    objectData = EbxHelper.Create("SpatialReferenceObjectData", o0 =>
                     {
-                        FileGuid = Asset.FileGuid,
-                        ClassGuid = Asset.RootInstanceGuid
-                    })
-                };
+                        o0.Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference()
+                        {
+                            FileGuid = Asset.FileGuid,
+                            ClassGuid = Asset.RootInstanceGuid
+                        });
+                    });
 
-                world = new EntityWorld();
-                SpatialReferenceObject refObj = (Entities.SpatialReferenceObject)Entities.Entity.CreateEntity(objectData, Asset.FileGuid, world);
-                rootLayer = refObj.GetLayer();
-#else
-                FrostySdk.Ebx.SpatialPrefabReferenceObjectData objectData = new FrostySdk.Ebx.SpatialPrefabReferenceObjectData()
+                    world = new EntityWorld();
+                    refObj = (Entities.SpatialReferenceObject)Entities.Entity.CreateEntity(objectData, Asset.FileGuid, world);
+                    rootLayer = refObj.GetLayer();
+                }
+                else
                 {
-                    Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference()
+                    objectData = EbxHelper.Create("SpatialPrefabReferenceObjectData", o0 =>
                     {
-                        FileGuid = Asset.FileGuid,
-                        ClassGuid = Asset.RootInstanceGuid
-                    })
-                };
+                        o0.Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference()
+                        {
+                            FileGuid = Asset.FileGuid,
+                            ClassGuid = Asset.RootInstanceGuid
+                        });
+                    });
 
-                world = new EntityWorld();
-                SpatialPrefabReferenceObject refObj = (Entities.SpatialPrefabReferenceObject)Entities.Entity.CreateEntity(objectData, Asset.FileGuid, world);
-                rootLayer = refObj.GetLayer();
-#endif
+                    world = new EntityWorld();
+                    refObj = (Entities.SpatialPrefabReferenceObject)Entities.Entity.CreateEntity(objectData, Asset.FileGuid, world);
+                    rootLayer = refObj.GetLayer();
+                }
 
                 viewport.SetPaused(true);
                 screen.AddEntity(refObj);

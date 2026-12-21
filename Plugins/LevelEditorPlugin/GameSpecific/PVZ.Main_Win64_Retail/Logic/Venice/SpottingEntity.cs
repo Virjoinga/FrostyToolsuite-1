@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpottingEntityData))]
-	public class SpottingEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SpottingEntityData>
+	[EntityBinding(DataType = "SpottingEntityData")]
+	public class SpottingEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SpottingEntityData Data => data as FrostySdk.Ebx.SpottingEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Spotting";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SpottingEntity(FrostySdk.Ebx.SpottingEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpottingEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

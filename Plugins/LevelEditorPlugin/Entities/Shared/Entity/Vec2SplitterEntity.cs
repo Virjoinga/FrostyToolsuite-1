@@ -1,38 +1,38 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
-using Vec2 = FrostySdk.Ebx.Vec2;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.Vec2SplitterEntityData))]
-	public class Vec2SplitterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.Vec2SplitterEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "Vec2SplitterEntityData")]
+	public class Vec2SplitterEntity : LogicEntity
 	{
 		protected readonly int Property_In = Frosty.Hash.Fnv1.HashString("In");
 		protected readonly int Property_X = Frosty.Hash.Fnv1.HashString("X");
 		protected readonly int Property_Y = Frosty.Hash.Fnv1.HashString("Y");
 
-		public new FrostySdk.Ebx.Vec2SplitterEntityData Data => data as FrostySdk.Ebx.Vec2SplitterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Vec2Splitter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
 			get => new List<ConnectionDesc>()
 			{
-				new ConnectionDesc("In", Direction.In, typeof(Vec2)),
+				new ConnectionDesc("In", Direction.In, EbxHelper.GetType("Vec2")),
 				new ConnectionDesc("X", Direction.Out, typeof(float)),
 				new ConnectionDesc("Y", Direction.Out, typeof(float))
 			};
 		}
 
-		protected Property<Vec2> inProperty;
+		protected Property<dynamic> inProperty;
 		protected Property<float> xProperty;
 		protected Property<float> yProperty;
 
-        public Vec2SplitterEntity(FrostySdk.Ebx.Vec2SplitterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public Vec2SplitterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
-			inProperty = new Property<Vec2>(this, Property_In, new Vec2());
+			inProperty = new Property<dynamic>(this, Property_In, EbxHelper.Create("Vec2")).WithEbxType("Vec2");
 			xProperty = new Property<float>(this, Property_X);
 			yProperty = new Property<float>(this, Property_Y);
 		}
@@ -50,5 +50,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-
-#endif

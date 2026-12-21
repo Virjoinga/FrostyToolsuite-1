@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MorphEntityData))]
-	public class MorphEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.MorphEntityData>
+	[EntityBinding(DataType = "MorphEntityData")]
+	public class MorphEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.MorphEntityData Data => data as FrostySdk.Ebx.MorphEntityData;
+		public new dynamic Data => data;
 
-		public MorphEntity(FrostySdk.Ebx.MorphEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MorphEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

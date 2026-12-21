@@ -1,10 +1,11 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 using System.Diagnostics;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DelayEntityData))]
-	public class DelayEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DelayEntityData>
+	[EntityBinding(DataType = "DelayEntityData")]
+	public class DelayEntity : LogicEntity
 	{
         protected readonly int Event_In = Frosty.Hash.Fnv1.HashString("In");
         protected readonly int Event_Restart = Frosty.Hash.Fnv1.HashString("Restart");
@@ -13,9 +14,9 @@ namespace LevelEditorPlugin.Entities
 
         protected readonly int Property_Delay = Frosty.Hash.Fnv1.HashString("Delay");
 
-        public new FrostySdk.Ebx.DelayEntityData Data => data as FrostySdk.Ebx.DelayEntityData;
+        public new dynamic Data => data;
 		public override string DisplayName => "Delay";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
             get => new List<ConnectionDesc>()
@@ -71,8 +72,8 @@ namespace LevelEditorPlugin.Entities
         protected Stopwatch timer;
         protected int delayRunCount;
 
-        public DelayEntity(FrostySdk.Ebx.DelayEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public DelayEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
             delayProperty = new Property<float>(this, Property_Delay, Data.Delay);

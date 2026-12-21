@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISquadBarWidgetData))]
-	public class UISquadBarWidget : UIProgressionBarWidget, IEntityData<FrostySdk.Ebx.UISquadBarWidgetData>
+	[EntityBinding(DataType = "UISquadBarWidgetData")]
+	public class UISquadBarWidget : UIProgressionBarWidget
 	{
-		public new FrostySdk.Ebx.UISquadBarWidgetData Data => data as FrostySdk.Ebx.UISquadBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISquadBarWidget";
 
-		public UISquadBarWidget(FrostySdk.Ebx.UISquadBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISquadBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

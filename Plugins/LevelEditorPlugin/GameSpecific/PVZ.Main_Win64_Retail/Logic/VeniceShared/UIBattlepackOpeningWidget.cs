@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBattlepackOpeningWidgetData))]
-	public class UIBattlepackOpeningWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBattlepackOpeningWidgetData>
+	[EntityBinding(DataType = "UIBattlepackOpeningWidgetData")]
+	public class UIBattlepackOpeningWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBattlepackOpeningWidgetData Data => data as FrostySdk.Ebx.UIBattlepackOpeningWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBattlepackOpeningWidget";
 
-		public UIBattlepackOpeningWidget(FrostySdk.Ebx.UIBattlepackOpeningWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBattlepackOpeningWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

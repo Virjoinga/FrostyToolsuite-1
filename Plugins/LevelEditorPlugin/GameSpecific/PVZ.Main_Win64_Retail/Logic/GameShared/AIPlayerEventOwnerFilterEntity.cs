@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIPlayerEventOwnerFilterEntityData))]
-	public class AIPlayerEventOwnerFilterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AIPlayerEventOwnerFilterEntityData>
+	[EntityBinding(DataType = "AIPlayerEventOwnerFilterEntityData")]
+	public class AIPlayerEventOwnerFilterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AIPlayerEventOwnerFilterEntityData Data => data as FrostySdk.Ebx.AIPlayerEventOwnerFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIPlayerEventOwnerFilter";
 
-		public AIPlayerEventOwnerFilterEntity(FrostySdk.Ebx.AIPlayerEventOwnerFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIPlayerEventOwnerFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

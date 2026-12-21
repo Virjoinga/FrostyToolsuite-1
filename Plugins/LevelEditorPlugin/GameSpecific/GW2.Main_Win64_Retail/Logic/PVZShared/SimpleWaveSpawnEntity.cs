@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SimpleWaveSpawnEntityData))]
-	public class SimpleWaveSpawnEntity : BaseWaveSpawnEntity, IEntityData<FrostySdk.Ebx.SimpleWaveSpawnEntityData>
+	[EntityBinding(DataType = "SimpleWaveSpawnEntityData")]
+	public class SimpleWaveSpawnEntity : BaseWaveSpawnEntity
 	{
-		public new FrostySdk.Ebx.SimpleWaveSpawnEntityData Data => data as FrostySdk.Ebx.SimpleWaveSpawnEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SimpleWaveSpawn";
 
-		public SimpleWaveSpawnEntity(FrostySdk.Ebx.SimpleWaveSpawnEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SimpleWaveSpawnEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

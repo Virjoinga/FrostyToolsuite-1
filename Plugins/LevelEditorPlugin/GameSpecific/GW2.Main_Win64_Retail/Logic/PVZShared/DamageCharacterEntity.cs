@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DamageCharacterEntityData))]
-	public class DamageCharacterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DamageCharacterEntityData>
+	[EntityBinding(DataType = "DamageCharacterEntityData")]
+	public class DamageCharacterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DamageCharacterEntityData Data => data as FrostySdk.Ebx.DamageCharacterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DamageCharacter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public DamageCharacterEntity(FrostySdk.Ebx.DamageCharacterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DamageCharacterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

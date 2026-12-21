@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VoipControlEntityData))]
-	public class VoipControlEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VoipControlEntityData>
+	[EntityBinding(DataType = "VoipControlEntityData")]
+	public class VoipControlEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VoipControlEntityData Data => data as FrostySdk.Ebx.VoipControlEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VoipControl";
 
-		public VoipControlEntity(FrostySdk.Ebx.VoipControlEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VoipControlEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

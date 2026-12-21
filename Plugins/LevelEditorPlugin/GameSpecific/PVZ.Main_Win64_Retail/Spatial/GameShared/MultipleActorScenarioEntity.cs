@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MultipleActorScenarioEntityData))]
-	public class MultipleActorScenarioEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.MultipleActorScenarioEntityData>
+	[EntityBinding(DataType = "MultipleActorScenarioEntityData")]
+	public class MultipleActorScenarioEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.MultipleActorScenarioEntityData Data => data as FrostySdk.Ebx.MultipleActorScenarioEntityData;
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public new dynamic Data => data;
+		public override dynamic Realm => Data.Realm;
 
-		public MultipleActorScenarioEntity(FrostySdk.Ebx.MultipleActorScenarioEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MultipleActorScenarioEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

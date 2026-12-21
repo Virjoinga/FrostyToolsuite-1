@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICustomizeProgressionWidgetData))]
-	public class UICustomizeProgressionWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICustomizeProgressionWidgetData>
+	[EntityBinding(DataType = "UICustomizeProgressionWidgetData")]
+	public class UICustomizeProgressionWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICustomizeProgressionWidgetData Data => data as FrostySdk.Ebx.UICustomizeProgressionWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICustomizeProgressionWidget";
 
-		public UICustomizeProgressionWidget(FrostySdk.Ebx.UICustomizeProgressionWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICustomizeProgressionWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

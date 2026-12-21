@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DecalVolumeEntityData))]
-	public class DecalVolumeEntity : RenderVolumeEntity, IEntityData<FrostySdk.Ebx.DecalVolumeEntityData>
+	[EntityBinding(DataType = "DecalVolumeEntityData")]
+	public class DecalVolumeEntity : RenderVolumeEntity
 	{
-		public new FrostySdk.Ebx.DecalVolumeEntityData Data => data as FrostySdk.Ebx.DecalVolumeEntityData;
+		public new dynamic Data => data;
 
-		public DecalVolumeEntity(FrostySdk.Ebx.DecalVolumeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DecalVolumeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

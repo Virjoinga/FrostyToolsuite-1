@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsInputRestrictionComponentData))]
-	public class ModsInputRestrictionComponent : ModsComponent, IEntityData<FrostySdk.Ebx.ModsInputRestrictionComponentData>
+	[EntityBinding(DataType = "ModsInputRestrictionComponentData")]
+	public class ModsInputRestrictionComponent : ModsComponent
 	{
-		public new FrostySdk.Ebx.ModsInputRestrictionComponentData Data => data as FrostySdk.Ebx.ModsInputRestrictionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsInputRestrictionComponent";
 
-		public ModsInputRestrictionComponent(FrostySdk.Ebx.ModsInputRestrictionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsInputRestrictionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

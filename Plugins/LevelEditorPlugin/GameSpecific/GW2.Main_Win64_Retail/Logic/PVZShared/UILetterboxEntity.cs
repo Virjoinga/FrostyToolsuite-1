@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILetterboxEntityData))]
-	public class UILetterboxEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UILetterboxEntityData>
+	[EntityBinding(DataType = "UILetterboxEntityData")]
+	public class UILetterboxEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UILetterboxEntityData Data => data as FrostySdk.Ebx.UILetterboxEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILetterbox";
 
-		public UILetterboxEntity(FrostySdk.Ebx.UILetterboxEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILetterboxEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

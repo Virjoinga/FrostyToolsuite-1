@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ConditionalFloatEntityData))]
-	public class ConditionalFloatEntity : ConditionalStateEntity, IEntityData<FrostySdk.Ebx.ConditionalFloatEntityData>
+	[EntityBinding(DataType = "ConditionalFloatEntityData")]
+	public class ConditionalFloatEntity : ConditionalStateEntity
 	{
-		public new FrostySdk.Ebx.ConditionalFloatEntityData Data => data as FrostySdk.Ebx.ConditionalFloatEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ConditionalFloat";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ConditionalFloatEntity(FrostySdk.Ebx.ConditionalFloatEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ConditionalFloatEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MixerEntityData))]
-	public class MixerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.MixerEntityData>
+	[EntityBinding(DataType = "MixerEntityData")]
+	public class MixerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.MixerEntityData Data => data as FrostySdk.Ebx.MixerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Mixer";
 
-		public MixerEntity(FrostySdk.Ebx.MixerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MixerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

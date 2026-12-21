@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VideoRecorderEntityData))]
-	public class VideoRecorderEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VideoRecorderEntityData>
+	[EntityBinding(DataType = "VideoRecorderEntityData")]
+	public class VideoRecorderEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VideoRecorderEntityData Data => data as FrostySdk.Ebx.VideoRecorderEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VideoRecorder";
 
-		public VideoRecorderEntity(FrostySdk.Ebx.VideoRecorderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VideoRecorderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

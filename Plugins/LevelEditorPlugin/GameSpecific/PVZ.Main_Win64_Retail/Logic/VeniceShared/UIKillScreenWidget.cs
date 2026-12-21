@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIKillScreenWidgetData))]
-	public class UIKillScreenWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIKillScreenWidgetData>
+	[EntityBinding(DataType = "UIKillScreenWidgetData")]
+	public class UIKillScreenWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIKillScreenWidgetData Data => data as FrostySdk.Ebx.UIKillScreenWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIKillScreenWidget";
 
-		public UIKillScreenWidget(FrostySdk.Ebx.UIKillScreenWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIKillScreenWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

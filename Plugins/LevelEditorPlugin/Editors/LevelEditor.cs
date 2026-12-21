@@ -1,4 +1,6 @@
-﻿using Frosty.Controls;
+﻿using FrostySdk.Managers.Entries;
+using LevelEditorPlugin.Library;
+using Frosty.Controls;
 using Frosty.Core;
 using Frosty.Core.Controls;
 using Frosty.Core.Viewport;
@@ -61,6 +63,28 @@ namespace LevelEditorPlugin.Editors
             return default(T);
         }
 
+        public static dynamic GetObjectAs(PointerRef pr, string typeName)
+        {
+            if (pr.Type == PointerRefType.External)
+            {
+                EbxAsset asset = LoadedAssetManager.Instance.GetEbxAsset(pr);
+                Debug.Assert(asset != null, "Asset was not previously loaded via the LoadedAssetManager");
+
+                object obj = asset.GetObject(pr.External.ClassGuid);
+                Debug.Assert(!(obj is Assets.Asset), "GetObjectAs should not be used on Assets");
+
+                if (EbxHelper.Is(obj, typeName))
+                    return obj;
+            }
+            else if (pr.Type == PointerRefType.Internal)
+            {
+                if (EbxHelper.Is(pr.Internal, typeName))
+                    return pr.Internal;
+            }
+
+            return null;
+        }
+
         public static Guid GetInstanceGuid(this PointerRef pr)
         {
             if (pr.Type == PointerRefType.Null)
@@ -68,7 +92,7 @@ namespace LevelEditorPlugin.Editors
 
             else if (pr.Type == PointerRefType.Internal)
             {
-                DataContainer container = pr.Internal as FrostySdk.Ebx.DataContainer;
+                dynamic container = EbxHelper.As(pr.Internal, "DataContainer");
                 if (container.__InstanceGuid.IsExported)
                     return container.__InstanceGuid.ExportedGuid;
 
@@ -117,7 +141,7 @@ namespace LevelEditorPlugin.Editors
             Vector3 eye = cam.GetEyePt() * new Vector3(-1, 1, 1);
             Vector3 lookAt = cam.GetLookAtPt() * new Vector3(-1, 1, 1);
             Vector3 forward = lookAt - eye;
-            forward = Vector3.Normalize(forward);
+            forward = MathCompat.SafeNormalize(forward);
 
             return (eye + forward * distance) + offset;
         }
@@ -273,35 +297,45 @@ namespace LevelEditorPlugin.Editors
             LoadedAssetManager.Instance.FailedAssets = 0;
 
             // first time loading stuff goes here
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo loadFailure = null;
             FrostyTaskWindow.Show($"Loading {Path.GetFileName(AssetEntry.Name)}", "", (task) =>
             {
-                currentLoadingState = new LoadingStateInfo()
+                try
                 {
-                    Task = task,
-                    Logger = logger
-                };
+                    currentLoadingState = new LoadingStateInfo()
+                    {
+                        Task = task,
+                        Logger = logger
+                    };
 
-                if (!MeshVariationDb.IsLoaded)
-                {
-                    MeshVariationDb.LoadVariations(task);
+                    if (!MeshVariationDb.IsLoaded)
+                    {
+                        MeshVariationDb.LoadVariations(task);
+                    }
+                    MeshVariationDb.LoadModifiedVariations();
+
+                    world = new EntityWorld();
+                    WorldReferenceObject refObj = new Entities.WorldReferenceObject(Asset.FileGuid, EbxHelper.As(RootObject, "WorldData"), asset, world);
+
+                    rootLayer = refObj.GetLayer();
+
+                    viewport.SetPaused(true);
+                    screen.AddEntity(refObj);
+                    screen.ShowTaskWindow = true;
+                    viewport.SetPaused(false);
+
+                    editingWorld = refObj;
+                    currentLoadingState = null;
+
+                    //world.Initialize();
                 }
-                MeshVariationDb.LoadModifiedVariations();
-
-                world = new EntityWorld();
-                WorldReferenceObject refObj = new Entities.WorldReferenceObject(Asset.FileGuid, RootObject as WorldData, asset, world);
-
-                rootLayer = refObj.GetLayer();
-
-                viewport.SetPaused(true);
-                screen.AddEntity(refObj);
-                screen.ShowTaskWindow = true;
-                viewport.SetPaused(false);
-
-                editingWorld = refObj;
-                currentLoadingState = null;
-
-                //world.Initialize();
+                catch (Exception ex)
+                {
+                    loadFailure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex);
+                }
             });
+
+            loadFailure?.Throw();
 
             timer.Stop();
 
@@ -495,7 +529,7 @@ namespace LevelEditorPlugin.Editors
 
                     string prefabName = asset.Name;
 
-                    var prefabObj = Utils.CreateEntityData(typeof(ReferenceObjectData), layerAsset) as ReferenceObjectData;
+                    var prefabObj = EbxHelper.As(Utils.CreateEntityData(EbxHelper.GetType("ReferenceObjectData"), layerAsset), "ReferenceObjectData");
 
                     layerAsset.AddObject(prefabObj);
 
@@ -518,15 +552,17 @@ namespace LevelEditorPlugin.Editors
                     {
                         prefabObj.__Id = name;
                     }
-#if !GW1
-                    prefabObj.LightmapResolutionScale = 1;
-#endif
+                    if (!GameProfile.IsGW1)
+                    {
+                        prefabObj.LightmapResolutionScale = 1;
+                    }
 #if !MASS_EFFECT && !SWBF2
                     prefabObj.CastSunShadowEnable = true;
                     prefabObj.CastReflectionEnable = true;
-#if !GW1
-                    prefabObj.CastEnvmapEnable = true;
-#endif
+                    if (!GameProfile.IsGW1)
+                    {
+                        prefabObj.CastEnvmapEnable = true;
+                    }
 #endif
                     try
                     {

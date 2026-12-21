@@ -613,7 +613,7 @@ namespace LevelEditorPlugin.Screens
             if (camera == null)
             {
                 camera = new LevelEditorCamera();
-                camera.SetViewParams(new Vector3(0, 0, 0), new Vector3(0, 0, 0));
+                camera.SetViewParams(new Vector3(0, 0, 0), new Vector3(0, 0, 1));
 
                 SetCamera();
             }
@@ -681,6 +681,8 @@ namespace LevelEditorPlugin.Screens
 
             Vector3 center = totalBbox.Min + (totalBbox.Max - totalBbox.Min) * 0.5f;
             Vector3 offset = center + new Vector3(0, Math.Abs(totalBbox.Max.Y - totalBbox.Min.Y) / 1.25f, (totalBbox.Max - totalBbox.Min).Length() * 0.9f);
+            if ((offset - center).LengthSquared() < 1e-6f)
+                offset = center + new Vector3(0, 1, 1);
 
             (camera as FirstPersonCamera).SetViewParams(offset * new Vector3(-1, 1, 1), center * new Vector3(-1, 1, 1));
         }
@@ -805,6 +807,9 @@ namespace LevelEditorPlugin.Screens
 
         public override void MouseDown(int x, int y, MouseButton button)
         {
+            if (camera == null || Viewport == null)
+                return;
+
             if (translateGizmo.MouseDown(x, y, GetHitTestRay(x, y), button))
             {
                 return;
@@ -823,6 +828,9 @@ namespace LevelEditorPlugin.Screens
 
         public override void MouseUp(int x, int y, MouseButton button)
         {
+            if (camera == null || Viewport == null)
+                return;
+
             if (translateGizmo.MouseUp(x, y, GetHitTestRay(x, y), button))
             {
                 Vector3 scale;
@@ -889,6 +897,9 @@ namespace LevelEditorPlugin.Screens
         public override void MouseMove(int x, int y)
         {
             base.MouseMove(x, y);
+
+            if (camera == null || Viewport == null)
+                return;
 
             if (!translateGizmo.MouseMove(x, y, GetHitTestRay(x, y)))
             {
@@ -985,7 +996,7 @@ namespace LevelEditorPlugin.Screens
             Ray pickRay = MathCompat.GetPickRay(x, y, 0, 0, Viewport.ViewportWidth, Viewport.ViewportHeight, camera.GetNearClip(), camera.GetFarClip(), viewProj);
 
             Vector3 position = pickRay.Position * new Vector3(-1, 1, 1);
-            Vector3 direction = Vector3.Normalize(position - (camera.GetEyePt() * new Vector3(-1, 1, 1)));
+            Vector3 direction = MathCompat.SafeNormalize(position - (camera.GetEyePt() * new Vector3(-1, 1, 1)));
 
             return new Ray(position, direction);
         }

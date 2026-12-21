@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterJumpChargeComponentData))]
-	public class PVZCharacterJumpChargeComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZCharacterJumpChargeComponentData>
+	[EntityBinding(DataType = "PVZCharacterJumpChargeComponentData")]
+	public class PVZCharacterJumpChargeComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZCharacterJumpChargeComponentData Data => data as FrostySdk.Ebx.PVZCharacterJumpChargeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterJumpChargeComponent";
 
-		public PVZCharacterJumpChargeComponent(FrostySdk.Ebx.PVZCharacterJumpChargeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterJumpChargeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

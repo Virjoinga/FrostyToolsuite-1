@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VehicleStateTriggerEntityData))]
-	public class VehicleStateTriggerEntity : TriggerEntity, IEntityData<FrostySdk.Ebx.VehicleStateTriggerEntityData>
+	[EntityBinding(DataType = "VehicleStateTriggerEntityData")]
+	public class VehicleStateTriggerEntity : TriggerEntity
 	{
-		public new FrostySdk.Ebx.VehicleStateTriggerEntityData Data => data as FrostySdk.Ebx.VehicleStateTriggerEntityData;
+		public new dynamic Data => data;
 
-		public VehicleStateTriggerEntity(FrostySdk.Ebx.VehicleStateTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VehicleStateTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

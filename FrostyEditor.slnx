@@ -59,15 +59,15 @@
       <BuildType Solution="Release|*" Project="Release - Final" />
       <Platform Project="x64" />
     </Project>
+    <Project Path="Plugins/EmitterBuild/ScalableEmitterEditorPlugin.csproj">
+      <BuildType Solution="Release|*" Project="Release - Alpha" />
+      <Platform Project="x64" />
+    </Project>
     <Project Path="Plugins/FNV-1HashCalculatorPlugin/FNVHashCalculatorPlugin.csproj">
       <BuildType Solution="Release|*" Project="Release - Alpha" />
       <Platform Project="x64" />
     </Project>
     <Project Path="Plugins/FrostyColorPicker/FrostyColorPicker.csproj">
-      <BuildType Solution="Release|*" Project="Release - Alpha" />
-      <Platform Project="x64" />
-    </Project>
-    <Project Path="Plugins/EmitterBuild/ScalableEmitterEditorPlugin.csproj">
       <BuildType Solution="Release|*" Project="Release - Alpha" />
       <Platform Project="x64" />
     </Project>
@@ -88,6 +88,10 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="Plugins/IesResourcePlugin/IesResourcePlugin.csproj">
+      <BuildType Solution="Release|*" Project="Release - Final" />
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Plugins/LevelEditorPlugin/LevelEditorPlugin.csproj">
       <BuildType Solution="Release|*" Project="Release - Final" />
       <Platform Project="x64" />
     </Project>

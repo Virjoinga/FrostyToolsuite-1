@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ZoneStreamerEntityData))]
-	public class ZoneStreamerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.ZoneStreamerEntityData>
+	[EntityBinding(DataType = "ZoneStreamerEntityData")]
+	public class ZoneStreamerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.ZoneStreamerEntityData Data => data as FrostySdk.Ebx.ZoneStreamerEntityData;
+		public new dynamic Data => data;
 
-		public ZoneStreamerEntity(FrostySdk.Ebx.ZoneStreamerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ZoneStreamerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DecalEntityData))]
-	public class DecalEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.DecalEntityData>
+	[EntityBinding(DataType = "DecalEntityData")]
+	public class DecalEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.DecalEntityData Data => data as FrostySdk.Ebx.DecalEntityData;
+		public new dynamic Data => data;
 
-		public DecalEntity(FrostySdk.Ebx.DecalEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DecalEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

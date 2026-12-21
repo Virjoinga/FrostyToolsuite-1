@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,9 +10,9 @@ using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
-    public class BaseShape : Entity, IEntityData<FrostySdk.Ebx.BaseShapeData>, ISpatialEntity, ILogicEntity
+    public class BaseShape : Entity, ISpatialEntity, ILogicEntity
     {
-        public FrostySdk.Ebx.BaseShapeData Data => data as FrostySdk.Ebx.BaseShapeData;
+        public dynamic Data => data;
         public virtual string Icon => "";
         public virtual IEnumerable<ConnectionDesc> Links { get { return new List<ConnectionDesc>(); } }
         public virtual IEnumerable<ConnectionDesc> Events { get { return new List<ConnectionDesc>(); } }
@@ -63,8 +64,8 @@ namespace LevelEditorPlugin.Entities
         protected List<IEvent> events = new List<IEvent>();
         protected List<ILink> links = new List<ILink>();
 
-        public BaseShape(FrostySdk.Ebx.BaseShapeData inData, Entity inParent)
-            : base(inData, inParent)
+        public BaseShape(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             flagsPropertyRealm = (byte)((Data.Flags >> 27) & 0x03);
             flagsEventRealm = (byte)((Data.Flags >> 25) & 0x03);

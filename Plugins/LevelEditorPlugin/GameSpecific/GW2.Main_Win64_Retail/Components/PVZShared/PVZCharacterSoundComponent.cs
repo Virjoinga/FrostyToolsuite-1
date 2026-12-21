@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterSoundComponentData))]
-	public class PVZCharacterSoundComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZCharacterSoundComponentData>
+	[EntityBinding(DataType = "PVZCharacterSoundComponentData")]
+	public class PVZCharacterSoundComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZCharacterSoundComponentData Data => data as FrostySdk.Ebx.PVZCharacterSoundComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterSoundComponent";
 
-		public PVZCharacterSoundComponent(FrostySdk.Ebx.PVZCharacterSoundComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterSoundComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

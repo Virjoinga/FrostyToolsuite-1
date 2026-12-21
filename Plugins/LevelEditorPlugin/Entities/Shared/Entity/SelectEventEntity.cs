@@ -1,13 +1,14 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectEventEntityData))]
-	public class SelectEventEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SelectEventEntityData>
+	[EntityBinding(DataType = "SelectEventEntityData")]
+	public class SelectEventEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SelectEventEntityData Data => data as FrostySdk.Ebx.SelectEventEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SelectEvent";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Events
 		{
 			get
@@ -29,8 +30,8 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		public SelectEventEntity(FrostySdk.Ebx.SelectEventEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SelectEventEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

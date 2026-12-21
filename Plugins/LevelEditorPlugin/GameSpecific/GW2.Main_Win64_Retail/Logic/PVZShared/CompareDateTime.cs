@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CompareDateTimeData))]
-	public class CompareDateTime : LogicEntity, IEntityData<FrostySdk.Ebx.CompareDateTimeData>
+	[EntityBinding(DataType = "CompareDateTimeData")]
+	public class CompareDateTime : LogicEntity
 	{
-		public new FrostySdk.Ebx.CompareDateTimeData Data => data as FrostySdk.Ebx.CompareDateTimeData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CompareDateTime";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CompareDateTime(FrostySdk.Ebx.CompareDateTimeData inData, Entity inParent)
-			: base(inData, inParent)
+		public CompareDateTime(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

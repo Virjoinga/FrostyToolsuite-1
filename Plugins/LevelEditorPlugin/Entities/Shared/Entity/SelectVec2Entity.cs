@@ -1,46 +1,46 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
-using Vec2 = FrostySdk.Ebx.Vec2;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectVec2EntityData))]
-	public class SelectVec2Entity : SelectPropertyEntity, IEntityData<FrostySdk.Ebx.SelectVec2EntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "SelectVec2EntityData")]
+	public class SelectVec2Entity : SelectPropertyEntity
 	{
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.SelectVec2EntityData Data => data as FrostySdk.Ebx.SelectVec2EntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SelectVec2";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get
 			{
 				List<ConnectionDesc> outProperties = new List<ConnectionDesc>();
 				outProperties.AddRange(base.Properties);
-				outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(Vec2)));
+				outProperties.Add(new ConnectionDesc("Out", Direction.Out, EbxHelper.GetType("Vec2")));
 				return outProperties;
 			}
 		}
 
-		protected List<Property<Vec2>> inputProperties = new List<Property<Vec2>>();
-		protected Property<Vec2> outProperty;
+		protected List<Property<dynamic>> inputProperties = new List<Property<dynamic>>();
+		protected Property<dynamic> outProperty;
 		protected List<Event<InputEvent>> selectEvents = new List<Event<InputEvent>>();
 
-		public SelectVec2Entity(FrostySdk.Ebx.SelectVec2EntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SelectVec2Entity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			for (int i = 0; i < inData.Inputs.Count; i++)
 			{
 				int selectEvent = Frosty.Hash.Fnv1.HashString($"Select{i} {inData.Inputs[i]}");
-				Property<Vec2> property = new Property<Vec2>(this, Frosty.Hash.Fnv1.HashString($"In{i} {inData.Inputs[i]}"));
+				Property<dynamic> property = new Property<dynamic>(this, Frosty.Hash.Fnv1.HashString($"In{i} {inData.Inputs[i]}")).WithEbxType("Vec2");
 
 				inputProperties.Add(property);
 				selectEvents.Add(new Event<InputEvent>(this, selectEvent));
 			}
 
-			outProperty = new Property<Vec2>(this, Property_Out);
+			outProperty = new Property<dynamic>(this, Property_Out).WithEbxType("Vec2");
 		}
 
 		public override void OnPropertyChanged(int propertyHash)
@@ -71,5 +71,3 @@ namespace LevelEditorPlugin.Entities
 		}
 	}
 }
-
-#endif

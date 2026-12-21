@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SyncedIntEntityData))]
-	public class SyncedIntEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SyncedIntEntityData>
+	[EntityBinding(DataType = "SyncedIntEntityData")]
+	public class SyncedIntEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SyncedIntEntityData Data => data as FrostySdk.Ebx.SyncedIntEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SyncedInt";
 
-		public SyncedIntEntity(FrostySdk.Ebx.SyncedIntEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SyncedIntEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

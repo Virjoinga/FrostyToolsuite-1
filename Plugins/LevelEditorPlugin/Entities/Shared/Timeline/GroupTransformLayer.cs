@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GroupTransformLayerData))]
-	public class GroupTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.GroupTransformLayerData>
+	[EntityBinding(DataType = "GroupTransformLayerData")]
+	public class GroupTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.GroupTransformLayerData Data => data as FrostySdk.Ebx.GroupTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GroupTransformLayer";
 
-		public GroupTransformLayer(FrostySdk.Ebx.GroupTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public GroupTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

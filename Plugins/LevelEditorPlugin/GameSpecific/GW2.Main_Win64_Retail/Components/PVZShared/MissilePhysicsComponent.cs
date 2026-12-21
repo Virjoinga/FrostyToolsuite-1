@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MissilePhysicsComponentData))]
-	public class MissilePhysicsComponent : GamePhysicsComponent, IEntityData<FrostySdk.Ebx.MissilePhysicsComponentData>
+	[EntityBinding(DataType = "MissilePhysicsComponentData")]
+	public class MissilePhysicsComponent : GamePhysicsComponent
 	{
-		public new FrostySdk.Ebx.MissilePhysicsComponentData Data => data as FrostySdk.Ebx.MissilePhysicsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MissilePhysicsComponent";
 
-		public MissilePhysicsComponent(FrostySdk.Ebx.MissilePhysicsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public MissilePhysicsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FlareEntityData))]
-	public class FlareEntity : GrenadeEntity, IEntityData<FrostySdk.Ebx.FlareEntityData>
+	[EntityBinding(DataType = "FlareEntityData")]
+	public class FlareEntity : GrenadeEntity
 	{
-		public new FrostySdk.Ebx.FlareEntityData Data => data as FrostySdk.Ebx.FlareEntityData;
+		public new dynamic Data => data;
 
-		public FlareEntity(FrostySdk.Ebx.FlareEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FlareEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

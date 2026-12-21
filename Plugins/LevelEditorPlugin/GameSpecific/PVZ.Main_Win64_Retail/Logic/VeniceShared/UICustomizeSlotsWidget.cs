@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICustomizeSlotsWidgetData))]
-	public class UICustomizeSlotsWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICustomizeSlotsWidgetData>
+	[EntityBinding(DataType = "UICustomizeSlotsWidgetData")]
+	public class UICustomizeSlotsWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICustomizeSlotsWidgetData Data => data as FrostySdk.Ebx.UICustomizeSlotsWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICustomizeSlotsWidget";
 
-		public UICustomizeSlotsWidget(FrostySdk.Ebx.UICustomizeSlotsWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICustomizeSlotsWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

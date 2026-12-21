@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BuffTrackingEntityData))]
-	public class BuffTrackingEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BuffTrackingEntityData>
+	[EntityBinding(DataType = "BuffTrackingEntityData")]
+	public class BuffTrackingEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BuffTrackingEntityData Data => data as FrostySdk.Ebx.BuffTrackingEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BuffTracking";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public BuffTrackingEntity(FrostySdk.Ebx.BuffTrackingEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BuffTrackingEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

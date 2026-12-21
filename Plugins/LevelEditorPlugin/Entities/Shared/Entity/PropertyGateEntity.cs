@@ -1,12 +1,10 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
-using Vec3 = FrostySdk.Ebx.Vec3;
-using Vec4 = FrostySdk.Ebx.Vec4;
-using LinearTransform = FrostySdk.Ebx.LinearTransform;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PropertyGateEntityData))]
-	public class PropertyGateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PropertyGateEntityData>
+	[EntityBinding(DataType = "PropertyGateEntityData")]
+	public class PropertyGateEntity : LogicEntity
 	{
 		protected readonly int Event_Open = Frosty.Hash.Fnv1.HashString("Open");
 		protected readonly int Event_Close = Frosty.Hash.Fnv1.HashString("Close");
@@ -23,9 +21,9 @@ namespace LevelEditorPlugin.Entities
 		protected readonly int Property_Vec4Out = Frosty.Hash.Fnv1.HashString("Vec4Out");
 		protected readonly int Property_TransformOut = Frosty.Hash.Fnv1.HashString("TransformOut");
 
-		public new FrostySdk.Ebx.PropertyGateEntityData Data => data as FrostySdk.Ebx.PropertyGateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PropertyGate";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
 			get => new List<ConnectionDesc>()
@@ -62,17 +60,17 @@ namespace LevelEditorPlugin.Entities
 		protected Property<int> intOutProperty;
 		protected Property<float> floatInProperty;
 		protected Property<float> floatOutProperty;
-		protected Property<Vec3> vec3InProperty;
-		protected Property<Vec3> vec3OutProperty;
-		protected Property<Vec4> vec4InProperty;
-		protected Property<Vec4> vec4OutProperty;
-		protected Property<LinearTransform> transformInProperty;
-		protected Property<LinearTransform> transformOutProperty;
+		protected Property<dynamic> vec3InProperty;
+		protected Property<dynamic> vec3OutProperty;
+		protected Property<dynamic> vec4InProperty;
+		protected Property<dynamic> vec4OutProperty;
+		protected Property<dynamic> transformInProperty;
+		protected Property<dynamic> transformOutProperty;
 
 		protected bool gateOpen;
 
-		public PropertyGateEntity(FrostySdk.Ebx.PropertyGateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PropertyGateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			openEvent = new Event<InputEvent>(this, Event_Open);
@@ -84,12 +82,12 @@ namespace LevelEditorPlugin.Entities
 			intOutProperty = new Property<int>(this, Property_IntOut);
 			floatInProperty = new Property<float>(this, Property_FloatIn, Data.FloatIn);
 			floatOutProperty = new Property<float>(this, Property_FloatOut);
-			vec3InProperty = new Property<Vec3>(this, Property_Vec3In, Data.Vec3In);
-			vec3OutProperty = new Property<Vec3>(this, Property_Vec3Out);
-			vec4InProperty = new Property<Vec4>(this, Property_Vec4In, Data.Vec4In);
-			vec4OutProperty = new Property<Vec4>(this, Property_Vec4Out);
-			transformInProperty = new Property<LinearTransform>(this, Property_TransformIn, Data.TransformIn);
-			transformOutProperty = new Property<LinearTransform>(this, Property_TransformOut);
+			vec3InProperty = new Property<dynamic>(this, Property_Vec3In, Data.Vec3In).WithEbxType("Vec3");
+			vec3OutProperty = new Property<dynamic>(this, Property_Vec3Out).WithEbxType("Vec3");
+			vec4InProperty = new Property<dynamic>(this, Property_Vec4In, Data.Vec4In).WithEbxType("Vec4");
+			vec4OutProperty = new Property<dynamic>(this, Property_Vec4Out).WithEbxType("Vec4");
+			transformInProperty = new Property<dynamic>(this, Property_TransformIn, Data.TransformIn).WithEbxType("LinearTransform");
+			transformOutProperty = new Property<dynamic>(this, Property_TransformOut).WithEbxType("LinearTransform");
 
 			gateOpen = Data.Default;
 		}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RecordVehicleTrackData))]
-	public class RecordVehicleTrack : RecordTrackBase, IEntityData<FrostySdk.Ebx.RecordVehicleTrackData>
+	[EntityBinding(DataType = "RecordVehicleTrackData")]
+	public class RecordVehicleTrack : RecordTrackBase
 	{
-		public new FrostySdk.Ebx.RecordVehicleTrackData Data => data as FrostySdk.Ebx.RecordVehicleTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RecordVehicleTrack";
 
-		public RecordVehicleTrack(FrostySdk.Ebx.RecordVehicleTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public RecordVehicleTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

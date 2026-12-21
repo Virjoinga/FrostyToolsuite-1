@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICustomizeStateEntityData))]
-	public class UICustomizeStateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UICustomizeStateEntityData>
+	[EntityBinding(DataType = "UICustomizeStateEntityData")]
+	public class UICustomizeStateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UICustomizeStateEntityData Data => data as FrostySdk.Ebx.UICustomizeStateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICustomizeState";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UICustomizeStateEntity(FrostySdk.Ebx.UICustomizeStateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICustomizeStateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MissileHealthComponentData))]
-	public class MissileHealthComponent : GameHealthComponent, IEntityData<FrostySdk.Ebx.MissileHealthComponentData>
+	[EntityBinding(DataType = "MissileHealthComponentData")]
+	public class MissileHealthComponent : GameHealthComponent
 	{
-		public new FrostySdk.Ebx.MissileHealthComponentData Data => data as FrostySdk.Ebx.MissileHealthComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MissileHealthComponent";
 
-		public MissileHealthComponent(FrostySdk.Ebx.MissileHealthComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public MissileHealthComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

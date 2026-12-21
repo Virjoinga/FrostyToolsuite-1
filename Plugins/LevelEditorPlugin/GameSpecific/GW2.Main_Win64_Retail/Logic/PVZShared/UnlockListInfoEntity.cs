@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UnlockListInfoEntityData))]
-	public class UnlockListInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UnlockListInfoEntityData>
+	[EntityBinding(DataType = "UnlockListInfoEntityData")]
+	public class UnlockListInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UnlockListInfoEntityData Data => data as FrostySdk.Ebx.UnlockListInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UnlockListInfo";
 
-		public UnlockListInfoEntity(FrostySdk.Ebx.UnlockListInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UnlockListInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

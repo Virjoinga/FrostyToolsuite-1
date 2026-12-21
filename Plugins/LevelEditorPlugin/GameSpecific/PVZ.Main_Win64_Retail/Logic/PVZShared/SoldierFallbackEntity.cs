@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoldierFallbackEntityData))]
-	public class SoldierFallbackEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SoldierFallbackEntityData>
+	[EntityBinding(DataType = "SoldierFallbackEntityData")]
+	public class SoldierFallbackEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SoldierFallbackEntityData Data => data as FrostySdk.Ebx.SoldierFallbackEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoldierFallback";
 
-		public SoldierFallbackEntity(FrostySdk.Ebx.SoldierFallbackEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoldierFallbackEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpectatorReplayEntityData))]
-	public class SpectatorReplayEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SpectatorReplayEntityData>
+	[EntityBinding(DataType = "SpectatorReplayEntityData")]
+	public class SpectatorReplayEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SpectatorReplayEntityData Data => data as FrostySdk.Ebx.SpectatorReplayEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SpectatorReplay";
 
-		public SpectatorReplayEntity(FrostySdk.Ebx.SpectatorReplayEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpectatorReplayEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

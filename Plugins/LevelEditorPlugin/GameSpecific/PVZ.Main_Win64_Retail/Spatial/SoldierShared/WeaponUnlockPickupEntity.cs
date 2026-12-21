@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WeaponUnlockPickupEntityData))]
-	public class WeaponUnlockPickupEntity : PickupEntity, IEntityData<FrostySdk.Ebx.WeaponUnlockPickupEntityData>
+	[EntityBinding(DataType = "WeaponUnlockPickupEntityData")]
+	public class WeaponUnlockPickupEntity : PickupEntity
 	{
-		public new FrostySdk.Ebx.WeaponUnlockPickupEntityData Data => data as FrostySdk.Ebx.WeaponUnlockPickupEntityData;
+		public new dynamic Data => data;
 
-		public WeaponUnlockPickupEntity(FrostySdk.Ebx.WeaponUnlockPickupEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WeaponUnlockPickupEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VignetteComponentData))]
-	public class VignetteComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.VignetteComponentData>
+	[EntityBinding(DataType = "VignetteComponentData")]
+	public class VignetteComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.VignetteComponentData Data => data as FrostySdk.Ebx.VignetteComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VignetteComponent";
 
-		public VignetteComponent(FrostySdk.Ebx.VignetteComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public VignetteComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTAnimatableCameraTransformLayerData))]
-	public class ANTAnimatableCameraTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.ANTAnimatableCameraTransformLayerData>
+	[EntityBinding(DataType = "ANTAnimatableCameraTransformLayerData")]
+	public class ANTAnimatableCameraTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.ANTAnimatableCameraTransformLayerData Data => data as FrostySdk.Ebx.ANTAnimatableCameraTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTAnimatableCameraTransformLayer";
 
-		public ANTAnimatableCameraTransformLayer(FrostySdk.Ebx.ANTAnimatableCameraTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTAnimatableCameraTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

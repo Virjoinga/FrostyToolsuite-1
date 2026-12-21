@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoldierHealthComponentData))]
-	public class SoldierHealthComponent : CharacterHealthComponent, IEntityData<FrostySdk.Ebx.SoldierHealthComponentData>
+	[EntityBinding(DataType = "SoldierHealthComponentData")]
+	public class SoldierHealthComponent : CharacterHealthComponent
 	{
-		public new FrostySdk.Ebx.SoldierHealthComponentData Data => data as FrostySdk.Ebx.SoldierHealthComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoldierHealthComponent";
 
-		public SoldierHealthComponent(FrostySdk.Ebx.SoldierHealthComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoldierHealthComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

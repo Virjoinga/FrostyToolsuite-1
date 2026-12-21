@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MovieEntityData))]
-	public class MovieEntity : LogicEntity, IEntityData<FrostySdk.Ebx.MovieEntityData>
+	[EntityBinding(DataType = "MovieEntityData")]
+	public class MovieEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.MovieEntityData Data => data as FrostySdk.Ebx.MovieEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Movie";
 
-		public MovieEntity(FrostySdk.Ebx.MovieEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MovieEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

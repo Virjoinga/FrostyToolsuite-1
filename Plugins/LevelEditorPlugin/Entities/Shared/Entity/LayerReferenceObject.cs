@@ -1,21 +1,22 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.LayerReferenceObjectData))]
-    public class LayerReferenceObject : ReferenceObject, IEntityData<FrostySdk.Ebx.LayerReferenceObjectData>, ILayerEntity
+    [ExcludeGames(GW1 = true)]
+    [EntityBinding(DataType = "LayerReferenceObjectData")]
+    public class LayerReferenceObject : ReferenceObject, ILayerEntity
     {
-        public new FrostySdk.Ebx.LayerReferenceObjectData Data => data as FrostySdk.Ebx.LayerReferenceObjectData;
+        public new dynamic Data => data;
         public new Assets.Layer Blueprint => blueprint as Assets.Layer;
 
-        public LayerReferenceObject(FrostySdk.Ebx.LayerReferenceObjectData inData, Entity inParent)
-            : base(inData, inParent)
+        public LayerReferenceObject(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
 
@@ -55,4 +56,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-#endif

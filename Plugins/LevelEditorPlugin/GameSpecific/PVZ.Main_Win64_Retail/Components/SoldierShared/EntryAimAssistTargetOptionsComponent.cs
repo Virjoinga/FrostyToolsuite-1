@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EntryAimAssistTargetOptionsComponentData))]
-	public class EntryAimAssistTargetOptionsComponent : GameComponent, IEntityData<FrostySdk.Ebx.EntryAimAssistTargetOptionsComponentData>
+	[EntityBinding(DataType = "EntryAimAssistTargetOptionsComponentData")]
+	public class EntryAimAssistTargetOptionsComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.EntryAimAssistTargetOptionsComponentData Data => data as FrostySdk.Ebx.EntryAimAssistTargetOptionsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EntryAimAssistTargetOptionsComponent";
 
-		public EntryAimAssistTargetOptionsComponent(FrostySdk.Ebx.EntryAimAssistTargetOptionsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public EntryAimAssistTargetOptionsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WarpingComponentData))]
-	public class WarpingComponent : GameComponent, IEntityData<FrostySdk.Ebx.WarpingComponentData>
+	[EntityBinding(DataType = "WarpingComponentData")]
+	public class WarpingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.WarpingComponentData Data => data as FrostySdk.Ebx.WarpingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WarpingComponent";
 
-		public WarpingComponent(FrostySdk.Ebx.WarpingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WarpingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

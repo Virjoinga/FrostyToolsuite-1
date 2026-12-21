@@ -1,4 +1,5 @@
-﻿using Frosty.Controls;
+﻿using FrostySdk.Managers.Entries;
+using Frosty.Controls;
 using Frosty.Core;
 using FrostySdk.Managers;
 using LevelEditorPlugin.Controls;
@@ -27,6 +28,11 @@ namespace LevelEditorPlugin.Definitions
     {
         protected abstract ImageSource ImageIcon { get; }
         protected abstract SvgImageData SvgIcon { get; }
+
+        public override ImageSource GetIcon()
+        {
+            return ImageIcon;
+        }
 
         public override ImageSource GetIcon(AssetEntry entry, double width = double.PositiveInfinity, double height = double.PositiveInfinity)
         {

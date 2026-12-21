@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IndoorAreaTriggerEntityData))]
-	public class IndoorAreaTriggerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.IndoorAreaTriggerEntityData>
+	[EntityBinding(DataType = "IndoorAreaTriggerEntityData")]
+	public class IndoorAreaTriggerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.IndoorAreaTriggerEntityData Data => data as FrostySdk.Ebx.IndoorAreaTriggerEntityData;
+		public new dynamic Data => data;
 
-		public IndoorAreaTriggerEntity(FrostySdk.Ebx.IndoorAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public IndoorAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

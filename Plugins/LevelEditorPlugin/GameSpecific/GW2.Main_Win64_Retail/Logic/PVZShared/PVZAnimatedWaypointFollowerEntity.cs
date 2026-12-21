@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAnimatedWaypointFollowerEntityData))]
-	public class PVZAnimatedWaypointFollowerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZAnimatedWaypointFollowerEntityData>
+	[EntityBinding(DataType = "PVZAnimatedWaypointFollowerEntityData")]
+	public class PVZAnimatedWaypointFollowerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZAnimatedWaypointFollowerEntityData Data => data as FrostySdk.Ebx.PVZAnimatedWaypointFollowerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZAnimatedWaypointFollower";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZAnimatedWaypointFollowerEntity(FrostySdk.Ebx.PVZAnimatedWaypointFollowerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAnimatedWaypointFollowerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

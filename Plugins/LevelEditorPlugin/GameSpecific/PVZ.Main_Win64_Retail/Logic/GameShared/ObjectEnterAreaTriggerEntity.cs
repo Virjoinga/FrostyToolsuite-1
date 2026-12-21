@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ObjectEnterAreaTriggerEntityData))]
-	public class ObjectEnterAreaTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ObjectEnterAreaTriggerEntityData>
+	[EntityBinding(DataType = "ObjectEnterAreaTriggerEntityData")]
+	public class ObjectEnterAreaTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ObjectEnterAreaTriggerEntityData Data => data as FrostySdk.Ebx.ObjectEnterAreaTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ObjectEnterAreaTrigger";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ObjectEnterAreaTriggerEntity(FrostySdk.Ebx.ObjectEnterAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ObjectEnterAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

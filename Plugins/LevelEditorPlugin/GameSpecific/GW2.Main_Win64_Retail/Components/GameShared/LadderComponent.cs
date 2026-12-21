@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LadderComponentData))]
-	public class LadderComponent : GameComponent, IEntityData<FrostySdk.Ebx.LadderComponentData>
+	[EntityBinding(DataType = "LadderComponentData")]
+	public class LadderComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.LadderComponentData Data => data as FrostySdk.Ebx.LadderComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LadderComponent";
 
-		public LadderComponent(FrostySdk.Ebx.LadderComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public LadderComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

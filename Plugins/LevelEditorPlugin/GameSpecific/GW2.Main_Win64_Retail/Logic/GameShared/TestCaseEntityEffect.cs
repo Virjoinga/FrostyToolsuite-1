@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TestCaseEntityEffectData))]
-	public class TestCaseEntityEffect : LogicEntity, IEntityData<FrostySdk.Ebx.TestCaseEntityEffectData>
+	[EntityBinding(DataType = "TestCaseEntityEffectData")]
+	public class TestCaseEntityEffect : LogicEntity
 	{
-		public new FrostySdk.Ebx.TestCaseEntityEffectData Data => data as FrostySdk.Ebx.TestCaseEntityEffectData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TestCaseEntityEffect";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public TestCaseEntityEffect(FrostySdk.Ebx.TestCaseEntityEffectData inData, Entity inParent)
-			: base(inData, inParent)
+		public TestCaseEntityEffect(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

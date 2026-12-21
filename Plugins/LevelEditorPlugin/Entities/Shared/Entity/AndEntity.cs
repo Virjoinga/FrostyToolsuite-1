@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AndEntityData))]
-	public class AndEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AndEntityData>
+	[EntityBinding(DataType = "AndEntityData")]
+	public class AndEntity : LogicEntity
 	{
         protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.AndEntityData Data => data as FrostySdk.Ebx.AndEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "And";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
             get
@@ -27,8 +28,8 @@ namespace LevelEditorPlugin.Entities
         protected List<Property<bool>> inProperties = new List<Property<bool>>();
         protected Property<bool> outProperty;
 
-        public AndEntity(FrostySdk.Ebx.AndEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public AndEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
             for (int i = 0; i < Data.InputCount; i++)

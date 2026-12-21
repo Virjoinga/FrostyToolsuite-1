@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using LevelEditorPlugin.Controls;
 using System;
 using System.Collections.Generic;
@@ -19,42 +20,42 @@ namespace LevelEditorPlugin.Extensions
         {
             string outPath = "Source\\Classes\\" + FrostySdk.ProfilesLibrary.ProfileName;
 
-            List<Type> types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(typeof(FrostySdk.Ebx.EntityData))).ToList();
+            List<Type> types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(EbxHelper.GetType("EntityData"))).ToList();
             while (types.Count > 0)
             {
                 Type type = types[0];
                 RecursivelyCreateEntityBoilerplate(type, types, outPath);
             }
 
-            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialEntityData))).ToList();
+            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(EbxHelper.GetType("SpatialEntityData"))).ToList();
             while (types.Count > 0)
             {
                 Type type = types[0];
                 RecursivelyCreateSpatialEntityBoilerplate(type, types, outPath);
             }
 
-            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(typeof(FrostySdk.Ebx.ReferenceObjectData))).ToList();
+            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(EbxHelper.GetType("ReferenceObjectData"))).ToList();
             while (types.Count > 0)
             {
                 Type type = types[0];
                 RecursivelyCreateSpatialReferenceEntityBoilerplate(type, types, outPath);
             }
 
-            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(typeof(FrostySdk.Ebx.BaseShapeData))).ToList();
+            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(EbxHelper.GetType("BaseShapeData"))).ToList();
             while (types.Count > 0)
             {
                 Type type = types[0];
                 RecursivelyCreateShapeBoilerplate(type, types, outPath);
             }
 
-            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(typeof(FrostySdk.Ebx.ComponentData))).ToList();
+            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(EbxHelper.GetType("ComponentData"))).ToList();
             while (types.Count > 0)
             {
                 Type type = types[0];
                 RecursivelyCreateComponentBoilerplate(type, types, outPath);
             }
 
-            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(typeof(FrostySdk.Ebx.TimelineTrackData))).ToList();
+            types = FrostySdk.TypeLibrary.GetConcreteTypes().Where(t => t.IsSubclassOf(EbxHelper.GetType("TimelineTrackData"))).ToList();
             while (types.Count > 0)
             {
                 Type type = types[0];
@@ -68,10 +69,10 @@ namespace LevelEditorPlugin.Extensions
         private void RecursivelyCreateEntityBoilerplate(Type type, List<Type> types, string outPath)
         {
             string entityName = CreateEntityName(type);
-            if (type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialEntityData)) || type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialReferenceObjectData)))
+            if (type.IsSubclassOf(EbxHelper.GetType("SpatialEntityData")) || type.IsSubclassOf(EbxHelper.GetType("SpatialReferenceObjectData")))
             {
                 Type tmpType = type;
-                while (tmpType != typeof(FrostySdk.Ebx.EntityData))
+                while (tmpType != EbxHelper.GetType("EntityData"))
                 {
                     types.Remove(tmpType);
                     tmpType = tmpType.BaseType;
@@ -80,7 +81,7 @@ namespace LevelEditorPlugin.Extensions
                 return;
             }
 
-            if (type.BaseType != typeof(FrostySdk.Ebx.EntityData))
+            if (type.BaseType != EbxHelper.GetType("EntityData"))
             {
                 RecursivelyCreateEntityBoilerplate(type.BaseType, types, outPath);
             }
@@ -112,10 +113,10 @@ namespace LevelEditorPlugin.Extensions
         private void RecursivelyCreateSpatialEntityBoilerplate(Type type, List<Type> types, string outPath)
         {
             string entityName = CreateEntityName(type);
-            if (type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialReferenceObjectData)))
+            if (type.IsSubclassOf(EbxHelper.GetType("SpatialReferenceObjectData")))
             {
                 Type tmpType = type;
-                while (tmpType != typeof(FrostySdk.Ebx.SpatialEntityData))
+                while (tmpType != EbxHelper.GetType("SpatialEntityData"))
                 {
                     types.Remove(tmpType);
                     tmpType = tmpType.BaseType;
@@ -124,7 +125,7 @@ namespace LevelEditorPlugin.Extensions
                 return;
             }
 
-            if (type.BaseType != typeof(FrostySdk.Ebx.SpatialEntityData))
+            if (type.BaseType != EbxHelper.GetType("SpatialEntityData"))
             {
                 RecursivelyCreateSpatialEntityBoilerplate(type.BaseType, types, outPath);
             }
@@ -156,7 +157,7 @@ namespace LevelEditorPlugin.Extensions
         private void RecursivelyCreateSpatialReferenceEntityBoilerplate(Type type, List<Type> types, string outPath)
         {
             string entityName = CreateEntityName(type);
-            if (type.BaseType != typeof(FrostySdk.Ebx.ReferenceObjectData))
+            if (type.BaseType != EbxHelper.GetType("ReferenceObjectData"))
             {
                 RecursivelyCreateSpatialReferenceEntityBoilerplate(type.BaseType, types, outPath);
             }
@@ -188,10 +189,10 @@ namespace LevelEditorPlugin.Extensions
         private void RecursivelyCreateShapeBoilerplate(Type type, List<Type> types, string outPath)
         {
             string entityName = CreateEntityName(type);
-            if (type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialEntityData)) || type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialReferenceObjectData)))
+            if (type.IsSubclassOf(EbxHelper.GetType("SpatialEntityData")) || type.IsSubclassOf(EbxHelper.GetType("SpatialReferenceObjectData")))
             {
                 Type tmpType = type;
-                while (tmpType != typeof(FrostySdk.Ebx.EntityData))
+                while (tmpType != EbxHelper.GetType("EntityData"))
                 {
                     types.Remove(tmpType);
                     tmpType = tmpType.BaseType;
@@ -200,7 +201,7 @@ namespace LevelEditorPlugin.Extensions
                 return;
             }
 
-            if (type.BaseType != typeof(FrostySdk.Ebx.BaseShapeData))
+            if (type.BaseType != EbxHelper.GetType("BaseShapeData"))
             {
                 RecursivelyCreateShapeBoilerplate(type.BaseType, types, outPath);
             }
@@ -232,10 +233,10 @@ namespace LevelEditorPlugin.Extensions
         private void RecursivelyCreateComponentBoilerplate(Type type, List<Type> types, string outPath)
         {
             string entityName = CreateEntityName(type);
-            if (type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialEntityData)) || type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialReferenceObjectData)))
+            if (type.IsSubclassOf(EbxHelper.GetType("SpatialEntityData")) || type.IsSubclassOf(EbxHelper.GetType("SpatialReferenceObjectData")))
             {
                 Type tmpType = type;
-                while (tmpType != typeof(FrostySdk.Ebx.EntityData))
+                while (tmpType != EbxHelper.GetType("EntityData"))
                 {
                     types.Remove(tmpType);
                     tmpType = tmpType.BaseType;
@@ -244,7 +245,7 @@ namespace LevelEditorPlugin.Extensions
                 return;
             }
 
-            if (type.BaseType != typeof(FrostySdk.Ebx.ComponentData))
+            if (type.BaseType != EbxHelper.GetType("ComponentData"))
             {
                 RecursivelyCreateComponentBoilerplate(type.BaseType, types, outPath);
             }
@@ -276,10 +277,10 @@ namespace LevelEditorPlugin.Extensions
         private void RecursivelyCreateTimelineTrackBoilerplate(Type type, List<Type> types, string outPath)
         {
             string entityName = CreateEntityName(type);
-            if (type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialEntityData)) || type.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialReferenceObjectData)))
+            if (type.IsSubclassOf(EbxHelper.GetType("SpatialEntityData")) || type.IsSubclassOf(EbxHelper.GetType("SpatialReferenceObjectData")))
             {
                 Type tmpType = type;
-                while (tmpType != typeof(FrostySdk.Ebx.EntityData))
+                while (tmpType != EbxHelper.GetType("EntityData"))
                 {
                     types.Remove(tmpType);
                     tmpType = tmpType.BaseType;
@@ -288,7 +289,7 @@ namespace LevelEditorPlugin.Extensions
                 return;
             }
 
-            if (type.BaseType != typeof(FrostySdk.Ebx.TimelineTrackData))
+            if (type.BaseType != EbxHelper.GetType("TimelineTrackData"))
             {
                 RecursivelyCreateTimelineTrackBoilerplate(type.BaseType, types, outPath);
             }
@@ -322,28 +323,29 @@ namespace LevelEditorPlugin.Extensions
             StringBuilder sb = new StringBuilder();
 
             string entityName = CreateEntityName(entityType);
-            string parentEntity = (entityType.BaseType != typeof(FrostySdk.Ebx.EntityData)) ? CreateEntityName(entityType.BaseType) : "LogicEntity";
+            string parentEntity = (entityType.BaseType != EbxHelper.GetType("EntityData")) ? CreateEntityName(entityType.BaseType) : "LogicEntity";
 
             PropertyInfo pi = entityType.GetProperty("Realm");
 
             sb.AppendLine("using System.Collections.Generic;");
+            sb.AppendLine("using LevelEditorPlugin.Library;");
             sb.AppendLine();
 
-            sb.AppendLine("namespace LevelEditorPlugin.Entities");
+            sb.AppendLine($"namespace {EntityNamespace}");
             sb.AppendLine("{");
 
-            sb.AppendLine($"\t[EntityBinding(DataType = typeof({entityType.FullName}))]");
-            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}, IEntityData<{entityType.FullName}>");
+            sb.AppendLine($"\t[EntityBinding(DataType = \"{entityType.Name}\")]");
+            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}");
             sb.AppendLine("\t{");
-            sb.AppendLine($"\t\tpublic new {entityType.FullName} Data => data as {entityType.FullName};");
+            sb.AppendLine($"\t\tpublic new dynamic Data => data;");
             sb.AppendLine($"\t\tpublic override string DisplayName => \"{CreateDisplayName(entityType.Name)}\";");
-            if (pi != null && pi.PropertyType == typeof(FrostySdk.Ebx.Realm))
+            if (pi != null && pi.PropertyType == EbxHelper.GetType("Realm"))
             {
-                sb.AppendLine($"\t\tpublic override FrostySdk.Ebx.Realm Realm => Data.Realm;");
+                sb.AppendLine($"\t\tpublic override dynamic Realm => Data.Realm;");
             }
             sb.AppendLine();
-            sb.AppendLine($"\t\tpublic {entityName}({entityType.FullName} inData, Entity inParent)");
-            sb.AppendLine("\t\t\t: base(inData, inParent)");
+            sb.AppendLine($"\t\tpublic {entityName}(dynamic inData, Entity inParent)");
+            sb.AppendLine("\t\t\t: base((object)inData, inParent)");
             sb.AppendLine("\t\t{");
             sb.AppendLine("\t\t}");
             sb.AppendLine("\t}");
@@ -357,27 +359,28 @@ namespace LevelEditorPlugin.Extensions
             StringBuilder sb = new StringBuilder();
 
             string entityName = CreateEntityName(entityType);
-            string parentEntity = (entityType.BaseType != typeof(FrostySdk.Ebx.SpatialEntityData)) ? CreateEntityName(entityType.BaseType) : "SpatialEntity";
+            string parentEntity = (entityType.BaseType != EbxHelper.GetType("SpatialEntityData")) ? CreateEntityName(entityType.BaseType) : "SpatialEntity";
 
             PropertyInfo pi = entityType.GetProperty("Realm");
 
             sb.AppendLine("using System.Collections.Generic;");
+            sb.AppendLine("using LevelEditorPlugin.Library;");
             sb.AppendLine();
 
-            sb.AppendLine("namespace LevelEditorPlugin.Entities");
+            sb.AppendLine($"namespace {EntityNamespace}");
             sb.AppendLine("{");
 
-            sb.AppendLine($"\t[EntityBinding(DataType = typeof({entityType.FullName}))]");
-            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}, IEntityData<{entityType.FullName}>");
+            sb.AppendLine($"\t[EntityBinding(DataType = \"{entityType.Name}\")]");
+            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}");
             sb.AppendLine("\t{");
-            sb.AppendLine($"\t\tpublic new {entityType.FullName} Data => data as {entityType.FullName};");
-            if (pi != null && pi.PropertyType == typeof(FrostySdk.Ebx.Realm))
+            sb.AppendLine($"\t\tpublic new dynamic Data => data;");
+            if (pi != null && pi.PropertyType == EbxHelper.GetType("Realm"))
             {
-                sb.AppendLine($"\t\tpublic override FrostySdk.Ebx.Realm Realm => Data.Realm;");
+                sb.AppendLine($"\t\tpublic override dynamic Realm => Data.Realm;");
             }
             sb.AppendLine();
-            sb.AppendLine($"\t\tpublic {entityName}({entityType.FullName} inData, Entity inParent)");
-            sb.AppendLine("\t\t\t: base(inData, inParent)");
+            sb.AppendLine($"\t\tpublic {entityName}(dynamic inData, Entity inParent)");
+            sb.AppendLine("\t\t\t: base((object)inData, inParent)");
             sb.AppendLine("\t\t{");
             sb.AppendLine("\t\t}");
             sb.AppendLine("\t}");
@@ -391,27 +394,28 @@ namespace LevelEditorPlugin.Extensions
             StringBuilder sb = new StringBuilder();
 
             string entityName = CreateEntityName(entityType);
-            string parentEntity = (entityType.BaseType != typeof(FrostySdk.Ebx.ReferenceObjectData)) ? CreateEntityName(entityType.BaseType) : "ReferenceObject";
+            string parentEntity = (entityType.BaseType != EbxHelper.GetType("ReferenceObjectData")) ? CreateEntityName(entityType.BaseType) : "ReferenceObject";
 
             PropertyInfo pi = entityType.GetProperty("Realm");
 
             sb.AppendLine("using System.Collections.Generic;");
+            sb.AppendLine("using LevelEditorPlugin.Library;");
             sb.AppendLine();
 
-            sb.AppendLine("namespace LevelEditorPlugin.Entities");
+            sb.AppendLine($"namespace {EntityNamespace}");
             sb.AppendLine("{");
 
-            sb.AppendLine($"\t[EntityBinding(DataType = typeof({entityType.FullName}))]");
-            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}, IEntityData<{entityType.FullName}>");
+            sb.AppendLine($"\t[EntityBinding(DataType = \"{entityType.Name}\")]");
+            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}");
             sb.AppendLine("\t{");
-            sb.AppendLine($"\t\tpublic new {entityType.FullName} Data => data as {entityType.FullName};");
-            if (pi != null && pi.PropertyType == typeof(FrostySdk.Ebx.Realm))
+            sb.AppendLine($"\t\tpublic new dynamic Data => data;");
+            if (pi != null && pi.PropertyType == EbxHelper.GetType("Realm"))
             {
-                sb.AppendLine($"\t\tpublic override FrostySdk.Ebx.Realm Realm => Data.Realm;");
+                sb.AppendLine($"\t\tpublic override dynamic Realm => Data.Realm;");
             }
             sb.AppendLine();
-            sb.AppendLine($"\t\tpublic {entityName}({entityType.FullName} inData, Entity inParent)");
-            sb.AppendLine("\t\t\t: base(inData, inParent)");
+            sb.AppendLine($"\t\tpublic {entityName}(dynamic inData, Entity inParent)");
+            sb.AppendLine("\t\t\t: base((object)inData, inParent)");
             sb.AppendLine("\t\t{");
             sb.AppendLine("\t\t}");
             sb.AppendLine("\t}");
@@ -425,23 +429,24 @@ namespace LevelEditorPlugin.Extensions
             StringBuilder sb = new StringBuilder();
 
             string entityName = CreateEntityName(shapeType);
-            string parentEntity = (shapeType.BaseType != typeof(FrostySdk.Ebx.BaseShapeData)) ? CreateEntityName(shapeType.BaseType) : "BaseShape";
+            string parentEntity = (shapeType.BaseType != EbxHelper.GetType("BaseShapeData")) ? CreateEntityName(shapeType.BaseType) : "BaseShape";
 
             sb.AppendLine("using Frosty.Core.Viewport;");
             sb.AppendLine("using System.Numerics;");
+            sb.AppendLine("using LevelEditorPlugin.Library;");
             sb.AppendLine();
 
-            sb.AppendLine("namespace LevelEditorPlugin.Entities");
+            sb.AppendLine($"namespace {EntityNamespace}");
             sb.AppendLine("{");
 
-            sb.AppendLine($"\t[EntityBinding(DataType = typeof({shapeType.FullName}))]");
-            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}, IEntityData<{shapeType.FullName}>");
+            sb.AppendLine($"\t[EntityBinding(DataType = \"{shapeType.Name}\")]");
+            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}");
             sb.AppendLine("\t{");
-            sb.AppendLine($"\t\tpublic new {shapeType.FullName} Data => data as {shapeType.FullName};");
+            sb.AppendLine($"\t\tpublic new dynamic Data => data;");
             sb.AppendLine($"\t\tpublic override string DisplayName => \"{CreateDisplayName(shapeType.Name)}\";");
             sb.AppendLine();
-            sb.AppendLine($"\t\tpublic {entityName}({shapeType.FullName} inData, Entity inParent)");
-            sb.AppendLine("\t\t\t: base(inData, inParent)");
+            sb.AppendLine($"\t\tpublic {entityName}(dynamic inData, Entity inParent)");
+            sb.AppendLine("\t\t\t: base((object)inData, inParent)");
             sb.AppendLine("\t\t{");
             sb.AppendLine("\t\t}");
             if (parentEntity == "ShapeEntity")
@@ -473,21 +478,21 @@ namespace LevelEditorPlugin.Extensions
             StringBuilder sb = new StringBuilder();
 
             string entityName = CreateEntityName(componentType);
-            string parentEntity = (componentType.BaseType != typeof(FrostySdk.Ebx.ComponentData)) ? CreateEntityName(componentType.BaseType) : "Component";
+            string parentEntity = (componentType.BaseType != EbxHelper.GetType("ComponentData")) ? CreateEntityName(componentType.BaseType) : "Component";
 
             sb.AppendLine();
 
-            sb.AppendLine("namespace LevelEditorPlugin.Entities");
+            sb.AppendLine($"namespace {EntityNamespace}");
             sb.AppendLine("{");
 
-            sb.AppendLine($"\t[EntityBinding(DataType = typeof({componentType.FullName}))]");
-            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}, IEntityData<{componentType.FullName}>");
+            sb.AppendLine($"\t[EntityBinding(DataType = \"{componentType.Name}\")]");
+            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}");
             sb.AppendLine("\t{");
-            sb.AppendLine($"\t\tpublic new {componentType.FullName} Data => data as {componentType.FullName};");
+            sb.AppendLine($"\t\tpublic new dynamic Data => data;");
             sb.AppendLine($"\t\tpublic override string DisplayName => \"{CreateDisplayName(componentType.Name)}\";");
             sb.AppendLine();
-            sb.AppendLine($"\t\tpublic {entityName}({componentType.FullName} inData, Entity inParent)");
-            sb.AppendLine("\t\t\t: base(inData, inParent)");
+            sb.AppendLine($"\t\tpublic {entityName}(dynamic inData, Entity inParent)");
+            sb.AppendLine("\t\t\t: base((object)inData, inParent)");
             sb.AppendLine("\t\t{");
             sb.AppendLine("\t\t}");
             sb.AppendLine("\t}");
@@ -501,21 +506,21 @@ namespace LevelEditorPlugin.Extensions
             StringBuilder sb = new StringBuilder();
 
             string entityName = CreateEntityName(componentType);
-            string parentEntity = (componentType.BaseType != typeof(FrostySdk.Ebx.TimelineTrackData)) ? CreateEntityName(componentType.BaseType) : "TimelineTrack";
+            string parentEntity = (componentType.BaseType != EbxHelper.GetType("TimelineTrackData")) ? CreateEntityName(componentType.BaseType) : "TimelineTrack";
 
             sb.AppendLine();
 
-            sb.AppendLine("namespace LevelEditorPlugin.Entities");
+            sb.AppendLine($"namespace {EntityNamespace}");
             sb.AppendLine("{");
 
-            sb.AppendLine($"\t[EntityBinding(DataType = typeof({componentType.FullName}))]");
-            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}, IEntityData<{componentType.FullName}>");
+            sb.AppendLine($"\t[EntityBinding(DataType = \"{componentType.Name}\")]");
+            sb.AppendLine($"\tpublic class {entityName} : {parentEntity}");
             sb.AppendLine("\t{");
-            sb.AppendLine($"\t\tpublic new {componentType.FullName} Data => data as {componentType.FullName};");
+            sb.AppendLine($"\t\tpublic new dynamic Data => data;");
             sb.AppendLine($"\t\tpublic override string DisplayName => \"{CreateDisplayName(componentType.Name)}\";");
             sb.AppendLine();
-            sb.AppendLine($"\t\tpublic {entityName}({componentType.FullName} inData, Entity inParent)");
-            sb.AppendLine("\t\t\t: base(inData, inParent)");
+            sb.AppendLine($"\t\tpublic {entityName}(dynamic inData, Entity inParent)");
+            sb.AppendLine("\t\t\t: base((object)inData, inParent)");
             sb.AppendLine("\t\t{");
             sb.AppendLine("\t\t}");
             sb.AppendLine("\t}");
@@ -523,6 +528,8 @@ namespace LevelEditorPlugin.Extensions
 
             return sb.ToString();
         }
+
+        private static string EntityNamespace => GameProfile.IsGW1 ? "LevelEditorPlugin.Entities.GW1" : GameProfile.IsGW2 ? "LevelEditorPlugin.Entities.GW2" : "LevelEditorPlugin.Entities";
 
         private string CreateEntityName(Type type)
         {

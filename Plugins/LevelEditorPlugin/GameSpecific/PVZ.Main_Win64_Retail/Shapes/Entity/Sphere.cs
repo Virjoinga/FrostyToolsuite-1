@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SphereData))]
-	public class Sphere : BaseShape, IEntityData<FrostySdk.Ebx.SphereData>
+	[EntityBinding(DataType = "SphereData")]
+	public class Sphere : BaseShape
 	{
-		public new FrostySdk.Ebx.SphereData Data => data as FrostySdk.Ebx.SphereData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Sphere";
 
-		public Sphere(FrostySdk.Ebx.SphereData inData, Entity inParent)
-			: base(inData, inParent)
+		public Sphere(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

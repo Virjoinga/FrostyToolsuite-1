@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZStatsCategoryFilterEntityData))]
-	public class PVZStatsCategoryFilterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZStatsCategoryFilterEntityData>
+	[EntityBinding(DataType = "PVZStatsCategoryFilterEntityData")]
+	public class PVZStatsCategoryFilterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZStatsCategoryFilterEntityData Data => data as FrostySdk.Ebx.PVZStatsCategoryFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZStatsCategoryFilter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZStatsCategoryFilterEntity(FrostySdk.Ebx.PVZStatsCategoryFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZStatsCategoryFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

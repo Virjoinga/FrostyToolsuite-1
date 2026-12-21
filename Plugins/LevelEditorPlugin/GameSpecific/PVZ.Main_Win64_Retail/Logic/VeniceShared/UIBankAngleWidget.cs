@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBankAngleWidgetData))]
-	public class UIBankAngleWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBankAngleWidgetData>
+	[EntityBinding(DataType = "UIBankAngleWidgetData")]
+	public class UIBankAngleWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBankAngleWidgetData Data => data as FrostySdk.Ebx.UIBankAngleWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBankAngleWidget";
 
-		public UIBankAngleWidget(FrostySdk.Ebx.UIBankAngleWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBankAngleWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,21 +1,21 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.ZoneStreamerSubWorldRod))]
-    public class ZoneStreamerSubWorldRod : SubWorldReferenceObject, IEntityData<FrostySdk.Ebx.ZoneStreamerSubWorldRod>
+    [ExcludeGames(GW1 = true, GW2 = true)]
+    [EntityBinding(DataType = "ZoneStreamerSubWorldRod")]
+    public class ZoneStreamerSubWorldRod : SubWorldReferenceObject
     {
-        public new FrostySdk.Ebx.ZoneStreamerSubWorldRod Data => data as FrostySdk.Ebx.ZoneStreamerSubWorldRod;
+        public new dynamic Data => data;
 
-        public ZoneStreamerSubWorldRod(FrostySdk.Ebx.ZoneStreamerSubWorldRod inData, Entity inParent)
-            : base(inData, inParent)
+        public ZoneStreamerSubWorldRod(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
     }
 }
-#endif

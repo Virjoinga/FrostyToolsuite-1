@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZMineFieldActionData))]
-	public class PVZMineFieldAction : PVZCommanderActionBase, IEntityData<FrostySdk.Ebx.PVZMineFieldActionData>
+	[EntityBinding(DataType = "PVZMineFieldActionData")]
+	public class PVZMineFieldAction : PVZCommanderActionBase
 	{
-		public new FrostySdk.Ebx.PVZMineFieldActionData Data => data as FrostySdk.Ebx.PVZMineFieldActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZMineFieldAction";
 
-		public PVZMineFieldAction(FrostySdk.Ebx.PVZMineFieldActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZMineFieldAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

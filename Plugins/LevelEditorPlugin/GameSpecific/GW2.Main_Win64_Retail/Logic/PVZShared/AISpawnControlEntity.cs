@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AISpawnControlEntityData))]
-	public class AISpawnControlEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AISpawnControlEntityData>
+	[EntityBinding(DataType = "AISpawnControlEntityData")]
+	public class AISpawnControlEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AISpawnControlEntityData Data => data as FrostySdk.Ebx.AISpawnControlEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AISpawnControl";
 
-		public AISpawnControlEntity(FrostySdk.Ebx.AISpawnControlEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AISpawnControlEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

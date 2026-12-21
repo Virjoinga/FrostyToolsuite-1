@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIHudBackgroundWidgetData))]
-	public class UIHudBackgroundWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIHudBackgroundWidgetData>
+	[EntityBinding(DataType = "UIHudBackgroundWidgetData")]
+	public class UIHudBackgroundWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIHudBackgroundWidgetData Data => data as FrostySdk.Ebx.UIHudBackgroundWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIHudBackgroundWidget";
 
-		public UIHudBackgroundWidget(FrostySdk.Ebx.UIHudBackgroundWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIHudBackgroundWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

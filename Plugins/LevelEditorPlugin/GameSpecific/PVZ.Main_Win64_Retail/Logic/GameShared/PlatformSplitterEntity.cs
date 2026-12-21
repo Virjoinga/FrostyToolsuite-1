@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlatformSplitterEntityData))]
-	public class PlatformSplitterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlatformSplitterEntityData>
+	[EntityBinding(DataType = "PlatformSplitterEntityData")]
+	public class PlatformSplitterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlatformSplitterEntityData Data => data as FrostySdk.Ebx.PlatformSplitterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlatformSplitter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PlatformSplitterEntity(FrostySdk.Ebx.PlatformSplitterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlatformSplitterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

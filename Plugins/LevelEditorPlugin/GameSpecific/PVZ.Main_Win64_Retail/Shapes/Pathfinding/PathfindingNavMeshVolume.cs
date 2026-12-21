@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PathfindingNavMeshVolumeData))]
-	public class PathfindingNavMeshVolume : OBB, IEntityData<FrostySdk.Ebx.PathfindingNavMeshVolumeData>
+	[EntityBinding(DataType = "PathfindingNavMeshVolumeData")]
+	public class PathfindingNavMeshVolume : OBB
 	{
-		public new FrostySdk.Ebx.PathfindingNavMeshVolumeData Data => data as FrostySdk.Ebx.PathfindingNavMeshVolumeData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PathfindingNavMeshVolume";
 
-		public PathfindingNavMeshVolume(FrostySdk.Ebx.PathfindingNavMeshVolumeData inData, Entity inParent)
-			: base(inData, inParent)
+		public PathfindingNavMeshVolume(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

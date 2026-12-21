@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OnlinePlaylistControlEntityData))]
-	public class OnlinePlaylistControlEntity : LogicEntity, IEntityData<FrostySdk.Ebx.OnlinePlaylistControlEntityData>
+	[EntityBinding(DataType = "OnlinePlaylistControlEntityData")]
+	public class OnlinePlaylistControlEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.OnlinePlaylistControlEntityData Data => data as FrostySdk.Ebx.OnlinePlaylistControlEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "OnlinePlaylistControl";
 
-		public OnlinePlaylistControlEntity(FrostySdk.Ebx.OnlinePlaylistControlEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public OnlinePlaylistControlEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

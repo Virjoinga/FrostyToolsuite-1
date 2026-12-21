@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FogComponentData))]
-	public class FogComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.FogComponentData>
+	[EntityBinding(DataType = "FogComponentData")]
+	public class FogComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.FogComponentData Data => data as FrostySdk.Ebx.FogComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FogComponent";
 
-		public FogComponent(FrostySdk.Ebx.FogComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public FogComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

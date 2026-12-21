@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FactionEntityData))]
-	public class FactionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FactionEntityData>
+	[EntityBinding(DataType = "FactionEntityData")]
+	public class FactionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FactionEntityData Data => data as FrostySdk.Ebx.FactionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Faction";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public FactionEntity(FrostySdk.Ebx.FactionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FactionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIScoringWidgetData))]
-	public class UIScoringWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIScoringWidgetData>
+	[EntityBinding(DataType = "UIScoringWidgetData")]
+	public class UIScoringWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIScoringWidgetData Data => data as FrostySdk.Ebx.UIScoringWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIScoringWidget";
 
-		public UIScoringWidget(FrostySdk.Ebx.UIScoringWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIScoringWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

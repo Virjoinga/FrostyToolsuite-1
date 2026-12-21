@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PbrGenericBoxReflectionVolumeEntityData))]
-	public class PbrGenericBoxReflectionVolumeEntity : PbrReflectionVolumeEntity, IEntityData<FrostySdk.Ebx.PbrGenericBoxReflectionVolumeEntityData>
+	[EntityBinding(DataType = "PbrGenericBoxReflectionVolumeEntityData")]
+	public class PbrGenericBoxReflectionVolumeEntity : PbrReflectionVolumeEntity
 	{
-		public new FrostySdk.Ebx.PbrGenericBoxReflectionVolumeEntityData Data => data as FrostySdk.Ebx.PbrGenericBoxReflectionVolumeEntityData;
+		public new dynamic Data => data;
 
-		public PbrGenericBoxReflectionVolumeEntity(FrostySdk.Ebx.PbrGenericBoxReflectionVolumeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PbrGenericBoxReflectionVolumeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

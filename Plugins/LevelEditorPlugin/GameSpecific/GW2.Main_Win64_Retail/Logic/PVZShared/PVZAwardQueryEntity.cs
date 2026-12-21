@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAwardQueryEntityData))]
-	public class PVZAwardQueryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZAwardQueryEntityData>
+	[EntityBinding(DataType = "PVZAwardQueryEntityData")]
+	public class PVZAwardQueryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZAwardQueryEntityData Data => data as FrostySdk.Ebx.PVZAwardQueryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZAwardQuery";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZAwardQueryEntity(FrostySdk.Ebx.PVZAwardQueryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAwardQueryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

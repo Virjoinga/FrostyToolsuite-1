@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using FrostySdk.Ebx;
 using LevelEditorPlugin.Editors;
 using System.Numerics;
@@ -12,19 +13,19 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.SpatialReferenceObjectData))]
-    public class SpatialReferenceObject : ReferenceObject, IEntityData<FrostySdk.Ebx.SpatialReferenceObjectData>
+    [EntityBinding(DataType = "SpatialReferenceObjectData")]
+    public class SpatialReferenceObject : ReferenceObject
     {
-        public new FrostySdk.Ebx.SpatialReferenceObjectData Data => data as FrostySdk.Ebx.SpatialReferenceObjectData;
+        public new dynamic Data => data;
         protected Entity RootEntity => (entities.Count > 0) ? entities[0] : null;
 
-        public SpatialReferenceObject(FrostySdk.Ebx.SpatialReferenceObjectData inData, Entity inParent, EntityWorld inWorld)
-            : base(inData, inParent, inWorld)
+        public SpatialReferenceObject(dynamic inData, Entity inParent, EntityWorld inWorld)
+            : base((object)inData, inParent, inWorld)
         {
         }
 
-        public SpatialReferenceObject(FrostySdk.Ebx.SpatialReferenceObjectData inData, Entity inParent)
-            : base(inData, inParent)
+        public SpatialReferenceObject(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
 

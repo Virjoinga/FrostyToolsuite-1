@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICommanderAssetStatusWidgetData))]
-	public class UICommanderAssetStatusWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICommanderAssetStatusWidgetData>
+	[EntityBinding(DataType = "UICommanderAssetStatusWidgetData")]
+	public class UICommanderAssetStatusWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICommanderAssetStatusWidgetData Data => data as FrostySdk.Ebx.UICommanderAssetStatusWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICommanderAssetStatusWidget";
 
-		public UICommanderAssetStatusWidget(FrostySdk.Ebx.UICommanderAssetStatusWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICommanderAssetStatusWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

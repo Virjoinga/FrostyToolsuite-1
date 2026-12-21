@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpecialModeWeaponComponentData))]
-	public class SpecialModeWeaponComponent : GameComponent, IEntityData<FrostySdk.Ebx.SpecialModeWeaponComponentData>
+	[EntityBinding(DataType = "SpecialModeWeaponComponentData")]
+	public class SpecialModeWeaponComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SpecialModeWeaponComponentData Data => data as FrostySdk.Ebx.SpecialModeWeaponComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SpecialModeWeaponComponent";
 
-		public SpecialModeWeaponComponent(FrostySdk.Ebx.SpecialModeWeaponComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SpecialModeWeaponComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

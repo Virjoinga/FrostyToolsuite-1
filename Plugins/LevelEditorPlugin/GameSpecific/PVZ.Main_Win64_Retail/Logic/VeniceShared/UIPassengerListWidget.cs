@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPassengerListWidgetData))]
-	public class UIPassengerListWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIPassengerListWidgetData>
+	[EntityBinding(DataType = "UIPassengerListWidgetData")]
+	public class UIPassengerListWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIPassengerListWidgetData Data => data as FrostySdk.Ebx.UIPassengerListWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPassengerListWidget";
 
-		public UIPassengerListWidget(FrostySdk.Ebx.UIPassengerListWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPassengerListWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

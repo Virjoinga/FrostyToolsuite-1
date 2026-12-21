@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.InputModifierEntityData))]
-	public class InputModifierEntity : LogicEntity, IEntityData<FrostySdk.Ebx.InputModifierEntityData>
+	[EntityBinding(DataType = "InputModifierEntityData")]
+	public class InputModifierEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.InputModifierEntityData Data => data as FrostySdk.Ebx.InputModifierEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "InputModifier";
 
-		public InputModifierEntity(FrostySdk.Ebx.InputModifierEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public InputModifierEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

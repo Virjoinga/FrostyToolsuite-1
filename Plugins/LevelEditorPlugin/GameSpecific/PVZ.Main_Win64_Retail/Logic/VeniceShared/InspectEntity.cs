@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.InspectEntityData))]
-	public class InspectEntity : LogicEntity, IEntityData<FrostySdk.Ebx.InspectEntityData>
+	[EntityBinding(DataType = "InspectEntityData")]
+	public class InspectEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.InspectEntityData Data => data as FrostySdk.Ebx.InspectEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Inspect";
 
-		public InspectEntity(FrostySdk.Ebx.InspectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public InspectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

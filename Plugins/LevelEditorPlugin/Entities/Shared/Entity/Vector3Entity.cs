@@ -1,15 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
-using Vec3 = FrostySdk.Ebx.Vec3;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.Vector3EntityData))]
-	public class Vector3Entity : LogicEntity, IEntityData<FrostySdk.Ebx.Vector3EntityData>
+	[EntityBinding(DataType = "Vector3EntityData")]
+	public class Vector3Entity : LogicEntity
 	{
 		protected readonly int Property_Vector = Frosty.Hash.Fnv1.HashString("Vector");
-		public new FrostySdk.Ebx.Vector3EntityData Data => data as FrostySdk.Ebx.Vector3EntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Vector3";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get => new List<ConnectionDesc>()
@@ -25,13 +25,13 @@ namespace LevelEditorPlugin.Entities
 			};
         }
 
-		protected Property<Vec3> vectorProperty;
+		protected Property<dynamic> vectorProperty;
 
-        public Vector3Entity(FrostySdk.Ebx.Vector3EntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public Vector3Entity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
-			vectorProperty = new Property<Vec3>(this, Property_Vector);
+			vectorProperty = new Property<dynamic>(this, Property_Vector).WithEbxType("Vec3");
 		}
 
         public override void BeginSimulation()

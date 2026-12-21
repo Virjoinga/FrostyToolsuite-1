@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AutoTeamEntityData))]
-	public class AutoTeamEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AutoTeamEntityData>
+	[EntityBinding(DataType = "AutoTeamEntityData")]
+	public class AutoTeamEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AutoTeamEntityData Data => data as FrostySdk.Ebx.AutoTeamEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AutoTeam";
 
-		public AutoTeamEntity(FrostySdk.Ebx.AutoTeamEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AutoTeamEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BreakableControllerComponentData))]
-	public class BreakableControllerComponent : DestructionControllerComponent, IEntityData<FrostySdk.Ebx.BreakableControllerComponentData>
+	[EntityBinding(DataType = "BreakableControllerComponentData")]
+	public class BreakableControllerComponent : DestructionControllerComponent
 	{
-		public new FrostySdk.Ebx.BreakableControllerComponentData Data => data as FrostySdk.Ebx.BreakableControllerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BreakableControllerComponent";
 
-		public BreakableControllerComponent(FrostySdk.Ebx.BreakableControllerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BreakableControllerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

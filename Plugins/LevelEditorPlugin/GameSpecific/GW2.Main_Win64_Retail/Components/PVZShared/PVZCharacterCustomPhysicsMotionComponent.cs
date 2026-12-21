@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterCustomPhysicsMotionComponentData))]
-	public class PVZCharacterCustomPhysicsMotionComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZCharacterCustomPhysicsMotionComponentData>
+	[EntityBinding(DataType = "PVZCharacterCustomPhysicsMotionComponentData")]
+	public class PVZCharacterCustomPhysicsMotionComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZCharacterCustomPhysicsMotionComponentData Data => data as FrostySdk.Ebx.PVZCharacterCustomPhysicsMotionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterCustomPhysicsMotionComponent";
 
-		public PVZCharacterCustomPhysicsMotionComponent(FrostySdk.Ebx.PVZCharacterCustomPhysicsMotionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterCustomPhysicsMotionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

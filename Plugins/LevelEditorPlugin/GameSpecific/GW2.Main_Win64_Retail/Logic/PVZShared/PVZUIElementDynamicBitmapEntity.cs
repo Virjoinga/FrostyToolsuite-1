@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIElementDynamicBitmapEntityData))]
-	public class PVZUIElementDynamicBitmapEntity : UIElementBitmapEntity, IEntityData<FrostySdk.Ebx.PVZUIElementDynamicBitmapEntityData>
+	[EntityBinding(DataType = "PVZUIElementDynamicBitmapEntityData")]
+	public class PVZUIElementDynamicBitmapEntity : UIElementBitmapEntity
 	{
-		public new FrostySdk.Ebx.PVZUIElementDynamicBitmapEntityData Data => data as FrostySdk.Ebx.PVZUIElementDynamicBitmapEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIElementDynamicBitmap";
 
-		public PVZUIElementDynamicBitmapEntity(FrostySdk.Ebx.PVZUIElementDynamicBitmapEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIElementDynamicBitmapEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

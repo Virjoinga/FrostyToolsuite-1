@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ForceComponentData))]
-	public class ForceComponent : Component, IEntityData<FrostySdk.Ebx.ForceComponentData>
+	[EntityBinding(DataType = "ForceComponentData")]
+	public class ForceComponent : Component
 	{
-		public new FrostySdk.Ebx.ForceComponentData Data => data as FrostySdk.Ebx.ForceComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ForceComponent";
 
-		public ForceComponent(FrostySdk.Ebx.ForceComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ForceComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

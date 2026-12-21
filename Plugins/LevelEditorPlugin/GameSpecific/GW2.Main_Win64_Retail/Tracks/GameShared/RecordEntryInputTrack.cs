@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RecordEntryInputTrackData))]
-	public class RecordEntryInputTrack : RecordTrackChildren, IEntityData<FrostySdk.Ebx.RecordEntryInputTrackData>
+	[EntityBinding(DataType = "RecordEntryInputTrackData")]
+	public class RecordEntryInputTrack : RecordTrackChildren
 	{
-		public new FrostySdk.Ebx.RecordEntryInputTrackData Data => data as FrostySdk.Ebx.RecordEntryInputTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RecordEntryInputTrack";
 
-		public RecordEntryInputTrack(FrostySdk.Ebx.RecordEntryInputTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public RecordEntryInputTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

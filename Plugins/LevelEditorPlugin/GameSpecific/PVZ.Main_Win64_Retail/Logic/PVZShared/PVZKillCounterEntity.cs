@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZKillCounterEntityData))]
-	public class PVZKillCounterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZKillCounterEntityData>
+	[EntityBinding(DataType = "PVZKillCounterEntityData")]
+	public class PVZKillCounterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZKillCounterEntityData Data => data as FrostySdk.Ebx.PVZKillCounterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZKillCounter";
 
-		public PVZKillCounterEntity(FrostySdk.Ebx.PVZKillCounterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZKillCounterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

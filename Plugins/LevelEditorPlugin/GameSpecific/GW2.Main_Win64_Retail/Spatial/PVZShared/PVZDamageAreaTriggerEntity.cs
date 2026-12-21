@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZDamageAreaTriggerEntityData))]
-	public class PVZDamageAreaTriggerEntity : DamageAreaTriggerEntity, IEntityData<FrostySdk.Ebx.PVZDamageAreaTriggerEntityData>
+	[EntityBinding(DataType = "PVZDamageAreaTriggerEntityData")]
+	public class PVZDamageAreaTriggerEntity : DamageAreaTriggerEntity
 	{
-		public new FrostySdk.Ebx.PVZDamageAreaTriggerEntityData Data => data as FrostySdk.Ebx.PVZDamageAreaTriggerEntityData;
+		public new dynamic Data => data;
 
-		public PVZDamageAreaTriggerEntity(FrostySdk.Ebx.PVZDamageAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZDamageAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

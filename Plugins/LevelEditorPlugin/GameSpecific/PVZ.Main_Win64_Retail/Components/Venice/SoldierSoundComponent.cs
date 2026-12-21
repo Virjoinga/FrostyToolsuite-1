@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoldierSoundComponentData))]
-	public class SoldierSoundComponent : GameComponent, IEntityData<FrostySdk.Ebx.SoldierSoundComponentData>
+	[EntityBinding(DataType = "SoldierSoundComponentData")]
+	public class SoldierSoundComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SoldierSoundComponentData Data => data as FrostySdk.Ebx.SoldierSoundComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoldierSoundComponent";
 
-		public SoldierSoundComponent(FrostySdk.Ebx.SoldierSoundComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoldierSoundComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIKillCardBarWidgetData))]
-	public class UIKillCardBarWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIKillCardBarWidgetData>
+	[EntityBinding(DataType = "UIKillCardBarWidgetData")]
+	public class UIKillCardBarWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIKillCardBarWidgetData Data => data as FrostySdk.Ebx.UIKillCardBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIKillCardBarWidget";
 
-		public UIKillCardBarWidget(FrostySdk.Ebx.UIKillCardBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIKillCardBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

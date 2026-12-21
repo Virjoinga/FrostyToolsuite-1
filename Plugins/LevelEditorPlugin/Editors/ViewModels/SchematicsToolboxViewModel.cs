@@ -1,4 +1,6 @@
-﻿using Frosty.Core;
+﻿using FrostySdk.Managers.Entries;
+using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Controls;
 using FrostySdk.Attributes;
 using FrostySdk.Managers;
@@ -455,8 +457,8 @@ namespace LevelEditorPlugin.Editors
             foreach (Type type in m_allTypes)
             {
                 EntityBindingAttribute attr = type.GetCustomAttribute<EntityBindingAttribute>();
-                Type dataType = attr.DataType;
-                EbxClassMetaAttribute metaAttr = dataType.GetCustomAttribute<EbxClassMetaAttribute>();
+                Type dataType = EbxHelper.GetType(attr.DataType);
+                EbxClassMetaAttribute metaAttr = dataType?.GetCustomAttribute<EbxClassMetaAttribute>();
 
                 if (metaAttr != null)
                 {
@@ -490,7 +492,7 @@ namespace LevelEditorPlugin.Editors
             dataToDrag = new SchematicsDropData() { DataType = m_selectedType.Type };
             EntityBindingAttribute attr = m_selectedType.Type.GetCustomAttribute<EntityBindingAttribute>();
 
-            Entity tmpEntity = (Entity)Activator.CreateInstance(m_selectedType.Type, new object[] { Activator.CreateInstance(attr.DataType), null });
+            Entity tmpEntity = (Entity)Activator.CreateInstance(m_selectedType.Type, new object[] { EbxHelper.Create(attr.DataType), null });
             optionalVisual = new Controls.SchematicsPreviewControl(tmpEntity as ILogicEntity);
 
             return true;
@@ -498,7 +500,8 @@ namespace LevelEditorPlugin.Editors
 
         protected virtual bool IsTypeValid(Type incomingType)
         {
-            return incomingType.GetCustomAttribute<EntityBindingAttribute>() != null && incomingType.IsSubclassOf(typeof(Entity));
+            EntityBindingAttribute attr = incomingType.GetCustomAttribute<EntityBindingAttribute>();
+            return attr != null && incomingType.IsSubclassOf(typeof(Entity)) && Entity.GetEntityType(attr.DataType) == incomingType;
         }
 
         private void SelectedTypeChanged(object newType)

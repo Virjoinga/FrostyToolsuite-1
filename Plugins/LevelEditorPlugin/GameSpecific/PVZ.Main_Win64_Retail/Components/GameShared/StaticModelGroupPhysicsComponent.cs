@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StaticModelGroupPhysicsComponentData))]
-	public class StaticModelGroupPhysicsComponent : GamePhysicsComponent, IEntityData<FrostySdk.Ebx.StaticModelGroupPhysicsComponentData>
+	[EntityBinding(DataType = "StaticModelGroupPhysicsComponentData")]
+	public class StaticModelGroupPhysicsComponent : GamePhysicsComponent
 	{
-		public new FrostySdk.Ebx.StaticModelGroupPhysicsComponentData Data => data as FrostySdk.Ebx.StaticModelGroupPhysicsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StaticModelGroupPhysicsComponent";
 
-		public StaticModelGroupPhysicsComponent(FrostySdk.Ebx.StaticModelGroupPhysicsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public StaticModelGroupPhysicsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

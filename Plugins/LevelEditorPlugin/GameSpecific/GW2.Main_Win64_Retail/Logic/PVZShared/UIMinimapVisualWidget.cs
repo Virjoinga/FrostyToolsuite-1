@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIMinimapVisualWidgetData))]
-	public class UIMinimapVisualWidget : UILegacyWidgetEntity, IEntityData<FrostySdk.Ebx.UIMinimapVisualWidgetData>
+	[EntityBinding(DataType = "UIMinimapVisualWidgetData")]
+	public class UIMinimapVisualWidget : UILegacyWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIMinimapVisualWidgetData Data => data as FrostySdk.Ebx.UIMinimapVisualWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIMinimapVisualWidget";
 
-		public UIMinimapVisualWidget(FrostySdk.Ebx.UIMinimapVisualWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIMinimapVisualWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

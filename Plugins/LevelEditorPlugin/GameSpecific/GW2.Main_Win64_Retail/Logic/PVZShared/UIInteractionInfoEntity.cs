@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIInteractionInfoEntityData))]
-	public class UIInteractionInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIInteractionInfoEntityData>
+	[EntityBinding(DataType = "UIInteractionInfoEntityData")]
+	public class UIInteractionInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIInteractionInfoEntityData Data => data as FrostySdk.Ebx.UIInteractionInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIInteractionInfo";
 
-		public UIInteractionInfoEntity(FrostySdk.Ebx.UIInteractionInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIInteractionInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

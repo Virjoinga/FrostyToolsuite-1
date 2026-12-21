@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsJumpComponentData))]
-	public class ModsJumpComponent : ModsComponent, IEntityData<FrostySdk.Ebx.ModsJumpComponentData>
+	[EntityBinding(DataType = "ModsJumpComponentData")]
+	public class ModsJumpComponent : ModsComponent
 	{
-		public new FrostySdk.Ebx.ModsJumpComponentData Data => data as FrostySdk.Ebx.ModsJumpComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsJumpComponent";
 
-		public ModsJumpComponent(FrostySdk.Ebx.ModsJumpComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsJumpComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,12 +1,13 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ReportInstallationProgressEntityData))]
-	public class ReportInstallationProgressEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ReportInstallationProgressEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "ReportInstallationProgressEntityData")]
+	public class ReportInstallationProgressEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ReportInstallationProgressEntityData Data => data as FrostySdk.Ebx.ReportInstallationProgressEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ReportInstallationProgress";
 		public override IEnumerable<ConnectionDesc> Properties
 		{
@@ -16,11 +17,9 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		public ReportInstallationProgressEntity(FrostySdk.Ebx.ReportInstallationProgressEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ReportInstallationProgressEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

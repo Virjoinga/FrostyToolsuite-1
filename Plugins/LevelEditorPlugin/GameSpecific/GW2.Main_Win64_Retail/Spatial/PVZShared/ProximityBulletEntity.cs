@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ProximityBulletEntityData))]
-	public class ProximityBulletEntity : BulletEntity, IEntityData<FrostySdk.Ebx.ProximityBulletEntityData>
+	[EntityBinding(DataType = "ProximityBulletEntityData")]
+	public class ProximityBulletEntity : BulletEntity
 	{
-		public new FrostySdk.Ebx.ProximityBulletEntityData Data => data as FrostySdk.Ebx.ProximityBulletEntityData;
+		public new dynamic Data => data;
 
-		public ProximityBulletEntity(FrostySdk.Ebx.ProximityBulletEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ProximityBulletEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventSwitchEntityData))]
-	public class EventSwitchEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventSwitchEntityData>
+	[EntityBinding(DataType = "EventSwitchEntityData")]
+	public class EventSwitchEntity : LogicEntity
 	{
         protected readonly int Event_In = Frosty.Hash.Fnv1.HashString("In");
         protected readonly int Event_Reset = Frosty.Hash.Fnv1.HashString("Reset");
 
-        public new FrostySdk.Ebx.EventSwitchEntityData Data => data as FrostySdk.Ebx.EventSwitchEntityData;
+        public new dynamic Data => data;
 		public override string DisplayName => "EventSwitch";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
             get
@@ -34,8 +35,8 @@ namespace LevelEditorPlugin.Entities
         protected List<Event<OutputEvent>> outEvents = new List<Event<OutputEvent>>();
         protected int eventIndex;
 
-        public EventSwitchEntity(FrostySdk.Ebx.EventSwitchEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public EventSwitchEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
             inEvent = new Event<InputEvent>(this, Event_In);

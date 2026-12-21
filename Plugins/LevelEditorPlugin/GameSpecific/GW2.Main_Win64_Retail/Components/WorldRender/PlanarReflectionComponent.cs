@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlanarReflectionComponentData))]
-	public class PlanarReflectionComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.PlanarReflectionComponentData>
+	[EntityBinding(DataType = "PlanarReflectionComponentData")]
+	public class PlanarReflectionComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.PlanarReflectionComponentData Data => data as FrostySdk.Ebx.PlanarReflectionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlanarReflectionComponent";
 
-		public PlanarReflectionComponent(FrostySdk.Ebx.PlanarReflectionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlanarReflectionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

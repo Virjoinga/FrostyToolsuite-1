@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIOptionsKeybindingsWidgetData))]
-	public class UIOptionsKeybindingsWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIOptionsKeybindingsWidgetData>
+	[EntityBinding(DataType = "UIOptionsKeybindingsWidgetData")]
+	public class UIOptionsKeybindingsWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIOptionsKeybindingsWidgetData Data => data as FrostySdk.Ebx.UIOptionsKeybindingsWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIOptionsKeybindingsWidget";
 
-		public UIOptionsKeybindingsWidget(FrostySdk.Ebx.UIOptionsKeybindingsWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIOptionsKeybindingsWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VehicleSpawnStateEntityData))]
-	public class VehicleSpawnStateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VehicleSpawnStateEntityData>
+	[EntityBinding(DataType = "VehicleSpawnStateEntityData")]
+	public class VehicleSpawnStateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VehicleSpawnStateEntityData Data => data as FrostySdk.Ebx.VehicleSpawnStateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VehicleSpawnState";
 
-		public VehicleSpawnStateEntity(FrostySdk.Ebx.VehicleSpawnStateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VehicleSpawnStateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BlueprintBundleEntityData))]
-	public class BlueprintBundleEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BlueprintBundleEntityData>
+	[EntityBinding(DataType = "BlueprintBundleEntityData")]
+	public class BlueprintBundleEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BlueprintBundleEntityData Data => data as FrostySdk.Ebx.BlueprintBundleEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BlueprintBundle";
 
-		public BlueprintBundleEntity(FrostySdk.Ebx.BlueprintBundleEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BlueprintBundleEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

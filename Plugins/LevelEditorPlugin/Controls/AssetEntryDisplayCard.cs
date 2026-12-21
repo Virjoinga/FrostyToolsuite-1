@@ -1,4 +1,5 @@
-﻿using Frosty.Controls;
+﻿using FrostySdk.Managers.Entries;
+using Frosty.Controls;
 using Frosty.Core;
 using Frosty.Core.Bookmarks;
 using FrostySdk.Managers;

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OBBData))]
-	public class OBB : BaseShape, IEntityData<FrostySdk.Ebx.OBBData>
+	[EntityBinding(DataType = "OBBData")]
+	public class OBB : BaseShape
 	{
-		public new FrostySdk.Ebx.OBBData Data => data as FrostySdk.Ebx.OBBData;
+		public new dynamic Data => data;
 		public override string DisplayName => "OBB";
 
-		public OBB(FrostySdk.Ebx.OBBData inData, Entity inParent)
-			: base(inData, inParent)
+		public OBB(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

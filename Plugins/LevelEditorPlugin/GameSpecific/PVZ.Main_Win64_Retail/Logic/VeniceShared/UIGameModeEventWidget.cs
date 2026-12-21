@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIGameModeEventWidgetData))]
-	public class UIGameModeEventWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIGameModeEventWidgetData>
+	[EntityBinding(DataType = "UIGameModeEventWidgetData")]
+	public class UIGameModeEventWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIGameModeEventWidgetData Data => data as FrostySdk.Ebx.UIGameModeEventWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIGameModeEventWidget";
 
-		public UIGameModeEventWidget(FrostySdk.Ebx.UIGameModeEventWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIGameModeEventWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

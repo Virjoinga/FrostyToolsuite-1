@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VoiceOverConversationEntityData))]
-	public class VoiceOverConversationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VoiceOverConversationEntityData>
+	[EntityBinding(DataType = "VoiceOverConversationEntityData")]
+	public class VoiceOverConversationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VoiceOverConversationEntityData Data => data as FrostySdk.Ebx.VoiceOverConversationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VoiceOverConversation";
 
-		public VoiceOverConversationEntity(FrostySdk.Ebx.VoiceOverConversationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public VoiceOverConversationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

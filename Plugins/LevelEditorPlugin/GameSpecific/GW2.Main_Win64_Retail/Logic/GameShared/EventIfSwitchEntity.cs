@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventIfSwitchEntityData))]
-	public class EventIfSwitchEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventIfSwitchEntityData>
+	[EntityBinding(DataType = "EventIfSwitchEntityData")]
+	public class EventIfSwitchEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.EventIfSwitchEntityData Data => data as FrostySdk.Ebx.EventIfSwitchEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventIfSwitch";
 
-		public EventIfSwitchEntity(FrostySdk.Ebx.EventIfSwitchEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EventIfSwitchEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

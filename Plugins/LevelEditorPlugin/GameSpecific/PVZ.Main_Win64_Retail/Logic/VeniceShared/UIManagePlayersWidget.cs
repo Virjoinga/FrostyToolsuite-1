@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIManagePlayersWidgetData))]
-	public class UIManagePlayersWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIManagePlayersWidgetData>
+	[EntityBinding(DataType = "UIManagePlayersWidgetData")]
+	public class UIManagePlayersWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIManagePlayersWidgetData Data => data as FrostySdk.Ebx.UIManagePlayersWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIManagePlayersWidget";
 
-		public UIManagePlayersWidget(FrostySdk.Ebx.UIManagePlayersWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIManagePlayersWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

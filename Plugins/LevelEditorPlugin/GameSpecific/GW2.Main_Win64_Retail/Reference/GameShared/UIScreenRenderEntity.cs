@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIScreenRenderEntityData))]
-	public class UIScreenRenderEntity : LogicReferenceObject, IEntityData<FrostySdk.Ebx.UIScreenRenderEntityData>
+	[EntityBinding(DataType = "UIScreenRenderEntityData")]
+	public class UIScreenRenderEntity : LogicReferenceObject
 	{
-		public new FrostySdk.Ebx.UIScreenRenderEntityData Data => data as FrostySdk.Ebx.UIScreenRenderEntityData;
+		public new dynamic Data => data;
 
-		public UIScreenRenderEntity(FrostySdk.Ebx.UIScreenRenderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIScreenRenderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

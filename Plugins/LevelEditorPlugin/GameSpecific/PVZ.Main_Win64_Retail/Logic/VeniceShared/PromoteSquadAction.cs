@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PromoteSquadActionData))]
-	public class PromoteSquadAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.PromoteSquadActionData>
+	[EntityBinding(DataType = "PromoteSquadActionData")]
+	public class PromoteSquadAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.PromoteSquadActionData Data => data as FrostySdk.Ebx.PromoteSquadActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PromoteSquadAction";
 
-		public PromoteSquadAction(FrostySdk.Ebx.PromoteSquadActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public PromoteSquadAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerGateEntityData))]
-	public class PlayerGateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayerGateEntityData>
+	[EntityBinding(DataType = "PlayerGateEntityData")]
+	public class PlayerGateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayerGateEntityData Data => data as FrostySdk.Ebx.PlayerGateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayerGate";
 
-		public PlayerGateEntity(FrostySdk.Ebx.PlayerGateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerGateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

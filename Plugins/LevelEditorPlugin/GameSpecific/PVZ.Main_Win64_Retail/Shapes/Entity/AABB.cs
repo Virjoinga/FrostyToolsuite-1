@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AABBData))]
-	public class AABB : BaseShape, IEntityData<FrostySdk.Ebx.AABBData>
+	[EntityBinding(DataType = "AABBData")]
+	public class AABB : BaseShape
 	{
-		public new FrostySdk.Ebx.AABBData Data => data as FrostySdk.Ebx.AABBData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AABB";
 
-		public AABB(FrostySdk.Ebx.AABBData inData, Entity inParent)
-			: base(inData, inParent)
+		public AABB(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

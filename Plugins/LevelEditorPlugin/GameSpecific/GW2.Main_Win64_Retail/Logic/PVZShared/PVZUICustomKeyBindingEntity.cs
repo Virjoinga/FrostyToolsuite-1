@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUICustomKeyBindingEntityData))]
-	public class PVZUICustomKeyBindingEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZUICustomKeyBindingEntityData>
+	[EntityBinding(DataType = "PVZUICustomKeyBindingEntityData")]
+	public class PVZUICustomKeyBindingEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZUICustomKeyBindingEntityData Data => data as FrostySdk.Ebx.PVZUICustomKeyBindingEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUICustomKeyBinding";
 
-		public PVZUICustomKeyBindingEntity(FrostySdk.Ebx.PVZUICustomKeyBindingEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUICustomKeyBindingEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

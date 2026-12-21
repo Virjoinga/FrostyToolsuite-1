@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISpectatorWidgetData))]
-	public class UISpectatorWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISpectatorWidgetData>
+	[EntityBinding(DataType = "UISpectatorWidgetData")]
+	public class UISpectatorWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISpectatorWidgetData Data => data as FrostySdk.Ebx.UISpectatorWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISpectatorWidget";
 
-		public UISpectatorWidget(FrostySdk.Ebx.UISpectatorWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISpectatorWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

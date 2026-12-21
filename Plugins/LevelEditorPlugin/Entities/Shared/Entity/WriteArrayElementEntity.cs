@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WriteArrayElementEntityData))]
-	public class WriteArrayElementEntity : WriteVariableBaseEntity, IEntityData<FrostySdk.Ebx.WriteArrayElementEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "WriteArrayElementEntityData")]
+	public class WriteArrayElementEntity : WriteVariableBaseEntity
 	{
-		public new FrostySdk.Ebx.WriteArrayElementEntityData Data => data as FrostySdk.Ebx.WriteArrayElementEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WriteArrayElement";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public WriteArrayElementEntity(FrostySdk.Ebx.WriteArrayElementEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WriteArrayElementEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

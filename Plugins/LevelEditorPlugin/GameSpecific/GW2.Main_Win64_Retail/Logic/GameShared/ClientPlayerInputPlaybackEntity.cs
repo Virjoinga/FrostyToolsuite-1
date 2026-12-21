@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientPlayerInputPlaybackEntityData))]
-	public class ClientPlayerInputPlaybackEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientPlayerInputPlaybackEntityData>
+	[EntityBinding(DataType = "ClientPlayerInputPlaybackEntityData")]
+	public class ClientPlayerInputPlaybackEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientPlayerInputPlaybackEntityData Data => data as FrostySdk.Ebx.ClientPlayerInputPlaybackEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientPlayerInputPlayback";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ClientPlayerInputPlaybackEntity(FrostySdk.Ebx.ClientPlayerInputPlaybackEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientPlayerInputPlaybackEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

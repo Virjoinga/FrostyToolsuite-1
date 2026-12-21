@@ -1,42 +1,43 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VectorMathOpEntityData))]
-	public class VectorMathOpEntity : LogicEntity, IEntityData<FrostySdk.Ebx.VectorMathOpEntityData>
+	[EntityBinding(DataType = "VectorMathOpEntityData")]
+	public class VectorMathOpEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.VectorMathOpEntityData Data => data as FrostySdk.Ebx.VectorMathOpEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VectorMathOp";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get
 			{
 				List<ConnectionDesc> outProperties = new List<ConnectionDesc>();
-				switch (Data.MathOperator)
+				switch (EbxHelper.EnumName(Data.MathOperator))
                 {
-					case FrostySdk.Ebx.VectorMathOp.VectorMathOp_Add:
-					case FrostySdk.Ebx.VectorMathOp.VectorMathOp_Subtract:
-					case FrostySdk.Ebx.VectorMathOp.VectorMathOp_Cross:
-						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, typeof(FrostySdk.Ebx.Vec3)));
-						outProperties.Add(new ConnectionDesc($"In2_Vec3", Direction.In, typeof(FrostySdk.Ebx.Vec3)));
-						outProperties.Add(new ConnectionDesc($"Out_Vec3", Direction.Out, typeof(FrostySdk.Ebx.Vec3)));
+					case "VectorMathOp_Add":
+					case "VectorMathOp_Subtract":
+					case "VectorMathOp_Cross":
+						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, EbxHelper.GetType("Vec3")));
+						outProperties.Add(new ConnectionDesc($"In2_Vec3", Direction.In, EbxHelper.GetType("Vec3")));
+						outProperties.Add(new ConnectionDesc($"Out_Vec3", Direction.Out, EbxHelper.GetType("Vec3")));
 						break;
-					case FrostySdk.Ebx.VectorMathOp.VectorMathOp_MultiplyByFloat:
-					case FrostySdk.Ebx.VectorMathOp.VectorMathOp_DivideByFloat:
-						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, typeof(FrostySdk.Ebx.Vec3)));
+					case "VectorMathOp_MultiplyByFloat":
+					case "VectorMathOp_DivideByFloat":
+						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, EbxHelper.GetType("Vec3")));
 						outProperties.Add(new ConnectionDesc($"In2_Float", Direction.In, typeof(float)));
-						outProperties.Add(new ConnectionDesc($"Out_Vec3", Direction.Out, typeof(FrostySdk.Ebx.Vec3)));
+						outProperties.Add(new ConnectionDesc($"Out_Vec3", Direction.Out, EbxHelper.GetType("Vec3")));
 						break;
-					case FrostySdk.Ebx.VectorMathOp.VectorMathOp_Dot:
-						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, typeof(FrostySdk.Ebx.Vec3)));
-						outProperties.Add(new ConnectionDesc($"In2_Vec3", Direction.In, typeof(FrostySdk.Ebx.Vec3)));
+					case "VectorMathOp_Dot":
+						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, EbxHelper.GetType("Vec3")));
+						outProperties.Add(new ConnectionDesc($"In2_Vec3", Direction.In, EbxHelper.GetType("Vec3")));
 						outProperties.Add(new ConnectionDesc($"Out_Float", Direction.Out, typeof(float)));
 						break;
-					case FrostySdk.Ebx.VectorMathOp.VectorMathOp_Length:
-						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, typeof(FrostySdk.Ebx.Vec3)));
+					case "VectorMathOp_Length":
+						outProperties.Add(new ConnectionDesc($"In1_Vec3", Direction.In, EbxHelper.GetType("Vec3")));
 						outProperties.Add(new ConnectionDesc($"Length_Float", Direction.Out, typeof(float)));
-						outProperties.Add(new ConnectionDesc($"Normal_Vec3", Direction.Out, typeof(FrostySdk.Ebx.Vec3)));
+						outProperties.Add(new ConnectionDesc($"Normal_Vec3", Direction.Out, EbxHelper.GetType("Vec3")));
 						break;
 				}
 				return outProperties;
@@ -50,8 +51,8 @@ namespace LevelEditorPlugin.Entities
 			};
         }
 
-        public VectorMathOpEntity(FrostySdk.Ebx.VectorMathOpEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public VectorMathOpEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

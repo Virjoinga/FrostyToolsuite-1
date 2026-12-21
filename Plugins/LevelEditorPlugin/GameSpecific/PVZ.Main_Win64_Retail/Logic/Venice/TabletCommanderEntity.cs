@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TabletCommanderEntityData))]
-	public class TabletCommanderEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TabletCommanderEntityData>
+	[EntityBinding(DataType = "TabletCommanderEntityData")]
+	public class TabletCommanderEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TabletCommanderEntityData Data => data as FrostySdk.Ebx.TabletCommanderEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TabletCommander";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public TabletCommanderEntity(FrostySdk.Ebx.TabletCommanderEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TabletCommanderEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

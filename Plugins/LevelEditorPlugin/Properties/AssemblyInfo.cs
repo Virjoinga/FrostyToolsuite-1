@@ -59,9 +59,6 @@ using LevelEditorPlugin;
 #if SWBF2
 [assembly: PluginValidForProfile((int)ProfileVersion.StarWarsBattlefrontII)]
 #endif
-#if GW2
 [assembly: PluginValidForProfile((int)ProfileVersion.PlantsVsZombiesGardenWarfare2)]
-#endif
-#if GW1
 [assembly: PluginValidForProfile((int)ProfileVersion.PlantsVsZombiesGardenWarfare)]
-#endif
+[assembly: PluginValidForProfile((int)ProfileVersion.PlantsVsZombiesBattleforNeighborville)]

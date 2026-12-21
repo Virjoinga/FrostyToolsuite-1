@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ProceduralSkyComponentData))]
-	public class ProceduralSkyComponent : GameComponent, IEntityData<FrostySdk.Ebx.ProceduralSkyComponentData>
+	[EntityBinding(DataType = "ProceduralSkyComponentData")]
+	public class ProceduralSkyComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.ProceduralSkyComponentData Data => data as FrostySdk.Ebx.ProceduralSkyComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ProceduralSkyComponent";
 
-		public ProceduralSkyComponent(FrostySdk.Ebx.ProceduralSkyComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ProceduralSkyComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

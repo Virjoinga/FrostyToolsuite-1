@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayVFXEntityData))]
-	public class PlayVFXEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayVFXEntityData>
+	[EntityBinding(DataType = "PlayVFXEntityData")]
+	public class PlayVFXEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayVFXEntityData Data => data as FrostySdk.Ebx.PlayVFXEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayVFX";
 
-		public PlayVFXEntity(FrostySdk.Ebx.PlayVFXEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayVFXEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RadioComponentData))]
-	public class RadioComponent : GameComponent, IEntityData<FrostySdk.Ebx.RadioComponentData>
+	[EntityBinding(DataType = "RadioComponentData")]
+	public class RadioComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.RadioComponentData Data => data as FrostySdk.Ebx.RadioComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RadioComponent";
 
-		public RadioComponent(FrostySdk.Ebx.RadioComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public RadioComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

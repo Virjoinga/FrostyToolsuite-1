@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StanceFilterComponentData))]
-	public class StanceFilterComponent : GameComponent, IEntityData<FrostySdk.Ebx.StanceFilterComponentData>
+	[EntityBinding(DataType = "StanceFilterComponentData")]
+	public class StanceFilterComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.StanceFilterComponentData Data => data as FrostySdk.Ebx.StanceFilterComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StanceFilterComponent";
 
-		public StanceFilterComponent(FrostySdk.Ebx.StanceFilterComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public StanceFilterComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    public class GenericAsset<T> : Asset, IAssetData<T> where T : FrostySdk.Ebx.Asset
+    public class GenericAsset : Asset
     {
-        public T Data => data as T;
+        public dynamic Data => data;
 
-        public GenericAsset(Guid fileGuid, T inData)
-            : base(fileGuid, inData)
+        public GenericAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }

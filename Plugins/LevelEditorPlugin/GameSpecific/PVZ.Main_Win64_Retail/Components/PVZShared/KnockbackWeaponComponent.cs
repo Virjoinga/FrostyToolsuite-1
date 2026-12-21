@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.KnockbackWeaponComponentData))]
-	public class KnockbackWeaponComponent : GameComponent, IEntityData<FrostySdk.Ebx.KnockbackWeaponComponentData>
+	[EntityBinding(DataType = "KnockbackWeaponComponentData")]
+	public class KnockbackWeaponComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.KnockbackWeaponComponentData Data => data as FrostySdk.Ebx.KnockbackWeaponComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "KnockbackWeaponComponent";
 
-		public KnockbackWeaponComponent(FrostySdk.Ebx.KnockbackWeaponComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public KnockbackWeaponComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIWeaponCompareWidgetData))]
-	public class UIWeaponCompareWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIWeaponCompareWidgetData>
+	[EntityBinding(DataType = "UIWeaponCompareWidgetData")]
+	public class UIWeaponCompareWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIWeaponCompareWidgetData Data => data as FrostySdk.Ebx.UIWeaponCompareWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIWeaponCompareWidget";
 
-		public UIWeaponCompareWidget(FrostySdk.Ebx.UIWeaponCompareWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIWeaponCompareWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

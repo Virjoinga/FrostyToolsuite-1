@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventOrderGateEntityData))]
-	public class EventOrderGateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventOrderGateEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "EventOrderGateEntityData")]
+	public class EventOrderGateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.EventOrderGateEntityData Data => data as FrostySdk.Ebx.EventOrderGateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventOrderGate";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public EventOrderGateEntity(FrostySdk.Ebx.EventOrderGateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EventOrderGateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

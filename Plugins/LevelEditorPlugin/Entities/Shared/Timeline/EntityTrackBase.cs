@@ -1,3 +1,4 @@
+using LevelEditorPlugin.Library;
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,12 +8,12 @@ using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EntityTrackBaseData))]
-	public class EntityTrackBase : TimelineTrack, IEntityData<FrostySdk.Ebx.EntityTrackBaseData>, ITimelineCustomTrackName, ITimelineEntityProviderTrack, ISchematicsType
+	[EntityBinding(DataType = "EntityTrackBaseData")]
+	public class EntityTrackBase : TimelineTrack, ITimelineCustomTrackName, ITimelineEntityProviderTrack, ISchematicsType
 	{
 		protected readonly int Link_EntityLink = Frosty.Hash.Fnv1.HashString("EntityLink");
 
-		public new FrostySdk.Ebx.EntityTrackBaseData Data => data as FrostySdk.Ebx.EntityTrackBaseData;
+		public new dynamic Data => data;
 		public Entity Entity => entityLink.Value;
 		string ITimelineCustomTrackName.DisplayName => trackName;
 		public override string Icon => "Images/Tracks/EntityTrack.png";
@@ -53,12 +54,12 @@ namespace LevelEditorPlugin.Entities
 
 		protected Link<Entity> entityLink;
 
-		public EntityTrackBase(FrostySdk.Ebx.EntityTrackBaseData inData, Entity inParent)
-			: base(inData, inParent)
+		public EntityTrackBase(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			foreach (PointerRef objPointer in Data.Children)
 			{
-				GameObjectData objectData = objPointer.GetObjectAs<FrostySdk.Ebx.GameObjectData>();
+				dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(objPointer, "GameObjectData");
 				Entity track = CreateEntity(objectData);
 
 				if (track != null)
@@ -80,7 +81,7 @@ namespace LevelEditorPlugin.Entities
 				trackName = (entity is ITimelineCustomTrackName) ? (entity as ITimelineCustomTrackName).DisplayName : entity.DisplayName;
 			}
 
-			//var validLink = layerEntity.Blueprint.Data.LinkConnections.Where(l => l.Source.GetObjectAs<FrostySdk.Ebx.GameObjectData>() == Data).FirstOrDefault();
+			//var validLink = layerEntity.Blueprint.Data.LinkConnections.Where(l => LevelEditorPlugin.Editors.Utils.GetObjectAs(l.Source, "GameObjectData") == Data).FirstOrDefault();
 			//if (validLink != null)
 			//{
 			//	trackName = validLink.Target.GetInstanceGuid().ToString();

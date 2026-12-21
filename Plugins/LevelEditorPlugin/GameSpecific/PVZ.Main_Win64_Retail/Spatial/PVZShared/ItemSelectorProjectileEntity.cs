@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ItemSelectorProjectileEntityData))]
-	public class ItemSelectorProjectileEntity : ExplosionPackEntity, IEntityData<FrostySdk.Ebx.ItemSelectorProjectileEntityData>
+	[EntityBinding(DataType = "ItemSelectorProjectileEntityData")]
+	public class ItemSelectorProjectileEntity : ExplosionPackEntity
 	{
-		public new FrostySdk.Ebx.ItemSelectorProjectileEntityData Data => data as FrostySdk.Ebx.ItemSelectorProjectileEntityData;
+		public new dynamic Data => data;
 
-		public ItemSelectorProjectileEntity(FrostySdk.Ebx.ItemSelectorProjectileEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ItemSelectorProjectileEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

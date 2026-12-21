@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITextEntryListWidgetData))]
-	public class UITextEntryListWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UITextEntryListWidgetData>
+	[EntityBinding(DataType = "UITextEntryListWidgetData")]
+	public class UITextEntryListWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UITextEntryListWidgetData Data => data as FrostySdk.Ebx.UITextEntryListWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITextEntryListWidget";
 
-		public UITextEntryListWidget(FrostySdk.Ebx.UITextEntryListWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITextEntryListWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

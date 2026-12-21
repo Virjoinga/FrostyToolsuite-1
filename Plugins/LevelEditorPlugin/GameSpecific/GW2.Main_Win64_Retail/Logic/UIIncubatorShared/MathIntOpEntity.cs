@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MathIntOpEntityData))]
-	public class MathIntOpEntity : LogicEntity, IEntityData<FrostySdk.Ebx.MathIntOpEntityData>
+	[EntityBinding(DataType = "MathIntOpEntityData")]
+	public class MathIntOpEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.MathIntOpEntityData Data => data as FrostySdk.Ebx.MathIntOpEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MathIntOp";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public MathIntOpEntity(FrostySdk.Ebx.MathIntOpEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MathIntOpEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsCloakComponentData))]
-	public class ModsCloakComponent : ModsComponent, IEntityData<FrostySdk.Ebx.ModsCloakComponentData>
+	[EntityBinding(DataType = "ModsCloakComponentData")]
+	public class ModsCloakComponent : ModsComponent
 	{
-		public new FrostySdk.Ebx.ModsCloakComponentData Data => data as FrostySdk.Ebx.ModsCloakComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsCloakComponent";
 
-		public ModsCloakComponent(FrostySdk.Ebx.ModsCloakComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsCloakComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

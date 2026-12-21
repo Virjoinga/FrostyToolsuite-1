@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CoverPeekEntityData))]
-	public class CoverPeekEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CoverPeekEntityData>
+	[EntityBinding(DataType = "CoverPeekEntityData")]
+	public class CoverPeekEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CoverPeekEntityData Data => data as FrostySdk.Ebx.CoverPeekEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CoverPeek";
 
-		public CoverPeekEntity(FrostySdk.Ebx.CoverPeekEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CoverPeekEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

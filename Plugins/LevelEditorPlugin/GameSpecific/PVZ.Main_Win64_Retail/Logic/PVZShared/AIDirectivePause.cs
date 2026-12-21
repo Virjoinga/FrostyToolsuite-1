@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIDirectivePauseData))]
-	public class AIDirectivePause : AIDirective, IEntityData<FrostySdk.Ebx.AIDirectivePauseData>
+	[EntityBinding(DataType = "AIDirectivePauseData")]
+	public class AIDirectivePause : AIDirective
 	{
-		public new FrostySdk.Ebx.AIDirectivePauseData Data => data as FrostySdk.Ebx.AIDirectivePauseData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIDirectivePause";
 
-		public AIDirectivePause(FrostySdk.Ebx.AIDirectivePauseData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIDirectivePause(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

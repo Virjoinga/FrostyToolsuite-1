@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BeamAnchorComponentData))]
-	public class BeamAnchorComponent : GameComponent, IEntityData<FrostySdk.Ebx.BeamAnchorComponentData>
+	[EntityBinding(DataType = "BeamAnchorComponentData")]
+	public class BeamAnchorComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.BeamAnchorComponentData Data => data as FrostySdk.Ebx.BeamAnchorComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BeamAnchorComponent";
 
-		public BeamAnchorComponent(FrostySdk.Ebx.BeamAnchorComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BeamAnchorComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

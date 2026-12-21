@@ -1,20 +1,21 @@
+using LevelEditorPlugin.Library;
 using System.Numerics;
 using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ScaleTransformLayerData))]
-	public class ScaleTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.ScaleTransformLayerData>
+	[EntityBinding(DataType = "ScaleTransformLayerData")]
+	public class ScaleTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.ScaleTransformLayerData Data => data as FrostySdk.Ebx.ScaleTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Scale Layer";
 
 		protected FloatTrack scaleX;
 		protected FloatTrack scaleY;
 		protected FloatTrack scaleZ;
 
-		public ScaleTransformLayer(FrostySdk.Ebx.ScaleTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public ScaleTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			AddTrack(Data.ScaleX, out scaleX);
 			AddTrack(Data.ScaleY, out scaleY);

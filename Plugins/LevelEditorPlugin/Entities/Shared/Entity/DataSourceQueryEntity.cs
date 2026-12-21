@@ -1,3 +1,4 @@
+using LevelEditorPlugin.Library;
 using LevelEditorPlugin.Managers;
 using System;
 using System.Collections;
@@ -6,18 +7,18 @@ using System.Linq;
 using System.Reflection;
 using LevelEditorPlugin.Assets;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DataSourceQueryEntityData))]
-	public class DataSourceQueryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DataSourceQueryEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "DataSourceQueryEntityData")]
+	public class DataSourceQueryEntity : LogicEntity
 	{
 		protected readonly int Property_InData = Frosty.Hash.Fnv1.HashString("InData");
 		protected readonly int Property_ArrayIndex = Frosty.Hash.Fnv1.HashString("ArrayIndex");
 
-		public new FrostySdk.Ebx.DataSourceQueryEntityData Data => data as FrostySdk.Ebx.DataSourceQueryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DataSourceQuery";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
 			get => new List<ConnectionDesc>()
@@ -32,8 +33,8 @@ namespace LevelEditorPlugin.Entities
 		protected List<IProperty> outProperties = new List<IProperty>();
 		protected List<Assets.Asset> loadedAssets = new List<Assets.Asset>();
 
-        public DataSourceQueryEntity(FrostySdk.Ebx.DataSourceQueryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public DataSourceQueryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			inDataProperty = new Property<object>(this, Property_InData);
@@ -105,5 +106,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-
-#endif

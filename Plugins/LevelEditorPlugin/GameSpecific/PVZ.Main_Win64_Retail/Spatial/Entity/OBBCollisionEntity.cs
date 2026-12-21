@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OBBCollisionEntityData))]
-	public class OBBCollisionEntity : GameComponentEntity, IEntityData<FrostySdk.Ebx.OBBCollisionEntityData>
+	[EntityBinding(DataType = "OBBCollisionEntityData")]
+	public class OBBCollisionEntity : GameComponentEntity
 	{
-		public new FrostySdk.Ebx.OBBCollisionEntityData Data => data as FrostySdk.Ebx.OBBCollisionEntityData;
+		public new dynamic Data => data;
 
-		public OBBCollisionEntity(FrostySdk.Ebx.OBBCollisionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public OBBCollisionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

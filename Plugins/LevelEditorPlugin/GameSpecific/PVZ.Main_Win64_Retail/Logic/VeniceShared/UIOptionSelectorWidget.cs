@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIOptionSelectorWidgetData))]
-	public class UIOptionSelectorWidget : UIPageChildWidget, IEntityData<FrostySdk.Ebx.UIOptionSelectorWidgetData>
+	[EntityBinding(DataType = "UIOptionSelectorWidgetData")]
+	public class UIOptionSelectorWidget : UIPageChildWidget
 	{
-		public new FrostySdk.Ebx.UIOptionSelectorWidgetData Data => data as FrostySdk.Ebx.UIOptionSelectorWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIOptionSelectorWidget";
 
-		public UIOptionSelectorWidget(FrostySdk.Ebx.UIOptionSelectorWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIOptionSelectorWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

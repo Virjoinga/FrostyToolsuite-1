@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BoxReflectionVolumeComponentData))]
-	public class BoxReflectionVolumeComponent : ReflectionVolumeComponent, IEntityData<FrostySdk.Ebx.BoxReflectionVolumeComponentData>
+	[EntityBinding(DataType = "BoxReflectionVolumeComponentData")]
+	public class BoxReflectionVolumeComponent : ReflectionVolumeComponent
 	{
-		public new FrostySdk.Ebx.BoxReflectionVolumeComponentData Data => data as FrostySdk.Ebx.BoxReflectionVolumeComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BoxReflectionVolumeComponent";
 
-		public BoxReflectionVolumeComponent(FrostySdk.Ebx.BoxReflectionVolumeComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BoxReflectionVolumeComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

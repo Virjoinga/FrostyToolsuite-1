@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZDifficultyInfoEntityData))]
-	public class PVZDifficultyInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZDifficultyInfoEntityData>
+	[EntityBinding(DataType = "PVZDifficultyInfoEntityData")]
+	public class PVZDifficultyInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZDifficultyInfoEntityData Data => data as FrostySdk.Ebx.PVZDifficultyInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZDifficultyInfo";
 
-		public PVZDifficultyInfoEntity(FrostySdk.Ebx.PVZDifficultyInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZDifficultyInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

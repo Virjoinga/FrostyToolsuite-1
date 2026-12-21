@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerTransformEntityData))]
-	public class PlayerTransformEntity : GameComponentEntity, IEntityData<FrostySdk.Ebx.PlayerTransformEntityData>
+	[EntityBinding(DataType = "PlayerTransformEntityData")]
+	public class PlayerTransformEntity : GameComponentEntity
 	{
-		public new FrostySdk.Ebx.PlayerTransformEntityData Data => data as FrostySdk.Ebx.PlayerTransformEntityData;
+		public new dynamic Data => data;
 
-		public PlayerTransformEntity(FrostySdk.Ebx.PlayerTransformEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerTransformEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,13 +7,13 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.NetworkRegistryAsset))]
-    public class NetworkRegistryAsset : Asset, IAssetData<FrostySdk.Ebx.NetworkRegistryAsset>
+    [AssetBinding(DataType = "NetworkRegistryAsset")]
+    public class NetworkRegistryAsset : Asset
     {
-        public FrostySdk.Ebx.NetworkRegistryAsset Data => data as FrostySdk.Ebx.NetworkRegistryAsset;
+        public dynamic Data => data;
 
-        public NetworkRegistryAsset(Guid fileGuid, FrostySdk.Ebx.NetworkRegistryAsset inData)
-            : base(fileGuid, inData)
+        public NetworkRegistryAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }

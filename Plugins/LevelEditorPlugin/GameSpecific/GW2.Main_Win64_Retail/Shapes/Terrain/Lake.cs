@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LakeData))]
-	public class Lake : VisualVectorShape, IEntityData<FrostySdk.Ebx.LakeData>
+	[EntityBinding(DataType = "LakeData")]
+	public class Lake : VisualVectorShape
 	{
-		public new FrostySdk.Ebx.LakeData Data => data as FrostySdk.Ebx.LakeData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Lake";
 
-		public Lake(FrostySdk.Ebx.LakeData inData, Entity inParent)
-			: base(inData, inParent)
+		public Lake(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

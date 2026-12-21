@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MovieTrackData))]
-	public class MovieTrack : GuideTrack, IEntityData<FrostySdk.Ebx.MovieTrackData>
+	[EntityBinding(DataType = "MovieTrackData")]
+	public class MovieTrack : GuideTrack
 	{
-		public new FrostySdk.Ebx.MovieTrackData Data => data as FrostySdk.Ebx.MovieTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MovieTrack";
 
-		public MovieTrack(FrostySdk.Ebx.MovieTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public MovieTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

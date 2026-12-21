@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventMemoryEntityData))]
-	public class EventMemoryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventMemoryEntityData>
+	[EntityBinding(DataType = "EventMemoryEntityData")]
+	public class EventMemoryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.EventMemoryEntityData Data => data as FrostySdk.Ebx.EventMemoryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventMemory";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public EventMemoryEntity(FrostySdk.Ebx.EventMemoryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EventMemoryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

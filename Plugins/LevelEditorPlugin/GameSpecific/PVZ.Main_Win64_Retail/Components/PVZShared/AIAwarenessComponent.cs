@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIAwarenessComponentData))]
-	public class AIAwarenessComponent : GameComponent, IEntityData<FrostySdk.Ebx.AIAwarenessComponentData>
+	[EntityBinding(DataType = "AIAwarenessComponentData")]
+	public class AIAwarenessComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AIAwarenessComponentData Data => data as FrostySdk.Ebx.AIAwarenessComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIAwarenessComponent";
 
-		public AIAwarenessComponent(FrostySdk.Ebx.AIAwarenessComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIAwarenessComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

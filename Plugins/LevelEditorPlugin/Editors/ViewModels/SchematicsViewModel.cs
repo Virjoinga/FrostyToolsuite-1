@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Controls;
 using FrostySdk;
 using FrostySdk.IO;
@@ -402,15 +403,15 @@ namespace LevelEditorPlugin.Editors
     {
         public string Text => "Delete Node Connections";
         
-        private Dictionary<PropertyConnection, int> propertyConnectionsToRemove = new Dictionary<PropertyConnection, int>();
-        private Dictionary<EventConnection, int> eventConnectionsToRemove = new Dictionary<EventConnection, int>();
-        private Dictionary<LinkConnection, int> linkConnectionsToRemove = new Dictionary<LinkConnection, int>();
+        private Dictionary<dynamic, int> propertyConnectionsToRemove = new Dictionary<dynamic, int>();
+        private Dictionary<dynamic, int> eventConnectionsToRemove = new Dictionary<dynamic, int>();
+        private Dictionary<dynamic, int> linkConnectionsToRemove = new Dictionary<dynamic, int>();
         
         private Entity entity;
-        private Blueprint blueprint;
+        private dynamic blueprint;
         private SchematicsData data;
         
-        public RemoveNodeConnectionsUndoUnit(Entity inEntity, Blueprint inBlueprint, SchematicsData inData)
+        public RemoveNodeConnectionsUndoUnit(Entity inEntity, dynamic inBlueprint, SchematicsData inData)
         {
             entity = inEntity;
             blueprint = inBlueprint;
@@ -423,7 +424,7 @@ namespace LevelEditorPlugin.Editors
             // property
             for (int i = 0; i < blueprint.PropertyConnections.Count; i++)
             {
-                PropertyConnection connection = blueprint.PropertyConnections[i];
+                dynamic connection = blueprint.PropertyConnections[i];
                 if (connection.Source.Internal == entity.GetRawData())
                 {
                     propertyConnectionsToRemove.Add(connection, i);
@@ -436,7 +437,7 @@ namespace LevelEditorPlugin.Editors
             // event
             for (int i = 0; i < blueprint.EventConnections.Count; i++)
             {
-                EventConnection connection = blueprint.EventConnections[i];
+                dynamic connection = blueprint.EventConnections[i];
                 if (connection.Source.Internal == entity.GetRawData())
                 {
                     eventConnectionsToRemove.Add(connection, i);
@@ -449,7 +450,7 @@ namespace LevelEditorPlugin.Editors
             // link
             for (int i = 0; i < blueprint.LinkConnections.Count; i++)
             {
-                LinkConnection connection = blueprint.LinkConnections[i];
+                dynamic connection = blueprint.LinkConnections[i];
                 if (connection.Source.Internal == entity.GetRawData())
                 {
                     linkConnectionsToRemove.Add(connection, i);
@@ -469,19 +470,19 @@ namespace LevelEditorPlugin.Editors
             //
             
             // property
-            foreach (KeyValuePair<PropertyConnection, int> connection in propertyConnectionsToRemove)
+            foreach (KeyValuePair<dynamic, int> connection in propertyConnectionsToRemove)
             {
                 blueprint.PropertyConnections.Remove(connection.Key);
                 data.PropertyConnections.Remove(connection.Key);
             }
             // event
-            foreach (KeyValuePair<EventConnection, int> connection in eventConnectionsToRemove)
+            foreach (KeyValuePair<dynamic, int> connection in eventConnectionsToRemove)
             {
                 blueprint.EventConnections.Remove(connection.Key);
                 data.EventConnections.Remove(connection.Key);
             }
             // link
-            foreach (KeyValuePair<LinkConnection, int> connection in linkConnectionsToRemove)
+            foreach (KeyValuePair<dynamic, int> connection in linkConnectionsToRemove)
             {
                 blueprint.LinkConnections.Remove(connection.Key);
                 data.LinkConnections.Remove(connection.Key);
@@ -495,19 +496,19 @@ namespace LevelEditorPlugin.Editors
             //
             
             // property
-            foreach (KeyValuePair<PropertyConnection, int> connection in propertyConnectionsToRemove)
+            foreach (KeyValuePair<dynamic, int> connection in propertyConnectionsToRemove)
             {
                 blueprint.PropertyConnections.Insert(connection.Value, connection.Key);
                 data.PropertyConnections.Insert(connection.Value, connection.Key);
             }
             // event
-            foreach (KeyValuePair<EventConnection, int> connection in eventConnectionsToRemove)
+            foreach (KeyValuePair<dynamic, int> connection in eventConnectionsToRemove)
             {
                 blueprint.EventConnections.Insert(connection.Value, connection.Key);
                 data.EventConnections.Insert(connection.Value, connection.Key);
             }
             // link
-            foreach (KeyValuePair<LinkConnection, int> connection in linkConnectionsToRemove)
+            foreach (KeyValuePair<dynamic, int> connection in linkConnectionsToRemove)
             {
                 blueprint.LinkConnections.Insert(connection.Value, connection.Key);
                 data.LinkConnections.Insert(connection.Value, connection.Key);
@@ -635,69 +636,70 @@ namespace LevelEditorPlugin.Editors
 
         public void SetLayer(SceneLayer inLayer)
         {
-#if !GW1
-            if (inLayer != m_layer)
+            if (!GameProfile.IsGW1)
             {
-                m_layer = inLayer;
-                if (m_layer != null)
+                if (inLayer != m_layer)
                 {
-                    m_entities = new List<Entities.Entity>();
-                    m_layer.CollectLogicEntities(m_entities);
+                    m_layer = inLayer;
+                    if (m_layer != null)
+                    {
+                        m_entities = new List<Entities.Entity>();
+                        m_layer.CollectLogicEntities(m_entities);
 
-                    FrostySdk.Ebx.Blueprint blueprint = null;
-                    Guid blueprintGuid = Guid.Empty;
-                    Entities.InterfaceDescriptor interfaceDescriptor = null;
+                        dynamic blueprint = null;
+                        Guid blueprintGuid = Guid.Empty;
+                        Entities.InterfaceDescriptor interfaceDescriptor = null;
 
-                    if (m_layer.Entity is Entities.LogicPrefabReferenceObject)
-                    {
-                        LogicPrefabReferenceObject logicPrefabEntity = m_layer.Entity as Entities.LogicPrefabReferenceObject;
-                        blueprint = logicPrefabEntity.Blueprint.Data;
-                        blueprintGuid = logicPrefabEntity.Blueprint.FileGuid;
-                        interfaceDescriptor = logicPrefabEntity.InterfaceDescriptor;
-                    }
-                    else
-                    {
-                        ReferenceObject refObjEntity = m_layer.Entity as Entities.ReferenceObject;
-                        blueprint = refObjEntity.Blueprint.Data;
-                        blueprintGuid = refObjEntity.Blueprint.FileGuid;
-                        interfaceDescriptor = refObjEntity.InterfaceDescriptor;
-                    }
-
-                    m_schematicsData = new SchematicsData()
-                    {
-                        Entities = new ObservableCollection<Entities.Entity>(),
-                        LinkConnections = new ObservableCollection<object>(),
-                        EventConnections = new ObservableCollection<object>(),
-                        PropertyConnections = new ObservableCollection<object>(),
-                        InterfaceDescriptor = interfaceDescriptor,
-                        BlueprintGuid = blueprintGuid,
-                        BlueprintName = blueprint.Name,
-                        World = m_layer.Entity.World
-                    };
-                    foreach (Entity entity in m_entities)
-                    {
-                        m_schematicsData.Entities.Add(entity);
-                    }
-                    foreach (LinkConnection connection in blueprint.LinkConnections)
-                    {
-                        m_schematicsData.LinkConnections.Add(connection);
-                    }
-                    foreach (EventConnection connection in blueprint.EventConnections)
-                    {
-                        m_schematicsData.EventConnections.Add(connection);
-                    }
-                    foreach (PropertyConnection connection in blueprint.PropertyConnections)
-                    {
-                        if (!Utils.IsFieldProperty(connection.SourceField))
+                        if (m_layer.Entity is Entities.LogicPrefabReferenceObject)
                         {
-                            m_schematicsData.PropertyConnections.Add(connection);
+                            LogicPrefabReferenceObject logicPrefabEntity = m_layer.Entity as Entities.LogicPrefabReferenceObject;
+                            blueprint = logicPrefabEntity.Blueprint.Data;
+                            blueprintGuid = logicPrefabEntity.Blueprint.FileGuid;
+                            interfaceDescriptor = logicPrefabEntity.InterfaceDescriptor;
                         }
-                    }
+                        else
+                        {
+                            ReferenceObject refObjEntity = m_layer.Entity as Entities.ReferenceObject;
+                            blueprint = refObjEntity.Blueprint.Data;
+                            blueprintGuid = refObjEntity.Blueprint.FileGuid;
+                            interfaceDescriptor = refObjEntity.InterfaceDescriptor;
+                        }
 
-                    NotifyPropertyChanged("SchematicsData");
+                        m_schematicsData = new SchematicsData()
+                        {
+                            Entities = new ObservableCollection<Entities.Entity>(),
+                            LinkConnections = new ObservableCollection<object>(),
+                            EventConnections = new ObservableCollection<object>(),
+                            PropertyConnections = new ObservableCollection<object>(),
+                            InterfaceDescriptor = interfaceDescriptor,
+                            BlueprintGuid = blueprintGuid,
+                            BlueprintName = blueprint.Name,
+                            World = m_layer.Entity.World
+                        };
+                        foreach (Entity entity in m_entities)
+                        {
+                            m_schematicsData.Entities.Add(entity);
+                        }
+                        foreach (dynamic connection in blueprint.LinkConnections)
+                        {
+                            m_schematicsData.LinkConnections.Add(connection);
+                        }
+                        foreach (dynamic connection in blueprint.EventConnections)
+                        {
+                            m_schematicsData.EventConnections.Add(connection);
+                        }
+                        foreach (dynamic connection in blueprint.PropertyConnections)
+                        {
+                            if (!Utils.IsFieldProperty(connection.SourceField))
+                            {
+                                m_schematicsData.PropertyConnections.Add(connection);
+                            }
+                        }
+
+                        NotifyPropertyChanged("SchematicsData");
+                    }
                 }
             }
-#endif
         }
 
         public List<ToolbarItem> RegisterToolbarItems()
@@ -793,7 +795,7 @@ namespace LevelEditorPlugin.Editors
             if (draggedData.GetDataPresent(typeof(SchematicsDropData)))
             {
                 SchematicsDropData data = draggedData.GetData(typeof(SchematicsDropData)) as SchematicsDropData;
-                Type dataType = data.DataType.GetCustomAttribute<Entities.EntityBindingAttribute>().DataType;
+                Type dataType = EbxHelper.GetType(data.DataType.GetCustomAttribute<Entities.EntityBindingAttribute>().DataType);
 
                 Entity entity = (Entities.Entity)Activator.CreateInstance(data.DataType, new object[] { CreateEntityData(dataType), null });
                 if (entity != null)
@@ -838,49 +840,50 @@ namespace LevelEditorPlugin.Editors
                 DataExplorerDropData dropData = (DataExplorerDropData)draggedData.GetData(typeof(DataExplorerDropData));
                 EbxAsset asset = App.AssetManager.GetEbx(dropData.Entry);
 
-#if !GW1
-                LogicReferenceObjectData entityData = (FrostySdk.Ebx.LogicReferenceObjectData)CreateEntityData(typeof(FrostySdk.Ebx.LogicPrefabReferenceObjectData));
-                entityData.Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference() { FileGuid = dropData.Entry.Guid, ClassGuid = asset.RootInstanceGuid });
-
-                LogicPrefabReferenceObject entity = (Entities.LogicPrefabReferenceObject)Activator.CreateInstance(typeof(Entities.LogicPrefabReferenceObject), new object[] { entityData, null });
-
-                if (entity != null)
+                if (!GameProfile.IsGW1)
                 {
-                    entity.SetDefaultValues();
-                    entity.UserData = dropPoint;
+                    dynamic entityData = (dynamic)CreateEntityData(EbxHelper.GetType("LogicPrefabReferenceObjectData"));
+                    entityData.Blueprint = new FrostySdk.Ebx.PointerRef(new FrostySdk.IO.EbxImportReference() { FileGuid = dropData.Entry.Guid, ClassGuid = asset.RootInstanceGuid });
 
-                    // add entity to blueprint
-                    ReferenceObject refObjEntity = m_layer.Entity as Entities.ReferenceObject;
+                    LogicPrefabReferenceObject entity = (Entities.LogicPrefabReferenceObject)Activator.CreateInstance(typeof(Entities.LogicPrefabReferenceObject), new object[] { entityData, null });
 
-                    UndoManager.Instance.CommitUndo(new GenericUndoUnit("Add UIWidget",
-                        (o) =>
-                        {
-                            // add entity to ebx
-                            m_owner.Asset.AddObject(entity.GetRawData());
+                    if (entity != null)
+                    {
+                        entity.SetDefaultValues();
+                        entity.UserData = dropPoint;
 
-                            // add to reference
-                            refObjEntity.AddEntity(entity);
-                            LoadedAssetManager.Instance.UpdateAsset(refObjEntity.Blueprint);
+                        // add entity to blueprint
+                        ReferenceObject refObjEntity = m_layer.Entity as Entities.ReferenceObject;
 
-                            // add to canvas
-                            m_schematicsData.Entities.Add(entity);
+                        UndoManager.Instance.CommitUndo(new GenericUndoUnit("Add UIWidget",
+                            (o) =>
+                            {
+                                // add entity to ebx
+                                m_owner.Asset.AddObject(entity.GetRawData());
 
-                        },
-                        (o) =>
-                        {
-                            // remove from reference
-                            refObjEntity.RemoveEntity(entity);
+                                // add to reference
+                                refObjEntity.AddEntity(entity);
+                                LoadedAssetManager.Instance.UpdateAsset(refObjEntity.Blueprint);
 
-                            // remove from ebx
-                            m_owner.Asset.RemoveObject(entity.GetRawData());
-                            LoadedAssetManager.Instance.UndoUpdate(refObjEntity.Blueprint);
+                                // add to canvas
+                                m_schematicsData.Entities.Add(entity);
 
-                            // remove from canvas
-                            m_schematicsData.Entities.Remove(m_schematicsData.Entities.First(e => e.InstanceGuid == entity.InstanceGuid));
+                            },
+                            (o) =>
+                            {
+                                // remove from reference
+                                refObjEntity.RemoveEntity(entity);
 
-                        }));
+                                // remove from ebx
+                                m_owner.Asset.RemoveObject(entity.GetRawData());
+                                LoadedAssetManager.Instance.UndoUpdate(refObjEntity.Blueprint);
+
+                                // remove from canvas
+                                m_schematicsData.Entities.Remove(m_schematicsData.Entities.First(e => e.InstanceGuid == entity.InstanceGuid));
+
+                            }));
+                    }
                 }
-#endif
             }
         }
 
@@ -896,18 +899,19 @@ namespace LevelEditorPlugin.Editors
             {
                 if (obj == null)
                 {
-#if !GW1
-                    if (m_layer.Entity is Entities.LogicPrefabReferenceObject)
+                    if (!GameProfile.IsGW1)
                     {
-                        LogicPrefabReferenceObject logicPrefabEntity = m_layer.Entity as Entities.LogicPrefabReferenceObject;
-                        SelectedObjectChanged?.Invoke(this, new SelectedObjectChangedEventArgs(logicPrefabEntity.Blueprint.Data, null));
+                        if (m_layer.Entity is Entities.LogicPrefabReferenceObject)
+                        {
+                            LogicPrefabReferenceObject logicPrefabEntity = m_layer.Entity as Entities.LogicPrefabReferenceObject;
+                            SelectedObjectChanged?.Invoke(this, new SelectedObjectChangedEventArgs(logicPrefabEntity.Blueprint.Data, null));
+                        }
+                        else if (m_layer.Entity is Entities.ReferenceObject)
+                        {
+                            ReferenceObject refObjEntity = m_layer.Entity as Entities.ReferenceObject;
+                            SelectedObjectChanged?.Invoke(this, new SelectedObjectChangedEventArgs(refObjEntity.Blueprint.Data, null));
+                        }
                     }
-                    else if (m_layer.Entity is Entities.ReferenceObject)
-                    {
-                        ReferenceObject refObjEntity = m_layer.Entity as Entities.ReferenceObject;
-                        SelectedObjectChanged?.Invoke(this, new SelectedObjectChangedEventArgs(refObjEntity.Blueprint.Data, null));
-                    }
-#endif
                 }
                 else
                 {
@@ -933,14 +937,14 @@ namespace LevelEditorPlugin.Editors
             uint origTargetFlags = 0;
             
             // copy original flags if node (not interface)
-            if (source is DataBusPeer)
+            if (EbxHelper.Is(source, "DataBusPeer"))
             {
-                DataBusPeer entity = source as DataBusPeer;
+                dynamic entity = EbxHelper.As(source, "DataBusPeer");
                 origSourceFlags = entity.Flags;
             }
-            if (target is DataBusPeer)
+            if (EbxHelper.Is(target, "DataBusPeer"))
             {
-                DataBusPeer entity = target as DataBusPeer;
+                dynamic entity = EbxHelper.As(target, "DataBusPeer");
                 origTargetFlags = entity.Flags;
             }
             
@@ -953,13 +957,13 @@ namespace LevelEditorPlugin.Editors
             dynamic newConnection = null;
             if (e.ConnectionType == 0) // Links
             {
-                LinkConnection connection = new FrostySdk.Ebx.LinkConnection()
+                dynamic connection = EbxHelper.Create("LinkConnection", o0 =>
                 {
-                    Source = new FrostySdk.Ebx.PointerRef(source),
-                    SourceFieldId = e.SourceId,
-                    Target = new FrostySdk.Ebx.PointerRef(target),
-                    TargetFieldId = e.TargetId
-                };
+                    o0.Source = new FrostySdk.Ebx.PointerRef(source);
+                    o0.SourceFieldId = e.SourceId;
+                    o0.Target = new FrostySdk.Ebx.PointerRef(target);
+                    o0.TargetFieldId = e.TargetId;
+                });
 
                 // store original flags realm for undo unit
                 if (e.SourceEntity != null)
@@ -973,13 +977,13 @@ namespace LevelEditorPlugin.Editors
             }
             else if (e.ConnectionType == 1) // Events
             {
-                EventConnection connection = new FrostySdk.Ebx.EventConnection()
+                dynamic connection = EbxHelper.Create("EventConnection", o0 =>
                 {
-                    Source = new FrostySdk.Ebx.PointerRef(source),
-                    SourceEvent = new FrostySdk.Ebx.EventSpec() { Id = e.SourceId },
-                    Target = new FrostySdk.Ebx.PointerRef(target),
-                    TargetEvent = new FrostySdk.Ebx.EventSpec() { Id = e.TargetId }
-                };
+                    o0.Source = new FrostySdk.Ebx.PointerRef(source);
+                    o0.SourceEvent = EbxHelper.Create("EventSpec", o1 => { o1.Id = e.SourceId; });
+                    o0.Target = new FrostySdk.Ebx.PointerRef(target);
+                    o0.TargetEvent = EbxHelper.Create("EventSpec", o1 => { o1.Id = e.TargetId; });
+                });
 
                 // store original flags realm for undo unit
                 if (e.SourceEntity != null)
@@ -990,37 +994,37 @@ namespace LevelEditorPlugin.Editors
                 // update target type
                 if (e.SourceEntity == null)
                 {
-                    connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_ClientAndServer;
+                    connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_ClientAndServer");
                 }
-                else if (e.SourceEntity.Realm == FrostySdk.Ebx.Realm.Realm_Client)
+                else if (e.SourceEntity.Realm == EbxHelper.Enum("Realm", "Realm_Client"))
                 {
                     if (e.TargetEntity == null)
                     {
-                        connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_ClientAndServer;
+                        connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_ClientAndServer");
                     }
                     else
                     {
-                        switch (e.TargetEntity.Realm)
+                        switch (EbxHelper.EnumName(e.TargetEntity.Realm))
                         {
-                            case FrostySdk.Ebx.Realm.Realm_Client: connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_Client; break;
-                            case FrostySdk.Ebx.Realm.Realm_Server: connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_NetworkedClient; break;
-                            case FrostySdk.Ebx.Realm.Realm_ClientAndServer: connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_ClientAndServer; break;
+                            case "Realm_Client": connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_Client"); break;
+                            case "Realm_Server": connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_NetworkedClient"); break;
+                            case "Realm_ClientAndServer": connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_ClientAndServer"); break;
                         }
                     }
                 }
-                else if (e.SourceEntity.Realm == FrostySdk.Ebx.Realm.Realm_Server)
+                else if (e.SourceEntity.Realm == EbxHelper.Enum("Realm", "Realm_Server"))
                 {
                     if (e.TargetEntity == null)
                     {
-                        connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_ClientAndServer;
+                        connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_ClientAndServer");
                     }
                     else
                     {
-                        switch (e.TargetEntity.Realm)
+                        switch (EbxHelper.EnumName(e.TargetEntity.Realm))
                         {
-                            case FrostySdk.Ebx.Realm.Realm_Client: connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_NetworkedClient; break;
-                            case FrostySdk.Ebx.Realm.Realm_Server: connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_Server; break;
-                            case FrostySdk.Ebx.Realm.Realm_ClientAndServer: connection.TargetType = FrostySdk.Ebx.EventConnectionTargetType.EventConnectionTargetType_ClientAndServer; break;
+                            case "Realm_Client": connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_NetworkedClient"); break;
+                            case "Realm_Server": connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_Server"); break;
+                            case "Realm_ClientAndServer": connection.TargetType = EbxHelper.Enum("EventConnectionTargetType", "EventConnectionTargetType_ClientAndServer"); break;
                         }
                     }
                 }
@@ -1031,13 +1035,13 @@ namespace LevelEditorPlugin.Editors
             }
             else if (e.ConnectionType == 2) // Properties
             {
-                PropertyConnection connection = new FrostySdk.Ebx.PropertyConnection()
+                dynamic connection = EbxHelper.Create("PropertyConnection", o0 =>
                 {
-                    Source = new FrostySdk.Ebx.PointerRef(source),
-                    SourceFieldId = e.SourceId,
-                    Target = new FrostySdk.Ebx.PointerRef(target),
-                    TargetFieldId = e.TargetId
-                };
+                    o0.Source = new FrostySdk.Ebx.PointerRef(source);
+                    o0.SourceFieldId = e.SourceId;
+                    o0.Target = new FrostySdk.Ebx.PointerRef(target);
+                    o0.TargetFieldId = e.TargetId;
+                });
 
                 // store original flags realm for undo unit
                 if (e.SourceEntity != null)
@@ -1047,58 +1051,59 @@ namespace LevelEditorPlugin.Editors
 
                 // update flags
                 // @todo: prefabs and schematic channels
-#if !GW1
-                if (e.SourceEntity == null)
+                if (!GameProfile.IsGW1)
                 {
-                    connection.Flags = 18;
-                }
-                else if (e.SourceEntity.Realm == FrostySdk.Ebx.Realm.Realm_Client)
-                {
-                    if (e.TargetEntity == null)
+                    if (e.SourceEntity == null)
                     {
                         connection.Flags = 18;
                     }
+                    else if (e.SourceEntity.Realm == EbxHelper.Enum("Realm", "Realm_Client"))
+                    {
+                        if (e.TargetEntity == null)
+                        {
+                            connection.Flags = 18;
+                        }
+                        else
+                        {
+                            switch (EbxHelper.EnumName(e.TargetEntity.Realm))
+                            {
+                                case "Realm_Client": connection.Flags = 2; break;
+                                case "Realm_ClientAndServer": connection.Flags = 18; break;
+                            }
+                        }
+                    }
+                    else if (e.SourceEntity.Realm == EbxHelper.Enum("Realm", "Realm_Server"))
+                    {
+                        if (e.TargetEntity == null)
+                        {
+                            connection.Flags = 19;
+                        }
+                        else
+                        {
+                            switch (EbxHelper.EnumName(e.TargetEntity.Realm))
+                            {
+                                case "Realm_Server": connection.Flags = 3; break;
+                                case "Realm_ClientAndServer": connection.Flags = 19; break;
+                            }
+                        }
+                    }
                     else
                     {
-                        switch (e.TargetEntity.Realm)
+                        if (e.TargetEntity == null)
                         {
-                            case FrostySdk.Ebx.Realm.Realm_Client: connection.Flags = 2; break;
-                            case FrostySdk.Ebx.Realm.Realm_ClientAndServer: connection.Flags = 18; break;
+                            connection.Flags = 1;
+                        }
+                        else
+                        {
+                            switch (EbxHelper.EnumName(e.TargetEntity.Realm))
+                            {
+                                case "Realm_Client": connection.Flags = 2; break;
+                                case "Realm_Server": connection.Flags = 3; break;
+                                case "Realm_ClientAndServer": connection.Flags = 1; break;
+                            }
                         }
                     }
                 }
-                else if (e.SourceEntity.Realm == FrostySdk.Ebx.Realm.Realm_Server)
-                {
-                    if (e.TargetEntity == null)
-                    {
-                        connection.Flags = 19;
-                    }
-                    else
-                    {
-                        switch (e.TargetEntity.Realm)
-                        {
-                            case FrostySdk.Ebx.Realm.Realm_Server: connection.Flags = 3; break;
-                            case FrostySdk.Ebx.Realm.Realm_ClientAndServer: connection.Flags = 19; break;
-                        }
-                    }
-                }
-                else
-                {
-                    if (e.TargetEntity == null)
-                    {
-                        connection.Flags = 1;
-                    }
-                    else
-                    {
-                        switch (e.TargetEntity.Realm)
-                        {
-                            case FrostySdk.Ebx.Realm.Realm_Client: connection.Flags = 2; break;
-                            case FrostySdk.Ebx.Realm.Realm_Server: connection.Flags = 3; break;
-                            case FrostySdk.Ebx.Realm.Realm_ClientAndServer: connection.Flags = 1; break;
-                        }
-                    }
-                }
-#endif
 
                 blueprintConnections = refObjEntity.Blueprint.Data.PropertyConnections;
                 schematicDataConnections = m_schematicsData.PropertyConnections;
@@ -1163,14 +1168,14 @@ namespace LevelEditorPlugin.Editors
                         }
 
                         // set original flags if node (not interface)
-                        if (source is DataBusPeer)
+                        if (EbxHelper.Is(source, "DataBusPeer"))
                         {
-                            DataBusPeer entity = source as DataBusPeer;
+                            dynamic entity = EbxHelper.As(source, "DataBusPeer");
                             entity.Flags = origSourceFlags;
                         }
-                        if (target is DataBusPeer)
+                        if (EbxHelper.Is(target, "DataBusPeer"))
                         {
-                            DataBusPeer entity = target as DataBusPeer;
+                            dynamic entity = EbxHelper.As(target, "DataBusPeer");
                             entity.Flags = origTargetFlags;
                         }
                     }));
@@ -1195,21 +1200,21 @@ namespace LevelEditorPlugin.Editors
             dynamic blueprintConnections = null; 
             dynamic connection = null;
             
-            if (e.Connection is FrostySdk.Ebx.EventConnection)
+            if (EbxHelper.Is(e.Connection, "EventConnection"))
             {
-                connection = (FrostySdk.Ebx.EventConnection)e.Connection;
+                connection = (dynamic)e.Connection;
                 blueprintConnections = refObjEntity.Blueprint.Data.EventConnections;
                 schematicDataConnections = m_schematicsData.EventConnections;
             }
-            else if (e.Connection is FrostySdk.Ebx.PropertyConnection)
+            else if (EbxHelper.Is(e.Connection, "PropertyConnection"))
             {
-                connection = (FrostySdk.Ebx.PropertyConnection)e.Connection;
+                connection = (dynamic)e.Connection;
                 blueprintConnections = refObjEntity.Blueprint.Data.PropertyConnections;
                 schematicDataConnections = m_schematicsData.PropertyConnections;
             }
-            else if (e.Connection is FrostySdk.Ebx.LinkConnection)
+            else if (EbxHelper.Is(e.Connection, "LinkConnection"))
             {
-                connection = (FrostySdk.Ebx.LinkConnection)e.Connection;
+                connection = (dynamic)e.Connection;
                 blueprintConnections = refObjEntity.Blueprint.Data.LinkConnections;
                 schematicDataConnections = m_schematicsData.LinkConnections;
             }
@@ -1303,7 +1308,7 @@ namespace LevelEditorPlugin.Editors
 
         private object CreateEntityData(Type entityDataType)
         {
-            FrostySdk.Ebx.DataBusPeer entityData = (FrostySdk.Ebx.DataBusPeer)Activator.CreateInstance(entityDataType);
+            dynamic entityData = (dynamic)Activator.CreateInstance(entityDataType);
 
             Guid instanceGuid = FrostySdk.Utils.GenerateDeterministicGuid(m_owner.Asset.Objects, entityDataType.Name, m_owner.Asset.FileGuid);
             entityData.SetInstanceGuid(new FrostySdk.Ebx.AssetClassGuid(instanceGuid, -1));

@@ -1,17 +1,18 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventAndGateEntityData))]
-	public class EventAndGateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventAndGateEntityData>
+	[EntityBinding(DataType = "EventAndGateEntityData")]
+	public class EventAndGateEntity : LogicEntity
 	{
         protected readonly int Event_Reset = Frosty.Hash.Fnv1.HashString("Reset");
         protected readonly int Event_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.EventAndGateEntityData Data => data as FrostySdk.Ebx.EventAndGateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventAndGate";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
             get
@@ -33,8 +34,8 @@ namespace LevelEditorPlugin.Entities
 
         protected bool[] gateValues;
 
-        public EventAndGateEntity(FrostySdk.Ebx.EventAndGateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public EventAndGateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
             gateValues = new bool[Data.EventCount];

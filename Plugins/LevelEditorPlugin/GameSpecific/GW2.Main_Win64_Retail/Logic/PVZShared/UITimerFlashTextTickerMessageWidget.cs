@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITimerFlashTextTickerMessageWidgetData))]
-	public class UITimerFlashTextTickerMessageWidget : UITickerMessageWidget, IEntityData<FrostySdk.Ebx.UITimerFlashTextTickerMessageWidgetData>
+	[EntityBinding(DataType = "UITimerFlashTextTickerMessageWidgetData")]
+	public class UITimerFlashTextTickerMessageWidget : UITickerMessageWidget
 	{
-		public new FrostySdk.Ebx.UITimerFlashTextTickerMessageWidgetData Data => data as FrostySdk.Ebx.UITimerFlashTextTickerMessageWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITimerFlashTextTickerMessageWidget";
 
-		public UITimerFlashTextTickerMessageWidget(FrostySdk.Ebx.UITimerFlashTextTickerMessageWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITimerFlashTextTickerMessageWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

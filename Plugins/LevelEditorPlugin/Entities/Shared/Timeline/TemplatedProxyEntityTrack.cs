@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TemplatedProxyEntityTrackData))]
-	public class TemplatedProxyEntityTrack : ProxyEntityTrack, IEntityData<FrostySdk.Ebx.TemplatedProxyEntityTrackData>
+	[EntityBinding(DataType = "TemplatedProxyEntityTrackData")]
+	public class TemplatedProxyEntityTrack : ProxyEntityTrack
 	{
-		public new FrostySdk.Ebx.TemplatedProxyEntityTrackData Data => data as FrostySdk.Ebx.TemplatedProxyEntityTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TemplatedProxyEntityTrack";
 
-		public TemplatedProxyEntityTrack(FrostySdk.Ebx.TemplatedProxyEntityTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public TemplatedProxyEntityTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

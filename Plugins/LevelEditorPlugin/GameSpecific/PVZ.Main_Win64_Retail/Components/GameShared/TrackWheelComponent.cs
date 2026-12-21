@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TrackWheelComponentData))]
-	public class TrackWheelComponent : WheelComponent, IEntityData<FrostySdk.Ebx.TrackWheelComponentData>
+	[EntityBinding(DataType = "TrackWheelComponentData")]
+	public class TrackWheelComponent : WheelComponent
 	{
-		public new FrostySdk.Ebx.TrackWheelComponentData Data => data as FrostySdk.Ebx.TrackWheelComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TrackWheelComponent";
 
-		public TrackWheelComponent(FrostySdk.Ebx.TrackWheelComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public TrackWheelComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

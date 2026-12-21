@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.HealerFilterEntityData))]
-	public class HealerFilterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.HealerFilterEntityData>
+	[EntityBinding(DataType = "HealerFilterEntityData")]
+	public class HealerFilterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.HealerFilterEntityData Data => data as FrostySdk.Ebx.HealerFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "HealerFilter";
 
-		public HealerFilterEntity(FrostySdk.Ebx.HealerFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public HealerFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

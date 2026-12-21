@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DilationEntityData))]
-	public class DilationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DilationEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "DilationEntityData")]
+	public class DilationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DilationEntityData Data => data as FrostySdk.Ebx.DilationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Dilation";
 #if MASS_EFFECT
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 #endif
 		public override IEnumerable<ConnectionDesc> Events
 		{
@@ -20,11 +21,9 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		public DilationEntity(FrostySdk.Ebx.DilationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DilationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

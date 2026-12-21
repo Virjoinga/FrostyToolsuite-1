@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayAnimationVisualizerEntityData))]
-	public class PlayAnimationVisualizerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PlayAnimationVisualizerEntityData>
+	[EntityBinding(DataType = "PlayAnimationVisualizerEntityData")]
+	public class PlayAnimationVisualizerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PlayAnimationVisualizerEntityData Data => data as FrostySdk.Ebx.PlayAnimationVisualizerEntityData;
+		public new dynamic Data => data;
 
-		public PlayAnimationVisualizerEntity(FrostySdk.Ebx.PlayAnimationVisualizerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayAnimationVisualizerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

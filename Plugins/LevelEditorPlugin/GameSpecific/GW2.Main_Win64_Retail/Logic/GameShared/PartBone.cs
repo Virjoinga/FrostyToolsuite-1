@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PartBoneData))]
-	public class PartBone : LogicEntity, IEntityData<FrostySdk.Ebx.PartBoneData>
+	[EntityBinding(DataType = "PartBoneData")]
+	public class PartBone : LogicEntity
 	{
-		public new FrostySdk.Ebx.PartBoneData Data => data as FrostySdk.Ebx.PartBoneData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PartBone";
 
-		public PartBone(FrostySdk.Ebx.PartBoneData inData, Entity inParent)
-			: base(inData, inParent)
+		public PartBone(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

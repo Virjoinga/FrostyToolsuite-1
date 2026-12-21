@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DelayTriggerEntityData))]
-	public class DelayTriggerEntity : TriggerEventEntity, IEntityData<FrostySdk.Ebx.DelayTriggerEntityData>
+	[EntityBinding(DataType = "DelayTriggerEntityData")]
+	public class DelayTriggerEntity : TriggerEventEntity
 	{
-		public new FrostySdk.Ebx.DelayTriggerEntityData Data => data as FrostySdk.Ebx.DelayTriggerEntityData;
+		public new dynamic Data => data;
 
-		public DelayTriggerEntity(FrostySdk.Ebx.DelayTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DelayTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

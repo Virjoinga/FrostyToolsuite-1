@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIServerBrowserWidgetData))]
-	public class UIServerBrowserWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIServerBrowserWidgetData>
+	[EntityBinding(DataType = "UIServerBrowserWidgetData")]
+	public class UIServerBrowserWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIServerBrowserWidgetData Data => data as FrostySdk.Ebx.UIServerBrowserWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIServerBrowserWidget";
 
-		public UIServerBrowserWidget(FrostySdk.Ebx.UIServerBrowserWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIServerBrowserWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

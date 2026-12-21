@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WindPhysicsActionData))]
-	public class WindPhysicsAction : PhysicsAction, IEntityData<FrostySdk.Ebx.WindPhysicsActionData>
+	[EntityBinding(DataType = "WindPhysicsActionData")]
+	public class WindPhysicsAction : PhysicsAction
 	{
-		public new FrostySdk.Ebx.WindPhysicsActionData Data => data as FrostySdk.Ebx.WindPhysicsActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WindPhysicsAction";
 
-		public WindPhysicsAction(FrostySdk.Ebx.WindPhysicsActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public WindPhysicsAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PadRumbleEntityData))]
-	public class PadRumbleEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PadRumbleEntityData>
+	[EntityBinding(DataType = "PadRumbleEntityData")]
+	public class PadRumbleEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PadRumbleEntityData Data => data as FrostySdk.Ebx.PadRumbleEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PadRumble";
 
-		public PadRumbleEntity(FrostySdk.Ebx.PadRumbleEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PadRumbleEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

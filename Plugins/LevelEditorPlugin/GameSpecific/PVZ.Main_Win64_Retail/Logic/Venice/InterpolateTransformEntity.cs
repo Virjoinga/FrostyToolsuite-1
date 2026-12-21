@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.InterpolateTransformEntityData))]
-	public class InterpolateTransformEntity : LogicEntity, IEntityData<FrostySdk.Ebx.InterpolateTransformEntityData>
+	[EntityBinding(DataType = "InterpolateTransformEntityData")]
+	public class InterpolateTransformEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.InterpolateTransformEntityData Data => data as FrostySdk.Ebx.InterpolateTransformEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "InterpolateTransform";
 
-		public InterpolateTransformEntity(FrostySdk.Ebx.InterpolateTransformEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public InterpolateTransformEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

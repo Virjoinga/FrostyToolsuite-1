@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISpectatorSquadBoxWidgetData))]
-	public class UISpectatorSquadBoxWidget : UIHighlightWidget, IEntityData<FrostySdk.Ebx.UISpectatorSquadBoxWidgetData>
+	[EntityBinding(DataType = "UISpectatorSquadBoxWidgetData")]
+	public class UISpectatorSquadBoxWidget : UIHighlightWidget
 	{
-		public new FrostySdk.Ebx.UISpectatorSquadBoxWidgetData Data => data as FrostySdk.Ebx.UISpectatorSquadBoxWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISpectatorSquadBoxWidget";
 
-		public UISpectatorSquadBoxWidget(FrostySdk.Ebx.UISpectatorSquadBoxWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISpectatorSquadBoxWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

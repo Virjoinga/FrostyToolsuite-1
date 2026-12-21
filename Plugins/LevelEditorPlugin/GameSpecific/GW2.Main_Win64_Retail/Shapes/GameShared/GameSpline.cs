@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GameSplineData))]
-	public class GameSpline : CustomSpline, IEntityData<FrostySdk.Ebx.GameSplineData>
+	[EntityBinding(DataType = "GameSplineData")]
+	public class GameSpline : CustomSpline
 	{
-		public new FrostySdk.Ebx.GameSplineData Data => data as FrostySdk.Ebx.GameSplineData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GameSpline";
 
-		public GameSpline(FrostySdk.Ebx.GameSplineData inData, Entity inParent)
-			: base(inData, inParent)
+		public GameSpline(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

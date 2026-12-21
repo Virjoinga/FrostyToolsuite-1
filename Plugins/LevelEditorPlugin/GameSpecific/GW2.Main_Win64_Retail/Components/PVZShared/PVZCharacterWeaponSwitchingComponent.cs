@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterWeaponSwitchingComponentData))]
-	public class PVZCharacterWeaponSwitchingComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZCharacterWeaponSwitchingComponentData>
+	[EntityBinding(DataType = "PVZCharacterWeaponSwitchingComponentData")]
+	public class PVZCharacterWeaponSwitchingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZCharacterWeaponSwitchingComponentData Data => data as FrostySdk.Ebx.PVZCharacterWeaponSwitchingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterWeaponSwitchingComponent";
 
-		public PVZCharacterWeaponSwitchingComponent(FrostySdk.Ebx.PVZCharacterWeaponSwitchingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterWeaponSwitchingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

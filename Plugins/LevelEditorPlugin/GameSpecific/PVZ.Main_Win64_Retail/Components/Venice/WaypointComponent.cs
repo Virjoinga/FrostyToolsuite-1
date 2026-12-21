@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaypointComponentData))]
-	public class WaypointComponent : GameComponent, IEntityData<FrostySdk.Ebx.WaypointComponentData>
+	[EntityBinding(DataType = "WaypointComponentData")]
+	public class WaypointComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.WaypointComponentData Data => data as FrostySdk.Ebx.WaypointComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WaypointComponent";
 
-		public WaypointComponent(FrostySdk.Ebx.WaypointComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaypointComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

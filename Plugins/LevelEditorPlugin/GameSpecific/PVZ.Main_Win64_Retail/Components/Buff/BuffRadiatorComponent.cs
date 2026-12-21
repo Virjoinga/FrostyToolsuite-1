@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BuffRadiatorComponentData))]
-	public class BuffRadiatorComponent : GameComponent, IEntityData<FrostySdk.Ebx.BuffRadiatorComponentData>
+	[EntityBinding(DataType = "BuffRadiatorComponentData")]
+	public class BuffRadiatorComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.BuffRadiatorComponentData Data => data as FrostySdk.Ebx.BuffRadiatorComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BuffRadiatorComponent";
 
-		public BuffRadiatorComponent(FrostySdk.Ebx.BuffRadiatorComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BuffRadiatorComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

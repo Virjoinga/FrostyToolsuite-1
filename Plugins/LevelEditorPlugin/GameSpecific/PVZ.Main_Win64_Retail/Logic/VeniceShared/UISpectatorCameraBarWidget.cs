@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISpectatorCameraBarWidgetData))]
-	public class UISpectatorCameraBarWidget : UISpectatorWidget, IEntityData<FrostySdk.Ebx.UISpectatorCameraBarWidgetData>
+	[EntityBinding(DataType = "UISpectatorCameraBarWidgetData")]
+	public class UISpectatorCameraBarWidget : UISpectatorWidget
 	{
-		public new FrostySdk.Ebx.UISpectatorCameraBarWidgetData Data => data as FrostySdk.Ebx.UISpectatorCameraBarWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISpectatorCameraBarWidget";
 
-		public UISpectatorCameraBarWidget(FrostySdk.Ebx.UISpectatorCameraBarWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISpectatorCameraBarWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

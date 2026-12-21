@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FaceposerComponentData))]
-	public class FaceposerComponent : GameComponent, IEntityData<FrostySdk.Ebx.FaceposerComponentData>
+	[EntityBinding(DataType = "FaceposerComponentData")]
+	public class FaceposerComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.FaceposerComponentData Data => data as FrostySdk.Ebx.FaceposerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FaceposerComponent";
 
-		public FaceposerComponent(FrostySdk.Ebx.FaceposerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public FaceposerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

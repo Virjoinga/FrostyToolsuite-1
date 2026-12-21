@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.Minimap2DEntityData))]
-	public class Minimap2DEntity : LogicEntity, IEntityData<FrostySdk.Ebx.Minimap2DEntityData>
+	[EntityBinding(DataType = "Minimap2DEntityData")]
+	public class Minimap2DEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.Minimap2DEntityData Data => data as FrostySdk.Ebx.Minimap2DEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Minimap2D";
 
-		public Minimap2DEntity(FrostySdk.Ebx.Minimap2DEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public Minimap2DEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

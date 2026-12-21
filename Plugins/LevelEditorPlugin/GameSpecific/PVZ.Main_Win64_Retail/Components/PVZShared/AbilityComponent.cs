@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AbilityComponentData))]
-	public class AbilityComponent : GameComponent, IEntityData<FrostySdk.Ebx.AbilityComponentData>
+	[EntityBinding(DataType = "AbilityComponentData")]
+	public class AbilityComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AbilityComponentData Data => data as FrostySdk.Ebx.AbilityComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AbilityComponent";
 
-		public AbilityComponent(FrostySdk.Ebx.AbilityComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AbilityComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

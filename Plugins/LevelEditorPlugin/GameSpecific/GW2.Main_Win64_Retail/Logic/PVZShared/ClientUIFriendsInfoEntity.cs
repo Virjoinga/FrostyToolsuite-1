@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientUIFriendsInfoEntityData))]
-	public class ClientUIFriendsInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientUIFriendsInfoEntityData>
+	[EntityBinding(DataType = "ClientUIFriendsInfoEntityData")]
+	public class ClientUIFriendsInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientUIFriendsInfoEntityData Data => data as FrostySdk.Ebx.ClientUIFriendsInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientUIFriendsInfo";
 
-		public ClientUIFriendsInfoEntity(FrostySdk.Ebx.ClientUIFriendsInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientUIFriendsInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

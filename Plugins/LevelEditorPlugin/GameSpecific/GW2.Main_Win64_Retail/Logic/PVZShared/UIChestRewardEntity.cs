@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIChestRewardEntityData))]
-	public class UIChestRewardEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIChestRewardEntityData>
+	[EntityBinding(DataType = "UIChestRewardEntityData")]
+	public class UIChestRewardEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIChestRewardEntityData Data => data as FrostySdk.Ebx.UIChestRewardEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIChestReward";
 
-		public UIChestRewardEntity(FrostySdk.Ebx.UIChestRewardEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIChestRewardEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

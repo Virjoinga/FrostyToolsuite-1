@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PhysicsBallAndSocketConstraintData))]
-	public class PhysicsBallAndSocketConstraint : PhysicsConstraint, IEntityData<FrostySdk.Ebx.PhysicsBallAndSocketConstraintData>
+	[EntityBinding(DataType = "PhysicsBallAndSocketConstraintData")]
+	public class PhysicsBallAndSocketConstraint : PhysicsConstraint
 	{
-		public new FrostySdk.Ebx.PhysicsBallAndSocketConstraintData Data => data as FrostySdk.Ebx.PhysicsBallAndSocketConstraintData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PhysicsBallAndSocketConstraint";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PhysicsBallAndSocketConstraint(FrostySdk.Ebx.PhysicsBallAndSocketConstraintData inData, Entity inParent)
-			: base(inData, inParent)
+		public PhysicsBallAndSocketConstraint(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

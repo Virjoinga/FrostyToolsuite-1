@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,13 +7,13 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.LogicPrefabBlueprint))]
-    public class LogicPrefabBlueprint : PrefabBlueprint, IAssetData<FrostySdk.Ebx.LogicPrefabBlueprint>
+    [AssetBinding(DataType = "LogicPrefabBlueprint")]
+    public class LogicPrefabBlueprint : PrefabBlueprint
     {
-        public new FrostySdk.Ebx.LogicPrefabBlueprint Data => data as FrostySdk.Ebx.LogicPrefabBlueprint;
+        public new dynamic Data => data;
 
-        public LogicPrefabBlueprint(Guid fileGuid, FrostySdk.Ebx.LogicPrefabBlueprint inData)
-            : base(fileGuid, inData)
+        public LogicPrefabBlueprint(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }

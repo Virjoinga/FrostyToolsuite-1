@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RewardDestructibleSpawnEntityData))]
-	public class RewardDestructibleSpawnEntity : LogicEntity, IEntityData<FrostySdk.Ebx.RewardDestructibleSpawnEntityData>
+	[EntityBinding(DataType = "RewardDestructibleSpawnEntityData")]
+	public class RewardDestructibleSpawnEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.RewardDestructibleSpawnEntityData Data => data as FrostySdk.Ebx.RewardDestructibleSpawnEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RewardDestructibleSpawn";
 
-		public RewardDestructibleSpawnEntity(FrostySdk.Ebx.RewardDestructibleSpawnEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public RewardDestructibleSpawnEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

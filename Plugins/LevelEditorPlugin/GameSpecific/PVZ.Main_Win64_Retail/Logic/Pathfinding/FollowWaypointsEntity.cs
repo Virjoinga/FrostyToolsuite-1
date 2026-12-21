@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FollowWaypointsEntityData))]
-	public class FollowWaypointsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FollowWaypointsEntityData>
+	[EntityBinding(DataType = "FollowWaypointsEntityData")]
+	public class FollowWaypointsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FollowWaypointsEntityData Data => data as FrostySdk.Ebx.FollowWaypointsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FollowWaypoints";
 
-		public FollowWaypointsEntity(FrostySdk.Ebx.FollowWaypointsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FollowWaypointsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

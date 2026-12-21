@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerEntryListenerComponentData))]
-	public class PlayerEntryListenerComponent : GameComponent, IEntityData<FrostySdk.Ebx.PlayerEntryListenerComponentData>
+	[EntityBinding(DataType = "PlayerEntryListenerComponentData")]
+	public class PlayerEntryListenerComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PlayerEntryListenerComponentData Data => data as FrostySdk.Ebx.PlayerEntryListenerComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayerEntryListenerComponent";
 
-		public PlayerEntryListenerComponent(FrostySdk.Ebx.PlayerEntryListenerComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerEntryListenerComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

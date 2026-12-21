@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AxisAlignedBoxEntityData))]
-	public class AxisAlignedBoxEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AxisAlignedBoxEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "AxisAlignedBoxEntityData")]
+	public class AxisAlignedBoxEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AxisAlignedBoxEntityData Data => data as FrostySdk.Ebx.AxisAlignedBoxEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AxisAlignedBox";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public AxisAlignedBoxEntity(FrostySdk.Ebx.AxisAlignedBoxEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AxisAlignedBoxEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

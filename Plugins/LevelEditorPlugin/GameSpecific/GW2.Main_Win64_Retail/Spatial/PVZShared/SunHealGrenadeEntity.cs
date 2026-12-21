@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SunHealGrenadeEntityData))]
-	public class SunHealGrenadeEntity : GrenadeEntity, IEntityData<FrostySdk.Ebx.SunHealGrenadeEntityData>
+	[EntityBinding(DataType = "SunHealGrenadeEntityData")]
+	public class SunHealGrenadeEntity : GrenadeEntity
 	{
-		public new FrostySdk.Ebx.SunHealGrenadeEntityData Data => data as FrostySdk.Ebx.SunHealGrenadeEntityData;
+		public new dynamic Data => data;
 
-		public SunHealGrenadeEntity(FrostySdk.Ebx.SunHealGrenadeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SunHealGrenadeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

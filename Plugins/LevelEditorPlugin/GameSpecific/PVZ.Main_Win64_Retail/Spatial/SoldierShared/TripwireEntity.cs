@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TripwireEntityData))]
-	public class TripwireEntity : GameComponentEntity, IEntityData<FrostySdk.Ebx.TripwireEntityData>
+	[EntityBinding(DataType = "TripwireEntityData")]
+	public class TripwireEntity : GameComponentEntity
 	{
-		public new FrostySdk.Ebx.TripwireEntityData Data => data as FrostySdk.Ebx.TripwireEntityData;
+		public new dynamic Data => data;
 
-		public TripwireEntity(FrostySdk.Ebx.TripwireEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TripwireEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

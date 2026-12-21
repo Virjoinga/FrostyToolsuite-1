@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OutdoorLightComponentData))]
-	public class OutdoorLightComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.OutdoorLightComponentData>
+	[EntityBinding(DataType = "OutdoorLightComponentData")]
+	public class OutdoorLightComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.OutdoorLightComponentData Data => data as FrostySdk.Ebx.OutdoorLightComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "OutdoorLightComponent";
 
-		public OutdoorLightComponent(FrostySdk.Ebx.OutdoorLightComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public OutdoorLightComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

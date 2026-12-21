@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AnimatedDriverEntityData))]
-	public class AnimatedDriverEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AnimatedDriverEntityData>
+	[EntityBinding(DataType = "AnimatedDriverEntityData")]
+	public class AnimatedDriverEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AnimatedDriverEntityData Data => data as FrostySdk.Ebx.AnimatedDriverEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AnimatedDriver";
 
-		public AnimatedDriverEntity(FrostySdk.Ebx.AnimatedDriverEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AnimatedDriverEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

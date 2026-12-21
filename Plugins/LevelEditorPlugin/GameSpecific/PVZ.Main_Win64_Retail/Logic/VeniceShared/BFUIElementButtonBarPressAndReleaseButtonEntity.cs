@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BFUIElementButtonBarPressAndReleaseButtonEntityData))]
-	public class BFUIElementButtonBarPressAndReleaseButtonEntity : BFUIElementButtonBarButtonEntity, IEntityData<FrostySdk.Ebx.BFUIElementButtonBarPressAndReleaseButtonEntityData>
+	[EntityBinding(DataType = "BFUIElementButtonBarPressAndReleaseButtonEntityData")]
+	public class BFUIElementButtonBarPressAndReleaseButtonEntity : BFUIElementButtonBarButtonEntity
 	{
-		public new FrostySdk.Ebx.BFUIElementButtonBarPressAndReleaseButtonEntityData Data => data as FrostySdk.Ebx.BFUIElementButtonBarPressAndReleaseButtonEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BFUIElementButtonBarPressAndReleaseButton";
 
-		public BFUIElementButtonBarPressAndReleaseButtonEntity(FrostySdk.Ebx.BFUIElementButtonBarPressAndReleaseButtonEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BFUIElementButtonBarPressAndReleaseButtonEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IntTrackData))]
-	public class IntTrack : PropertyTrackBase, IEntityData<FrostySdk.Ebx.IntTrackData>
+	[EntityBinding(DataType = "IntTrackData")]
+	public class IntTrack : PropertyTrackBase
 	{
-		public new FrostySdk.Ebx.IntTrackData Data => data as FrostySdk.Ebx.IntTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "IntTrack";
 
-		public IntTrack(FrostySdk.Ebx.IntTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public IntTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

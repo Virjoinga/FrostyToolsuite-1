@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TeamFilterEntityData))]
-	public class TeamFilterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TeamFilterEntityData>
+	[EntityBinding(DataType = "TeamFilterEntityData")]
+	public class TeamFilterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TeamFilterEntityData Data => data as FrostySdk.Ebx.TeamFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TeamFilter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public TeamFilterEntity(FrostySdk.Ebx.TeamFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TeamFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

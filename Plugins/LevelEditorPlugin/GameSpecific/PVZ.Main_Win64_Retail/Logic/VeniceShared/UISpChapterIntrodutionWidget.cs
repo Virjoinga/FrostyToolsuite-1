@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISpChapterIntrodutionWidgetData))]
-	public class UISpChapterIntrodutionWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISpChapterIntrodutionWidgetData>
+	[EntityBinding(DataType = "UISpChapterIntrodutionWidgetData")]
+	public class UISpChapterIntrodutionWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISpChapterIntrodutionWidgetData Data => data as FrostySdk.Ebx.UISpChapterIntrodutionWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISpChapterIntrodutionWidget";
 
-		public UISpChapterIntrodutionWidget(FrostySdk.Ebx.UISpChapterIntrodutionWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISpChapterIntrodutionWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TestCaseEntityData))]
-	public class TestCaseEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TestCaseEntityData>
+	[EntityBinding(DataType = "TestCaseEntityData")]
+	public class TestCaseEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TestCaseEntityData Data => data as FrostySdk.Ebx.TestCaseEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TestCase";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public TestCaseEntity(FrostySdk.Ebx.TestCaseEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TestCaseEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

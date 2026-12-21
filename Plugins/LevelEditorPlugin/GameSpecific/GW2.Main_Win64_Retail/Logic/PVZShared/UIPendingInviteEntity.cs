@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPendingInviteEntityData))]
-	public class UIPendingInviteEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIPendingInviteEntityData>
+	[EntityBinding(DataType = "UIPendingInviteEntityData")]
+	public class UIPendingInviteEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIPendingInviteEntityData Data => data as FrostySdk.Ebx.UIPendingInviteEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPendingInvite";
 
-		public UIPendingInviteEntity(FrostySdk.Ebx.UIPendingInviteEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPendingInviteEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

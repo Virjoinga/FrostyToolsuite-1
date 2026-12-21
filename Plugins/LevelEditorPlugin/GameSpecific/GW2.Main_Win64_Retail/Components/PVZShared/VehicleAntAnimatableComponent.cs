@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VehicleAntAnimatableComponentData))]
-	public class VehicleAntAnimatableComponent : GameComponent, IEntityData<FrostySdk.Ebx.VehicleAntAnimatableComponentData>
+	[EntityBinding(DataType = "VehicleAntAnimatableComponentData")]
+	public class VehicleAntAnimatableComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.VehicleAntAnimatableComponentData Data => data as FrostySdk.Ebx.VehicleAntAnimatableComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "VehicleAntAnimatableComponent";
 
-		public VehicleAntAnimatableComponent(FrostySdk.Ebx.VehicleAntAnimatableComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public VehicleAntAnimatableComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

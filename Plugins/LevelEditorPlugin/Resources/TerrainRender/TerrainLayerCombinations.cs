@@ -1,4 +1,5 @@
-﻿using FrostySdk.IO;
+﻿using FrostySdk.Managers.Entries;
+using FrostySdk.IO;
 using FrostySdk.Managers;
 using FrostySdk.Resources;
 using System;

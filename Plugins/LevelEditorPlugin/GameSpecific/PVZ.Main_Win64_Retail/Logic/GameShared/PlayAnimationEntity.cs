@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayAnimationEntityData))]
-	public class PlayAnimationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayAnimationEntityData>
+	[EntityBinding(DataType = "PlayAnimationEntityData")]
+	public class PlayAnimationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayAnimationEntityData Data => data as FrostySdk.Ebx.PlayAnimationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayAnimation";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PlayAnimationEntity(FrostySdk.Ebx.PlayAnimationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayAnimationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

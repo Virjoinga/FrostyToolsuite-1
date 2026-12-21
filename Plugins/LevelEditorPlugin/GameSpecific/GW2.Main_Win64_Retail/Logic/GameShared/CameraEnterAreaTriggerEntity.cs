@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CameraEnterAreaTriggerEntityData))]
-	public class CameraEnterAreaTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CameraEnterAreaTriggerEntityData>
+	[EntityBinding(DataType = "CameraEnterAreaTriggerEntityData")]
+	public class CameraEnterAreaTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CameraEnterAreaTriggerEntityData Data => data as FrostySdk.Ebx.CameraEnterAreaTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CameraEnterAreaTrigger";
 
-		public CameraEnterAreaTriggerEntity(FrostySdk.Ebx.CameraEnterAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CameraEnterAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

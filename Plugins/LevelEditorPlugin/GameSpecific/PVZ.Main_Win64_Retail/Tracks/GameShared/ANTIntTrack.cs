@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTIntTrackData))]
-	public class ANTIntTrack : IntTrack, IEntityData<FrostySdk.Ebx.ANTIntTrackData>
+	[EntityBinding(DataType = "ANTIntTrackData")]
+	public class ANTIntTrack : IntTrack
 	{
-		public new FrostySdk.Ebx.ANTIntTrackData Data => data as FrostySdk.Ebx.ANTIntTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTIntTrack";
 
-		public ANTIntTrack(FrostySdk.Ebx.ANTIntTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTIntTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

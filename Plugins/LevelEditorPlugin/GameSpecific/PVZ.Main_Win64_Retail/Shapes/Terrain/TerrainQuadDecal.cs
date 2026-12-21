@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TerrainQuadDecalData))]
-	public class TerrainQuadDecal : VisualVectorShape, IEntityData<FrostySdk.Ebx.TerrainQuadDecalData>
+	[EntityBinding(DataType = "TerrainQuadDecalData")]
+	public class TerrainQuadDecal : VisualVectorShape
 	{
-		public new FrostySdk.Ebx.TerrainQuadDecalData Data => data as FrostySdk.Ebx.TerrainQuadDecalData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TerrainQuadDecal";
 
-		public TerrainQuadDecal(FrostySdk.Ebx.TerrainQuadDecalData inData, Entity inParent)
-			: base(inData, inParent)
+		public TerrainQuadDecal(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

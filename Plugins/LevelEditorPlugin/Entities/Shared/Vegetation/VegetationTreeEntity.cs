@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render.Proxies;
 using System;
@@ -9,14 +10,14 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.VegetationTreeEntityData))]
-    public class VegetationTreeEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.VegetationTreeEntityData>
+    [EntityBinding(DataType = "VegetationTreeEntityData")]
+    public class VegetationTreeEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.VegetationTreeEntityData Data => data as FrostySdk.Ebx.VegetationTreeEntityData;
+        public new dynamic Data => data;
         public Assets.MeshAsset Mesh { get; private set; }
 
-        public VegetationTreeEntity(FrostySdk.Ebx.VegetationTreeEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public VegetationTreeEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             Mesh = LoadedAssetManager.Instance.LoadAsset<Assets.MeshAsset>(this, Data.Mesh);
         }

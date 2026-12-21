@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUnlockQueryEntityData))]
-	public class PVZUnlockQueryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZUnlockQueryEntityData>
+	[EntityBinding(DataType = "PVZUnlockQueryEntityData")]
+	public class PVZUnlockQueryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZUnlockQueryEntityData Data => data as FrostySdk.Ebx.PVZUnlockQueryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUnlockQuery";
 
-		public PVZUnlockQueryEntity(FrostySdk.Ebx.PVZUnlockQueryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUnlockQueryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

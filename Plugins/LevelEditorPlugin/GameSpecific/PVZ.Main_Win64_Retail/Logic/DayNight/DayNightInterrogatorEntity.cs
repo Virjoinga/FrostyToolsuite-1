@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DayNightInterrogatorEntityData))]
-	public class DayNightInterrogatorEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DayNightInterrogatorEntityData>
+	[EntityBinding(DataType = "DayNightInterrogatorEntityData")]
+	public class DayNightInterrogatorEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DayNightInterrogatorEntityData Data => data as FrostySdk.Ebx.DayNightInterrogatorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DayNightInterrogator";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public DayNightInterrogatorEntity(FrostySdk.Ebx.DayNightInterrogatorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DayNightInterrogatorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterProjectileEntityData))]
-	public class PVZCharacterProjectileEntity : GhostedProjectileEntity, IEntityData<FrostySdk.Ebx.PVZCharacterProjectileEntityData>
+	[EntityBinding(DataType = "PVZCharacterProjectileEntityData")]
+	public class PVZCharacterProjectileEntity : GhostedProjectileEntity
 	{
-		public new FrostySdk.Ebx.PVZCharacterProjectileEntityData Data => data as FrostySdk.Ebx.PVZCharacterProjectileEntityData;
+		public new dynamic Data => data;
 
-		public PVZCharacterProjectileEntity(FrostySdk.Ebx.PVZCharacterProjectileEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterProjectileEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

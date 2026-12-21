@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PathLinkEntityData))]
-	public class PathLinkEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PathLinkEntityData>
+	[EntityBinding(DataType = "PathLinkEntityData")]
+	public class PathLinkEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PathLinkEntityData Data => data as FrostySdk.Ebx.PathLinkEntityData;
+		public new dynamic Data => data;
 
-		public PathLinkEntity(FrostySdk.Ebx.PathLinkEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PathLinkEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

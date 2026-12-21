@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render.Proxies;
 using System;
@@ -10,14 +11,14 @@ using System.Numerics;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.MeshProxyEntityData))]
-    public class MeshProxyEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.MeshProxyEntityData>
+    [EntityBinding(DataType = "MeshProxyEntityData")]
+    public class MeshProxyEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.MeshProxyEntityData Data => data as FrostySdk.Ebx.MeshProxyEntityData;
+        public new dynamic Data => data;
         public Assets.MeshAsset Mesh { get; private set; }
 
-        public MeshProxyEntity(FrostySdk.Ebx.MeshProxyEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public MeshProxyEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             Mesh = LoadedAssetManager.Instance.LoadAsset<Assets.MeshAsset>(this, Data.Mesh);
         }

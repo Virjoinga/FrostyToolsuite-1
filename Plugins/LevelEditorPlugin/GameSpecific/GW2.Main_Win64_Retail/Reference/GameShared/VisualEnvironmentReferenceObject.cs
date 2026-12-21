@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.VisualEnvironmentReferenceObjectData))]
-	public class VisualEnvironmentReferenceObject : LogicReferenceObject, IEntityData<FrostySdk.Ebx.VisualEnvironmentReferenceObjectData>
+	[EntityBinding(DataType = "VisualEnvironmentReferenceObjectData")]
+	public class VisualEnvironmentReferenceObject : LogicReferenceObject
 	{
-		public new FrostySdk.Ebx.VisualEnvironmentReferenceObjectData Data => data as FrostySdk.Ebx.VisualEnvironmentReferenceObjectData;
+		public new dynamic Data => data;
 
-		public VisualEnvironmentReferenceObject(FrostySdk.Ebx.VisualEnvironmentReferenceObjectData inData, Entity inParent)
-			: base(inData, inParent)
+		public VisualEnvironmentReferenceObject(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZRoundOverEntityData))]
-	public class PVZRoundOverEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZRoundOverEntityData>
+	[EntityBinding(DataType = "PVZRoundOverEntityData")]
+	public class PVZRoundOverEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZRoundOverEntityData Data => data as FrostySdk.Ebx.PVZRoundOverEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZRoundOver";
 
-		public PVZRoundOverEntity(FrostySdk.Ebx.PVZRoundOverEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZRoundOverEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

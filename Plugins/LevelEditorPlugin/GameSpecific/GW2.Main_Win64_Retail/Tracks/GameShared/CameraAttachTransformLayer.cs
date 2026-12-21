@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CameraAttachTransformLayerData))]
-	public class CameraAttachTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.CameraAttachTransformLayerData>
+	[EntityBinding(DataType = "CameraAttachTransformLayerData")]
+	public class CameraAttachTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.CameraAttachTransformLayerData Data => data as FrostySdk.Ebx.CameraAttachTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CameraAttachTransformLayer";
 
-		public CameraAttachTransformLayer(FrostySdk.Ebx.CameraAttachTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public CameraAttachTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

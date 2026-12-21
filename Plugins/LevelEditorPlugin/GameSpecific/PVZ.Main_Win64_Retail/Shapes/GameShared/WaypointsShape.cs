@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaypointsShapeData))]
-	public class WaypointsShape : VectorShape, IEntityData<FrostySdk.Ebx.WaypointsShapeData>
+	[EntityBinding(DataType = "WaypointsShapeData")]
+	public class WaypointsShape : VectorShape
 	{
-		public new FrostySdk.Ebx.WaypointsShapeData Data => data as FrostySdk.Ebx.WaypointsShapeData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WaypointsShape";
 
-		public WaypointsShape(FrostySdk.Ebx.WaypointsShapeData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaypointsShape(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

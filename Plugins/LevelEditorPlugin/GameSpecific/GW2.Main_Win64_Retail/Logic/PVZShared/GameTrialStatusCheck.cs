@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GameTrialStatusCheckData))]
-	public class GameTrialStatusCheck : LogicEntity, IEntityData<FrostySdk.Ebx.GameTrialStatusCheckData>
+	[EntityBinding(DataType = "GameTrialStatusCheckData")]
+	public class GameTrialStatusCheck : LogicEntity
 	{
-		public new FrostySdk.Ebx.GameTrialStatusCheckData Data => data as FrostySdk.Ebx.GameTrialStatusCheckData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GameTrialStatusCheck";
 
-		public GameTrialStatusCheck(FrostySdk.Ebx.GameTrialStatusCheckData inData, Entity inParent)
-			: base(inData, inParent)
+		public GameTrialStatusCheck(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

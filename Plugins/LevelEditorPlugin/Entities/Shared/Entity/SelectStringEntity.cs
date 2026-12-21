@@ -1,17 +1,18 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 using CString = FrostySdk.Ebx.CString;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SelectStringEntityData))]
-	public class SelectStringEntity : SelectPropertyEntity, IEntityData<FrostySdk.Ebx.SelectStringEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "SelectStringEntityData")]
+	public class SelectStringEntity : SelectPropertyEntity
 	{
         protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-        public new FrostySdk.Ebx.SelectStringEntityData Data => data as FrostySdk.Ebx.SelectStringEntityData;
+        public new dynamic Data => data;
 		public override string DisplayName => "SelectString";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
             get
@@ -28,8 +29,8 @@ namespace LevelEditorPlugin.Entities
 
         protected List<Event<InputEvent>> selectEvents = new List<Event<InputEvent>>();
 
-        public SelectStringEntity(FrostySdk.Ebx.SelectStringEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public SelectStringEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
             for (int i = 0; i < inData.Inputs.Count; i++)
@@ -73,5 +74,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-
-#endif

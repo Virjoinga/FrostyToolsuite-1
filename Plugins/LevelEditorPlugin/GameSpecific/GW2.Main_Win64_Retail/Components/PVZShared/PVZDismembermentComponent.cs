@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZDismembermentComponentData))]
-	public class PVZDismembermentComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZDismembermentComponentData>
+	[EntityBinding(DataType = "PVZDismembermentComponentData")]
+	public class PVZDismembermentComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZDismembermentComponentData Data => data as FrostySdk.Ebx.PVZDismembermentComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZDismembermentComponent";
 
-		public PVZDismembermentComponent(FrostySdk.Ebx.PVZDismembermentComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZDismembermentComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

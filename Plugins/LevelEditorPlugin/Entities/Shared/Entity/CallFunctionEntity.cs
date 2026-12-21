@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CallFunctionEntityData))]
-	public class CallFunctionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CallFunctionEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "CallFunctionEntityData")]
+	public class CallFunctionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CallFunctionEntityData Data => data as FrostySdk.Ebx.CallFunctionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CallFunction";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CallFunctionEntity(FrostySdk.Ebx.CallFunctionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CallFunctionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

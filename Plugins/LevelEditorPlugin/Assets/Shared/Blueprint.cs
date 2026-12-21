@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Editors;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Editors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,16 +9,16 @@ using FrostySdk.Ebx;
 
 namespace LevelEditorPlugin.Assets
 {
-    public class Blueprint : Asset, IAssetData<FrostySdk.Ebx.Blueprint>
+    public class Blueprint : Asset
     {
-        public FrostySdk.Ebx.Blueprint Data => data as FrostySdk.Ebx.Blueprint;
+        public dynamic Data => data;
 
-        public Blueprint(Guid fileGuid, FrostySdk.Ebx.Blueprint inData)
-            : base(fileGuid, inData)
+        public Blueprint(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
 
-        public virtual FrostySdk.Ebx.ReferenceObjectData CreateEntityData()
+        public virtual dynamic CreateEntityData()
         {
             return null;
         }
@@ -25,9 +26,9 @@ namespace LevelEditorPlugin.Assets
         public string GetNextAvailablePropertyValue()
         {
             int index = 0;
-            InterfaceDescriptorData interfaceDesc = Data.Interface.GetObjectAs<FrostySdk.Ebx.InterfaceDescriptorData>();
+            dynamic interfaceDesc = LevelEditorPlugin.Editors.Utils.GetObjectAs(Data.Interface, "InterfaceDescriptorData");
 
-            while (interfaceDesc.Fields.Find(f => ((string)f.Name).Equals($"PropertyValue_{index}")) != null)
+            while (EbxHelper.Items((object)interfaceDesc.Fields).FirstOrDefault(f => ((string)f.Name).Equals($"PropertyValue_{index}")) != null)
                 index++;
 
             return $"PropertyValue_{index}";

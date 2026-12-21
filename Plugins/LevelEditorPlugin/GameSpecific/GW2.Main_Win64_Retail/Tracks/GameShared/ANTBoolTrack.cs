@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTBoolTrackData))]
-	public class ANTBoolTrack : BoolTrack, IEntityData<FrostySdk.Ebx.ANTBoolTrackData>
+	[EntityBinding(DataType = "ANTBoolTrackData")]
+	public class ANTBoolTrack : BoolTrack
 	{
-		public new FrostySdk.Ebx.ANTBoolTrackData Data => data as FrostySdk.Ebx.ANTBoolTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTBoolTrack";
 
-		public ANTBoolTrack(FrostySdk.Ebx.ANTBoolTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTBoolTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PhantomComponentData))]
-	public class PhantomComponent : GameComponent, IEntityData<FrostySdk.Ebx.PhantomComponentData>
+	[EntityBinding(DataType = "PhantomComponentData")]
+	public class PhantomComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PhantomComponentData Data => data as FrostySdk.Ebx.PhantomComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PhantomComponent";
 
-		public PhantomComponent(FrostySdk.Ebx.PhantomComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PhantomComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

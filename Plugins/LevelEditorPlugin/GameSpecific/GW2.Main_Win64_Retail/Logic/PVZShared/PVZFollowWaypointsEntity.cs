@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZFollowWaypointsEntityData))]
-	public class PVZFollowWaypointsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZFollowWaypointsEntityData>
+	[EntityBinding(DataType = "PVZFollowWaypointsEntityData")]
+	public class PVZFollowWaypointsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZFollowWaypointsEntityData Data => data as FrostySdk.Ebx.PVZFollowWaypointsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZFollowWaypoints";
 
-		public PVZFollowWaypointsEntity(FrostySdk.Ebx.PVZFollowWaypointsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZFollowWaypointsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

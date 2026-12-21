@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIScrollbarElementEntityData))]
-	public class UIScrollbarElementEntity : UIElementEntity, IEntityData<FrostySdk.Ebx.UIScrollbarElementEntityData>
+	[EntityBinding(DataType = "UIScrollbarElementEntityData")]
+	public class UIScrollbarElementEntity : UIElementEntity
 	{
-		public new FrostySdk.Ebx.UIScrollbarElementEntityData Data => data as FrostySdk.Ebx.UIScrollbarElementEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIScrollbarElement";
 
-		public UIScrollbarElementEntity(FrostySdk.Ebx.UIScrollbarElementEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIScrollbarElementEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientTimeChallengeEntityData))]
-	public class ClientTimeChallengeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientTimeChallengeEntityData>
+	[EntityBinding(DataType = "ClientTimeChallengeEntityData")]
+	public class ClientTimeChallengeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientTimeChallengeEntityData Data => data as FrostySdk.Ebx.ClientTimeChallengeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientTimeChallenge";
 
-		public ClientTimeChallengeEntity(FrostySdk.Ebx.ClientTimeChallengeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientTimeChallengeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

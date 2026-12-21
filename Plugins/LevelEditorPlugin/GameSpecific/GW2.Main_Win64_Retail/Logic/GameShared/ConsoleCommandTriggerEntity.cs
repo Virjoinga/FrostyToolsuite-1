@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ConsoleCommandTriggerEntityData))]
-	public class ConsoleCommandTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ConsoleCommandTriggerEntityData>
+	[EntityBinding(DataType = "ConsoleCommandTriggerEntityData")]
+	public class ConsoleCommandTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ConsoleCommandTriggerEntityData Data => data as FrostySdk.Ebx.ConsoleCommandTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ConsoleCommandTrigger";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ConsoleCommandTriggerEntity(FrostySdk.Ebx.ConsoleCommandTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ConsoleCommandTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

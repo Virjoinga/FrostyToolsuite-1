@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsActivatorComponentData))]
-	public class ModsActivatorComponent : GameComponent, IEntityData<FrostySdk.Ebx.ModsActivatorComponentData>
+	[EntityBinding(DataType = "ModsActivatorComponentData")]
+	public class ModsActivatorComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.ModsActivatorComponentData Data => data as FrostySdk.Ebx.ModsActivatorComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsActivatorComponent";
 
-		public ModsActivatorComponent(FrostySdk.Ebx.ModsActivatorComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsActivatorComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

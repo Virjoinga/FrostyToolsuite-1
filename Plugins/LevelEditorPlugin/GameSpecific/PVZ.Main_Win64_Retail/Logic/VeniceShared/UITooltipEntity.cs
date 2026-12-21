@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITooltipEntityData))]
-	public class UITooltipEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UITooltipEntityData>
+	[EntityBinding(DataType = "UITooltipEntityData")]
+	public class UITooltipEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UITooltipEntityData Data => data as FrostySdk.Ebx.UITooltipEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITooltip";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public UITooltipEntity(FrostySdk.Ebx.UITooltipEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITooltipEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

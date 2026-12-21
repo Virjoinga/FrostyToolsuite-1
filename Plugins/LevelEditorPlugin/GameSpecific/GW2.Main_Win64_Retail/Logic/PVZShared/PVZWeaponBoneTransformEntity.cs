@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZWeaponBoneTransformEntityData))]
-	public class PVZWeaponBoneTransformEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZWeaponBoneTransformEntityData>
+	[EntityBinding(DataType = "PVZWeaponBoneTransformEntityData")]
+	public class PVZWeaponBoneTransformEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZWeaponBoneTransformEntityData Data => data as FrostySdk.Ebx.PVZWeaponBoneTransformEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZWeaponBoneTransform";
 
-		public PVZWeaponBoneTransformEntity(FrostySdk.Ebx.PVZWeaponBoneTransformEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZWeaponBoneTransformEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

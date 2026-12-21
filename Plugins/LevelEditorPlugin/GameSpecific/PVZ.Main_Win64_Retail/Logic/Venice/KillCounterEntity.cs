@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.KillCounterEntityData))]
-	public class KillCounterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.KillCounterEntityData>
+	[EntityBinding(DataType = "KillCounterEntityData")]
+	public class KillCounterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.KillCounterEntityData Data => data as FrostySdk.Ebx.KillCounterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "KillCounter";
 
-		public KillCounterEntity(FrostySdk.Ebx.KillCounterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public KillCounterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

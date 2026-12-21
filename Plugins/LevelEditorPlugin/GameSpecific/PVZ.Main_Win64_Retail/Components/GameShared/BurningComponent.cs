@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BurningComponentData))]
-	public class BurningComponent : Component, IEntityData<FrostySdk.Ebx.BurningComponentData>
+	[EntityBinding(DataType = "BurningComponentData")]
+	public class BurningComponent : Component
 	{
-		public new FrostySdk.Ebx.BurningComponentData Data => data as FrostySdk.Ebx.BurningComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BurningComponent";
 
-		public BurningComponent(FrostySdk.Ebx.BurningComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BurningComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

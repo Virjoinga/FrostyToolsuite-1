@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICoopPlayerAttributeEntityData))]
-	public class UICoopPlayerAttributeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UICoopPlayerAttributeEntityData>
+	[EntityBinding(DataType = "UICoopPlayerAttributeEntityData")]
+	public class UICoopPlayerAttributeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UICoopPlayerAttributeEntityData Data => data as FrostySdk.Ebx.UICoopPlayerAttributeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICoopPlayerAttribute";
 
-		public UICoopPlayerAttributeEntity(FrostySdk.Ebx.UICoopPlayerAttributeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICoopPlayerAttributeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

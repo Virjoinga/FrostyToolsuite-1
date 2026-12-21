@@ -1,13 +1,14 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RandomIntEntityData))]
-	public class RandomIntEntity : LogicEntity, IEntityData<FrostySdk.Ebx.RandomIntEntityData>
+	[EntityBinding(DataType = "RandomIntEntityData")]
+	public class RandomIntEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.RandomIntEntityData Data => data as FrostySdk.Ebx.RandomIntEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RandomInt";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
 			get => new List<ConnectionDesc>()
@@ -23,8 +24,8 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-        public RandomIntEntity(FrostySdk.Ebx.RandomIntEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public RandomIntEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

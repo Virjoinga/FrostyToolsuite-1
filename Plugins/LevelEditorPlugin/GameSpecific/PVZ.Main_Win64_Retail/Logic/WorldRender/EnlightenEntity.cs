@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EnlightenEntityData))]
-	public class EnlightenEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EnlightenEntityData>
+	[EntityBinding(DataType = "EnlightenEntityData")]
+	public class EnlightenEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.EnlightenEntityData Data => data as FrostySdk.Ebx.EnlightenEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Enlighten";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public EnlightenEntity(FrostySdk.Ebx.EnlightenEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EnlightenEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DriverStaticObjectComponentData))]
-	public class DriverStaticObjectComponent : DriverComponent, IEntityData<FrostySdk.Ebx.DriverStaticObjectComponentData>
+	[EntityBinding(DataType = "DriverStaticObjectComponentData")]
+	public class DriverStaticObjectComponent : DriverComponent
 	{
-		public new FrostySdk.Ebx.DriverStaticObjectComponentData Data => data as FrostySdk.Ebx.DriverStaticObjectComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DriverStaticObjectComponent";
 
-		public DriverStaticObjectComponent(FrostySdk.Ebx.DriverStaticObjectComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DriverStaticObjectComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

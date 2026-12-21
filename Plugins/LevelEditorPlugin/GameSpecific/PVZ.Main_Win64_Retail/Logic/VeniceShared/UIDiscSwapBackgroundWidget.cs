@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIDiscSwapBackgroundWidgetData))]
-	public class UIDiscSwapBackgroundWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIDiscSwapBackgroundWidgetData>
+	[EntityBinding(DataType = "UIDiscSwapBackgroundWidgetData")]
+	public class UIDiscSwapBackgroundWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIDiscSwapBackgroundWidgetData Data => data as FrostySdk.Ebx.UIDiscSwapBackgroundWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIDiscSwapBackgroundWidget";
 
-		public UIDiscSwapBackgroundWidget(FrostySdk.Ebx.UIDiscSwapBackgroundWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIDiscSwapBackgroundWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

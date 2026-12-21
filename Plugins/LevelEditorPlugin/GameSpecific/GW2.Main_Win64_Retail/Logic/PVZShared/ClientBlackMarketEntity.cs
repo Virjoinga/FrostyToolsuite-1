@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientBlackMarketEntityData))]
-	public class ClientBlackMarketEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientBlackMarketEntityData>
+	[EntityBinding(DataType = "ClientBlackMarketEntityData")]
+	public class ClientBlackMarketEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientBlackMarketEntityData Data => data as FrostySdk.Ebx.ClientBlackMarketEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientBlackMarket";
 
-		public ClientBlackMarketEntity(FrostySdk.Ebx.ClientBlackMarketEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientBlackMarketEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

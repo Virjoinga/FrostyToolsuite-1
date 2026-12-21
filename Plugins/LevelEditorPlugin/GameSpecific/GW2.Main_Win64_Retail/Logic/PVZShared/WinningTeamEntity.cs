@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WinningTeamEntityData))]
-	public class WinningTeamEntity : LogicEntity, IEntityData<FrostySdk.Ebx.WinningTeamEntityData>
+	[EntityBinding(DataType = "WinningTeamEntityData")]
+	public class WinningTeamEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.WinningTeamEntityData Data => data as FrostySdk.Ebx.WinningTeamEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WinningTeam";
 
-		public WinningTeamEntity(FrostySdk.Ebx.WinningTeamEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WinningTeamEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

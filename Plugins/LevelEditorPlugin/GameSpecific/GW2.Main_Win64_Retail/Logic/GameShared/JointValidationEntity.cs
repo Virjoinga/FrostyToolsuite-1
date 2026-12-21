@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.JointValidationEntityData))]
-	public class JointValidationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.JointValidationEntityData>
+	[EntityBinding(DataType = "JointValidationEntityData")]
+	public class JointValidationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.JointValidationEntityData Data => data as FrostySdk.Ebx.JointValidationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "JointValidation";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public JointValidationEntity(FrostySdk.Ebx.JointValidationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public JointValidationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

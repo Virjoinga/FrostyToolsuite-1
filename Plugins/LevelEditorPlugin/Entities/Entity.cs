@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,12 +20,14 @@ namespace LevelEditorPlugin.Entities
     public class TypeProviderAttribute : Attribute
     {
         public string TypeName { get; set; }
-        public Type Type { get; set; }
+        public Type Type => type ?? EbxHelper.GetType(TypeName);
 
-        public TypeProviderAttribute(string typeName, Type type)
+        private Type type;
+
+        public TypeProviderAttribute(string typeName, Type type = null)
         {
             TypeName = typeName;
-            Type = type;
+            this.type = type;
         }
     }
     public interface IObjectStringConverter
@@ -37,44 +40,44 @@ namespace LevelEditorPlugin.Entities
     [TypeProvider("Float32", typeof(float))] public class FloatValueConverter : IObjectStringConverter { public object ConvertToObject(string value) { return float.Parse(value); } public string ConvertToString(object value, bool includeType) { return $"{((includeType) ? "Float32 " : "")}{value}"; } }
     [TypeProvider("Int32", typeof(int))] public class IntValueConverter : IObjectStringConverter { public object ConvertToObject(string value) { return int.Parse(value); } public string ConvertToString(object value, bool includeType) { return $"{((includeType) ? "Int32 " : "")}{value}"; } }
     [TypeProvider("Boolean", typeof(bool))] public class BooleanValueConverter : IObjectStringConverter { public object ConvertToObject(string value) { return (value.Equals("True", StringComparison.OrdinalIgnoreCase) ? true : false); } public string ConvertToString(object value, bool includeType) { return $"{((includeType) ? "Boolean " : "")}{((bool)value ? "True" : "False")}"; } }
-    [TypeProvider("Vec2", typeof(FrostySdk.Ebx.Vec2))]
+    [TypeProvider("Vec2")]
     public class Vec2ValueConverter : IObjectStringConverter
     {
         public object ConvertToObject(string value)
         {
             string[] values = value.Split(new[] { '(', ')', ',' }, StringSplitOptions.RemoveEmptyEntries);
-            return new FrostySdk.Ebx.Vec2()
+            return EbxHelper.Create("Vec2", o0 =>
             {
-                x = float.Parse(values[0]),
-                y = float.Parse(values[1])
-            };
+                o0.x = float.Parse(values[0]);
+                o0.y = float.Parse(values[1]);
+            });
         }
         public string ConvertToString(object value, bool includeType)
         {
-            Vec2 vec = value as FrostySdk.Ebx.Vec2;
+            dynamic vec = EbxHelper.As(value, "Vec2");
             return $"{((includeType) ? "Vec2 " : "")}({vec.x},{vec.y})";
         }
     }
-    [TypeProvider("Vec3", typeof(FrostySdk.Ebx.Vec3))]
+    [TypeProvider("Vec3")]
     public class Vec3ValueConverter : IObjectStringConverter
     {
         public object ConvertToObject(string value)
         {
             string[] values = value.Split(new[] { '(', ')', ',' }, StringSplitOptions.RemoveEmptyEntries);
-            return new FrostySdk.Ebx.Vec3()
+            return EbxHelper.Create("Vec3", o0 =>
             {
-                x = float.Parse(values[0]),
-                y = float.Parse(values[1]),
-                z = float.Parse(values[2])
-            };
+                o0.x = float.Parse(values[0]);
+                o0.y = float.Parse(values[1]);
+                o0.z = float.Parse(values[2]);
+            });
         }
         public string ConvertToString(object value, bool includeType)
         {
-            Vec3 vec = value as FrostySdk.Ebx.Vec3;
+            dynamic vec = EbxHelper.As(value, "Vec3");
             return $"{((includeType) ? "Vec3 " : "")}({vec.x},{vec.y},{vec.z})";
         }
     }
-    [TypeProvider("LinearTransform", typeof(FrostySdk.Ebx.LinearTransform))]
+    [TypeProvider("LinearTransform")]
     public class LinearTransformValueConverter : IObjectStringConverter
     {
         private Vec3ValueConverter vec3ValueConverter = new Vec3ValueConverter();
@@ -82,17 +85,17 @@ namespace LevelEditorPlugin.Entities
         public object ConvertToObject(string value)
         {
             string[] values = value.Split(new[] { '(', ')', ',' }, StringSplitOptions.RemoveEmptyEntries);
-            return new FrostySdk.Ebx.LinearTransform()
+            return EbxHelper.Create("LinearTransform", o0 =>
             {
-                right = new FrostySdk.Ebx.Vec3() { x = float.Parse(values[0]), y = float.Parse(values[1]), z = float.Parse(values[2]) },
-                up = new FrostySdk.Ebx.Vec3() { x = float.Parse(values[3]), y = float.Parse(values[4]), z = float.Parse(values[5]) },
-                forward = new FrostySdk.Ebx.Vec3() { x = float.Parse(values[6]), y = float.Parse(values[7]), z = float.Parse(values[8]) },
-                trans = new FrostySdk.Ebx.Vec3() { x = float.Parse(values[9]), y = float.Parse(values[10]), z = float.Parse(values[11]) }
-            };
+                o0.right = EbxHelper.Create("Vec3", o1 => { o1.x = float.Parse(values[0]); o1.y = float.Parse(values[1]); o1.z = float.Parse(values[2]); });
+                o0.up = EbxHelper.Create("Vec3", o1 => { o1.x = float.Parse(values[3]); o1.y = float.Parse(values[4]); o1.z = float.Parse(values[5]); });
+                o0.forward = EbxHelper.Create("Vec3", o1 => { o1.x = float.Parse(values[6]); o1.y = float.Parse(values[7]); o1.z = float.Parse(values[8]); });
+                o0.trans = EbxHelper.Create("Vec3", o1 => { o1.x = float.Parse(values[9]); o1.y = float.Parse(values[10]); o1.z = float.Parse(values[11]); });
+            });
         }
         public string ConvertToString(object value, bool includeType)
         {
-            LinearTransform lt = value as FrostySdk.Ebx.LinearTransform;
+            dynamic lt = EbxHelper.As(value, "LinearTransform");
             return $"{((includeType) ? "LinearTransform " : "")}({vec3ValueConverter.ConvertToString(lt.right, false)},{vec3ValueConverter.ConvertToString(lt.up, false)},{vec3ValueConverter.ConvertToString(lt.forward, false)},{vec3ValueConverter.ConvertToString(lt.trans, false)})";
         }
     }
@@ -104,12 +107,12 @@ namespace LevelEditorPlugin.Entities
 
         private IObjectStringConverter valueConverter;
 
-        private FrostySdk.Ebx.DataField dataField;
-        private FrostySdk.Ebx.PropertyConnection propConnection;
+        private dynamic dataField;
+        private dynamic propConnection;
         private Assets.Blueprint blueprint;
         private bool usesOriginalData;
 
-        public PropertyValue(FrostySdk.Ebx.CString name, FrostySdk.Ebx.DataField inDataField, FrostySdk.Ebx.PropertyConnection inPropConnection, Assets.Blueprint inBlueprint)
+        public PropertyValue(FrostySdk.Ebx.CString name, dynamic inDataField, dynamic inPropConnection, Assets.Blueprint inBlueprint)
         {
             dataField = inDataField;
             propConnection = inPropConnection;
@@ -148,15 +151,15 @@ namespace LevelEditorPlugin.Entities
                     // data field value.
 
                     string newName = blueprint.GetNextAvailablePropertyValue();
-                    dataField = new FrostySdk.Ebx.DataField()
+                    dataField = EbxHelper.Create("DataField", o0 =>
                     {
-                        AccessType = dataField.AccessType,
-                        Name = newName,
-                        Value = "",
-                        ValueRef = dataField.ValueRef
-                    };
+                        o0.AccessType = dataField.AccessType;
+                        o0.Name = newName;
+                        o0.Value = "";
+                        o0.ValueRef = dataField.ValueRef;
+                    });
 
-                    InterfaceDescriptorData interfaceDesc = blueprint.Data.Interface.GetObjectAs<FrostySdk.Ebx.InterfaceDescriptorData>();
+                    dynamic interfaceDesc = LevelEditorPlugin.Editors.Utils.GetObjectAs(blueprint.Data.Interface, "InterfaceDescriptorData");
                     interfaceDesc.Fields.Add(dataField);
 
                     // Replace the source field with our new source field
@@ -236,7 +239,7 @@ namespace LevelEditorPlugin.Entities
                 return data.GetType().Name;
             }
         }
-        public virtual FrostySdk.Ebx.Realm Realm => FrostySdk.Ebx.Realm.Realm_ClientAndServer;
+        public virtual dynamic Realm => EbxHelper.Enum("Realm", "Realm_ClientAndServer");
         public Layers.SceneLayer Layer { get; set; }
         public virtual bool RequiresTransformUpdate
         {
@@ -252,7 +255,7 @@ namespace LevelEditorPlugin.Entities
         protected Entity parent;
         protected Entity owner;
 
-        protected FrostySdk.Ebx.GameObjectData data;
+        protected dynamic data;
         protected bool isVisible;
 
         protected List<PropertyValue> propertyValues = new List<PropertyValue>();
@@ -268,7 +271,7 @@ namespace LevelEditorPlugin.Entities
 
         public event EventHandler<EntityModifiedEventArgs> EntityModified;
 
-        public Entity(FrostySdk.Ebx.GameObjectData inData, Entity inParent)
+        public Entity(dynamic inData, Entity inParent)
         {
             data = inData;
             parent = inParent;
@@ -279,10 +282,8 @@ namespace LevelEditorPlugin.Entities
             {
                 if (inParent is ReferenceObject)
                     fileGuid = (inParent as ReferenceObject).Blueprint.FileGuid;
-#if !GW1
                 else if (inParent is LogicPrefabReferenceObject)
                     fileGuid = (inParent as LogicPrefabReferenceObject).Blueprint.FileGuid;
-#endif
                 else
                     fileGuid = inParent.FileGuid;
 
@@ -349,7 +350,7 @@ namespace LevelEditorPlugin.Entities
             return data;
         }
 
-        public void AddPropertyValue(string name, FrostySdk.Ebx.DataField dataField, FrostySdk.Ebx.PropertyConnection propConnection, Assets.Blueprint blueprint)
+        public void AddPropertyValue(string name, dynamic dataField, dynamic propConnection, Assets.Blueprint blueprint)
         {
             propertyValues.Add(new PropertyValue(name, dataField, propConnection, blueprint));
         }
@@ -389,65 +390,89 @@ namespace LevelEditorPlugin.Entities
         {
         }
 
-        protected Entity CreateEntity(FrostySdk.Ebx.GameObjectData objectData)
+        protected Entity CreateEntity(dynamic objectData)
         {
             return CreateEntity(objectData, this);
         }
 
-        private static Dictionary<Type, Type> entityTypes = new Dictionary<Type, Type>();
-        public static Entity CreateEntity(FrostySdk.Ebx.GameObjectData objectData, Entity parent, EntityWorld inWorld = null)
+        private static Dictionary<string, Type> entityTypes = new Dictionary<string, Type>();
+
+        public static Type GetEntityType(string dataTypeName)
+        {
+            EnsureEntityTypes();
+            return entityTypes.TryGetValue(dataTypeName, out Type type) ? type : null;
+        }
+
+        private static void EnsureEntityTypes()
+        {
+            if (entityTypes.Count != 0)
+            {
+                return;
+            }
+
+            foreach (Type type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttribute<EntityBindingAttribute>() != null && GameProfile.IsActive(t)))
+            {
+                EntityBindingAttribute attr = type.GetCustomAttribute<EntityBindingAttribute>();
+                if (!entityTypes.TryGetValue(attr.DataType, out Type existing) || (GameProfile.IsGameSpecific(type) && !GameProfile.IsGameSpecific(existing)))
+                {
+                    entityTypes[attr.DataType] = type;
+                }
+            }
+        }
+        public static Entity CreateEntity(dynamic objectData, Entity parent, EntityWorld inWorld = null)
         {
             if (objectData == null)
                 return null;
 
-            if (entityTypes.Count == 0)
-            {
-                foreach (Type type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttribute<EntityBindingAttribute>() != null))
-                {
-                    EntityBindingAttribute attr = type.GetCustomAttribute<EntityBindingAttribute>();
-                    entityTypes.Add(attr.DataType, type);
-                }
-            }
+            EnsureEntityTypes();
 
             Type objectDataType = objectData.GetType();
-            if (entityTypes.ContainsKey(objectDataType))
+            if (entityTypes.ContainsKey(objectDataType.Name))
             {
-                Type objectType = entityTypes[objectDataType];
-                //try
-                //{
+                Type objectType = entityTypes[objectDataType.Name];
+                try
+                {
                     return (inWorld != null)
                         ? (Entity)Activator.CreateInstance(objectType, new object[] { objectData, parent, inWorld })
                         : (Entity)Activator.CreateInstance(objectType, new object[] { objectData, parent });
-                //}
-                //catch (Exception)
-                //{
-                    //return null;
-                //}
+                }
+                catch (TargetInvocationException ex)
+                {
+                    Exception inner = ex;
+                    while (inner is TargetInvocationException && inner.InnerException != null)
+                        inner = inner.InnerException;
+
+                    if (!(inner is Microsoft.CSharp.RuntimeBinder.RuntimeBinderException))
+                        throw;
+
+                    App.Logger.LogWarning($"Skipped {objectType.Name} ({objectDataType.Name}): {inner.Message}");
+                    return null;
+                }
             }
 
             System.Diagnostics.Debug.WriteLine(objectDataType.ToString());
 
-            //if (objectDataType.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialEntityData)))
+            //if (objectDataType.IsSubclassOf(EbxHelper.GetType("SpatialEntityData")))
             //    System.Diagnostics.Debug.WriteLine(objectDataType.ToString());
-            //else if (objectDataType.IsSubclassOf(typeof(FrostySdk.Ebx.SpatialReferenceObjectData)))
+            //else if (objectDataType.IsSubclassOf(EbxHelper.GetType("SpatialReferenceObjectData")))
             //    System.Diagnostics.Debug.WriteLine(objectDataType.ToString());
 
             return null;
         }
-        public static Entity CreateEntity(FrostySdk.Ebx.GameObjectData objectData, Guid blueprintGuid, EntityWorld inWorld)
+        public static Entity CreateEntity(dynamic objectData, Guid blueprintGuid, EntityWorld inWorld)
         {
             Entity entity = CreateEntity(objectData, null, inWorld);
             entity.fileGuid = blueprintGuid;
             return entity;
         }
 
-        public static FrostySdk.Ebx.LinearTransform MakeLinearTransform(Matrix4x4 m)
+        public static dynamic MakeLinearTransform(Matrix4x4 m)
         {
-            FrostySdk.Ebx.LinearTransform lt = new FrostySdk.Ebx.LinearTransform();
-            lt.right = new FrostySdk.Ebx.Vec3() { x = m.M11, y = m.M12, z = m.M13 };
-            lt.up = new FrostySdk.Ebx.Vec3() { x = m.M21, y = m.M22, z = m.M23 };
-            lt.forward = new FrostySdk.Ebx.Vec3() { x = m.M31, y = m.M32, z = m.M33 };
-            lt.trans = new FrostySdk.Ebx.Vec3() { x = m.M41, y = m.M42, z = m.M43 };
+            dynamic lt = EbxHelper.Create("LinearTransform");
+            lt.right = EbxHelper.Create("Vec3", o0 => { o0.x = m.M11; o0.y = m.M12; o0.z = m.M13; });
+            lt.up = EbxHelper.Create("Vec3", o0 => { o0.x = m.M21; o0.y = m.M22; o0.z = m.M23; });
+            lt.forward = EbxHelper.Create("Vec3", o0 => { o0.x = m.M31; o0.y = m.M32; o0.z = m.M33; });
+            lt.trans = EbxHelper.Create("Vec3", o0 => { o0.x = m.M41; o0.y = m.M42; o0.z = m.M43; });
             return lt;
         }
 
@@ -567,6 +592,6 @@ namespace LevelEditorPlugin.Entities
 
     public class EntityBindingAttribute : Attribute
     {
-        public Type DataType { get; set; }
+        public string DataType { get; set; }
     }
 }

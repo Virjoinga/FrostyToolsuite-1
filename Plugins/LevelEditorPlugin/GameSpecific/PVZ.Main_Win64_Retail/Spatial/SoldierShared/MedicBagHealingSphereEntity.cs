@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MedicBagHealingSphereEntityData))]
-	public class MedicBagHealingSphereEntity : ExplosionPackEntity, IEntityData<FrostySdk.Ebx.MedicBagHealingSphereEntityData>
+	[EntityBinding(DataType = "MedicBagHealingSphereEntityData")]
+	public class MedicBagHealingSphereEntity : ExplosionPackEntity
 	{
-		public new FrostySdk.Ebx.MedicBagHealingSphereEntityData Data => data as FrostySdk.Ebx.MedicBagHealingSphereEntityData;
+		public new dynamic Data => data;
 
-		public MedicBagHealingSphereEntity(FrostySdk.Ebx.MedicBagHealingSphereEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MedicBagHealingSphereEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

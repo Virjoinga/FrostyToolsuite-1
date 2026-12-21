@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FloatPhysicsActionData))]
-	public class FloatPhysicsAction : PhysicsAction, IEntityData<FrostySdk.Ebx.FloatPhysicsActionData>
+	[EntityBinding(DataType = "FloatPhysicsActionData")]
+	public class FloatPhysicsAction : PhysicsAction
 	{
-		public new FrostySdk.Ebx.FloatPhysicsActionData Data => data as FrostySdk.Ebx.FloatPhysicsActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FloatPhysicsAction";
 
-		public FloatPhysicsAction(FrostySdk.Ebx.FloatPhysicsActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public FloatPhysicsAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

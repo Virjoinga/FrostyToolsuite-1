@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITitanScoringInfoWidgetData))]
-	public class UITitanScoringInfoWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UITitanScoringInfoWidgetData>
+	[EntityBinding(DataType = "UITitanScoringInfoWidgetData")]
+	public class UITitanScoringInfoWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UITitanScoringInfoWidgetData Data => data as FrostySdk.Ebx.UITitanScoringInfoWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITitanScoringInfoWidget";
 
-		public UITitanScoringInfoWidget(FrostySdk.Ebx.UITitanScoringInfoWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITitanScoringInfoWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

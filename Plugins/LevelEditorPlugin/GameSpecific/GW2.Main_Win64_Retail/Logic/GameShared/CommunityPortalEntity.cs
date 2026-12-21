@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CommunityPortalEntityData))]
-	public class CommunityPortalEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CommunityPortalEntityData>
+	[EntityBinding(DataType = "CommunityPortalEntityData")]
+	public class CommunityPortalEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CommunityPortalEntityData Data => data as FrostySdk.Ebx.CommunityPortalEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CommunityPortal";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CommunityPortalEntity(FrostySdk.Ebx.CommunityPortalEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CommunityPortalEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

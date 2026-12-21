@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZPlayerIteratorScoredStatReceivedFilterEntityData))]
-	public class PVZPlayerIteratorScoredStatReceivedFilterEntity : PVZPlayerIteratorFilterEntity, IEntityData<FrostySdk.Ebx.PVZPlayerIteratorScoredStatReceivedFilterEntityData>
+	[EntityBinding(DataType = "PVZPlayerIteratorScoredStatReceivedFilterEntityData")]
+	public class PVZPlayerIteratorScoredStatReceivedFilterEntity : PVZPlayerIteratorFilterEntity
 	{
-		public new FrostySdk.Ebx.PVZPlayerIteratorScoredStatReceivedFilterEntityData Data => data as FrostySdk.Ebx.PVZPlayerIteratorScoredStatReceivedFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZPlayerIteratorScoredStatReceivedFilter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZPlayerIteratorScoredStatReceivedFilterEntity(FrostySdk.Ebx.PVZPlayerIteratorScoredStatReceivedFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZPlayerIteratorScoredStatReceivedFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

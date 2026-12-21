@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FlapComponentData))]
-	public class FlapComponent : BoneComponent, IEntityData<FrostySdk.Ebx.FlapComponentData>
+	[EntityBinding(DataType = "FlapComponentData")]
+	public class FlapComponent : BoneComponent
 	{
-		public new FrostySdk.Ebx.FlapComponentData Data => data as FrostySdk.Ebx.FlapComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FlapComponent";
 
-		public FlapComponent(FrostySdk.Ebx.FlapComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public FlapComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

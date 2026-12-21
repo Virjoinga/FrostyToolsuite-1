@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICinematicSubtitleEntityData))]
-	public class UICinematicSubtitleEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UICinematicSubtitleEntityData>
+	[EntityBinding(DataType = "UICinematicSubtitleEntityData")]
+	public class UICinematicSubtitleEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UICinematicSubtitleEntityData Data => data as FrostySdk.Ebx.UICinematicSubtitleEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICinematicSubtitle";
 
-		public UICinematicSubtitleEntity(FrostySdk.Ebx.UICinematicSubtitleEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICinematicSubtitleEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

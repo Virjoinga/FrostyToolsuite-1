@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPitchLadderWidgetData))]
-	public class UIPitchLadderWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIPitchLadderWidgetData>
+	[EntityBinding(DataType = "UIPitchLadderWidgetData")]
+	public class UIPitchLadderWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIPitchLadderWidgetData Data => data as FrostySdk.Ebx.UIPitchLadderWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPitchLadderWidget";
 
-		public UIPitchLadderWidget(FrostySdk.Ebx.UIPitchLadderWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPitchLadderWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

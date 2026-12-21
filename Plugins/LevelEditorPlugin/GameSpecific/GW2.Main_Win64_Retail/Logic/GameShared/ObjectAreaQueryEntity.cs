@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ObjectAreaQueryEntityData))]
-	public class ObjectAreaQueryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ObjectAreaQueryEntityData>
+	[EntityBinding(DataType = "ObjectAreaQueryEntityData")]
+	public class ObjectAreaQueryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ObjectAreaQueryEntityData Data => data as FrostySdk.Ebx.ObjectAreaQueryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ObjectAreaQuery";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public ObjectAreaQueryEntity(FrostySdk.Ebx.ObjectAreaQueryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ObjectAreaQueryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

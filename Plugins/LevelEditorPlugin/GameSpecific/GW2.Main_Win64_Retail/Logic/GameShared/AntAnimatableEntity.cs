@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AntAnimatableEntityData))]
-	public class AntAnimatableEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AntAnimatableEntityData>
+	[EntityBinding(DataType = "AntAnimatableEntityData")]
+	public class AntAnimatableEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AntAnimatableEntityData Data => data as FrostySdk.Ebx.AntAnimatableEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AntAnimatable";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public AntAnimatableEntity(FrostySdk.Ebx.AntAnimatableEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AntAnimatableEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

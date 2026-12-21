@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoundHdrEntityData))]
-	public class SoundHdrEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SoundHdrEntityData>
+	[EntityBinding(DataType = "SoundHdrEntityData")]
+	public class SoundHdrEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SoundHdrEntityData Data => data as FrostySdk.Ebx.SoundHdrEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoundHdr";
 
-		public SoundHdrEntity(FrostySdk.Ebx.SoundHdrEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoundHdrEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAttachAnimatablesEntityData))]
-	public class PVZAttachAnimatablesEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZAttachAnimatablesEntityData>
+	[EntityBinding(DataType = "PVZAttachAnimatablesEntityData")]
+	public class PVZAttachAnimatablesEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZAttachAnimatablesEntityData Data => data as FrostySdk.Ebx.PVZAttachAnimatablesEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZAttachAnimatables";
 
-		public PVZAttachAnimatablesEntity(FrostySdk.Ebx.PVZAttachAnimatablesEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAttachAnimatablesEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

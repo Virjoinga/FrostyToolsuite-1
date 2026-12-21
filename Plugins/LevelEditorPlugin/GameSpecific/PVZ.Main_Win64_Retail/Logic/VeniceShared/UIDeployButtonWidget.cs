@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIDeployButtonWidgetData))]
-	public class UIDeployButtonWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIDeployButtonWidgetData>
+	[EntityBinding(DataType = "UIDeployButtonWidgetData")]
+	public class UIDeployButtonWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIDeployButtonWidgetData Data => data as FrostySdk.Ebx.UIDeployButtonWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIDeployButtonWidget";
 
-		public UIDeployButtonWidget(FrostySdk.Ebx.UIDeployButtonWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIDeployButtonWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

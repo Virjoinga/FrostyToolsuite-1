@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FirstPartyUIEntityData))]
-	public class FirstPartyUIEntity : LogicEntity, IEntityData<FrostySdk.Ebx.FirstPartyUIEntityData>
+	[EntityBinding(DataType = "FirstPartyUIEntityData")]
+	public class FirstPartyUIEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.FirstPartyUIEntityData Data => data as FrostySdk.Ebx.FirstPartyUIEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FirstPartyUI";
 
-		public FirstPartyUIEntity(FrostySdk.Ebx.FirstPartyUIEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FirstPartyUIEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

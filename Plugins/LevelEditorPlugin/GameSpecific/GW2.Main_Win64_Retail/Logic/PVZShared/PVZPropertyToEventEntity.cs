@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZPropertyToEventEntityData))]
-	public class PVZPropertyToEventEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZPropertyToEventEntityData>
+	[EntityBinding(DataType = "PVZPropertyToEventEntityData")]
+	public class PVZPropertyToEventEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZPropertyToEventEntityData Data => data as FrostySdk.Ebx.PVZPropertyToEventEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZPropertyToEvent";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZPropertyToEventEntity(FrostySdk.Ebx.PVZPropertyToEventEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZPropertyToEventEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

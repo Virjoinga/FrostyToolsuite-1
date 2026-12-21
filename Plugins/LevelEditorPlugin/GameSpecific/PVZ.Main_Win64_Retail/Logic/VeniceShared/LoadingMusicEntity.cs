@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LoadingMusicEntityData))]
-	public class LoadingMusicEntity : LogicEntity, IEntityData<FrostySdk.Ebx.LoadingMusicEntityData>
+	[EntityBinding(DataType = "LoadingMusicEntityData")]
+	public class LoadingMusicEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.LoadingMusicEntityData Data => data as FrostySdk.Ebx.LoadingMusicEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LoadingMusic";
 
-		public LoadingMusicEntity(FrostySdk.Ebx.LoadingMusicEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LoadingMusicEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

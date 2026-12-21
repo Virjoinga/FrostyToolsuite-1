@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -37,9 +38,9 @@ namespace LevelEditorPlugin.Entities
         }
     }
 
-    public class SpatialEntity : Entity, IEntityData<FrostySdk.Ebx.SpatialEntityData>, ISpatialEntity, ILogicEntity
+    public class SpatialEntity : Entity, ISpatialEntity, ILogicEntity
     {
-        public FrostySdk.Ebx.SpatialEntityData Data => data as FrostySdk.Ebx.SpatialEntityData;
+        public dynamic Data => data;
         public override bool RequiresTransformUpdate 
         { 
             get => requiresTransformUpdate; 
@@ -107,8 +108,8 @@ namespace LevelEditorPlugin.Entities
         protected List<IEvent> events = new List<IEvent>();
         protected List<ILink> links = new List<ILink>();
 
-        public SpatialEntity(FrostySdk.Ebx.SpatialEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public SpatialEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
             flagsPropertyRealm = (byte)((Data.Flags >> 27) & 0x03);
             flagsEventRealm = (byte)((Data.Flags >> 25) & 0x03);

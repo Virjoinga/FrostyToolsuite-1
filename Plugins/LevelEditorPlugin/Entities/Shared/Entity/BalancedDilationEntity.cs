@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BalancedDilationEntityData))]
-	public class BalancedDilationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.BalancedDilationEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "BalancedDilationEntityData")]
+	public class BalancedDilationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.BalancedDilationEntityData Data => data as FrostySdk.Ebx.BalancedDilationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BalancedDilation";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public BalancedDilationEntity(FrostySdk.Ebx.BalancedDilationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public BalancedDilationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoundScopeSetupEntityData))]
-	public class SoundScopeSetupEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SoundScopeSetupEntityData>
+	[EntityBinding(DataType = "SoundScopeSetupEntityData")]
+	public class SoundScopeSetupEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SoundScopeSetupEntityData Data => data as FrostySdk.Ebx.SoundScopeSetupEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoundScopeSetup";
 
-		public SoundScopeSetupEntity(FrostySdk.Ebx.SoundScopeSetupEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoundScopeSetupEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SupplySphereEntityData))]
-	public class SupplySphereEntity : ExplosionPackEntity, IEntityData<FrostySdk.Ebx.SupplySphereEntityData>
+	[EntityBinding(DataType = "SupplySphereEntityData")]
+	public class SupplySphereEntity : ExplosionPackEntity
 	{
-		public new FrostySdk.Ebx.SupplySphereEntityData Data => data as FrostySdk.Ebx.SupplySphereEntityData;
+		public new dynamic Data => data;
 
-		public SupplySphereEntity(FrostySdk.Ebx.SupplySphereEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SupplySphereEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

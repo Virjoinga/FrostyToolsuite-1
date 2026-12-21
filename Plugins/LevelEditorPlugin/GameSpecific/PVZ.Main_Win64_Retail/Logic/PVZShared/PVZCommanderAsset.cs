@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCommanderAssetData))]
-	public class PVZCommanderAsset : LogicEntity, IEntityData<FrostySdk.Ebx.PVZCommanderAssetData>
+	[EntityBinding(DataType = "PVZCommanderAssetData")]
+	public class PVZCommanderAsset : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZCommanderAssetData Data => data as FrostySdk.Ebx.PVZCommanderAssetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCommanderAsset";
 
-		public PVZCommanderAsset(FrostySdk.Ebx.PVZCommanderAssetData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCommanderAsset(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

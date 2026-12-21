@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,18 +13,18 @@ using System.Numerics;
 using Vortice.Mathematics;
 using D3D11 = Vortice.Direct3D11;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.PbrSphereLightEntityData))]
-    public class PbrSphereLightEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PbrSphereLightEntityData>
+    [ExcludeGames(GW1 = true)]
+    [EntityBinding(DataType = "PbrSphereLightEntityData")]
+    public class PbrSphereLightEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.PbrSphereLightEntityData Data => data as FrostySdk.Ebx.PbrSphereLightEntityData;
+        public new dynamic Data => data;
 
         public ObjRenderable SpriteData { get; private set; }
 
-        public PbrSphereLightEntity(FrostySdk.Ebx.PbrSphereLightEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public PbrSphereLightEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
 
@@ -41,4 +42,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-#endif

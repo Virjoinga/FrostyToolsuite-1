@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SoldierWeaponsComponentData))]
-	public class SoldierWeaponsComponent : GameComponent, IEntityData<FrostySdk.Ebx.SoldierWeaponsComponentData>
+	[EntityBinding(DataType = "SoldierWeaponsComponentData")]
+	public class SoldierWeaponsComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SoldierWeaponsComponentData Data => data as FrostySdk.Ebx.SoldierWeaponsComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SoldierWeaponsComponent";
 
-		public SoldierWeaponsComponent(FrostySdk.Ebx.SoldierWeaponsComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SoldierWeaponsComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

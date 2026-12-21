@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.NetworkReplayTrackData))]
-	public class NetworkReplayTrack : RecordTrackBase, IEntityData<FrostySdk.Ebx.NetworkReplayTrackData>
+	[EntityBinding(DataType = "NetworkReplayTrackData")]
+	public class NetworkReplayTrack : RecordTrackBase
 	{
-		public new FrostySdk.Ebx.NetworkReplayTrackData Data => data as FrostySdk.Ebx.NetworkReplayTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "NetworkReplayTrack";
 
-		public NetworkReplayTrack(FrostySdk.Ebx.NetworkReplayTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public NetworkReplayTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

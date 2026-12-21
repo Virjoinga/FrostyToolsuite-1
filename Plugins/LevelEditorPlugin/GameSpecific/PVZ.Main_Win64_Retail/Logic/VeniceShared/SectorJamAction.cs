@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SectorJamActionData))]
-	public class SectorJamAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.SectorJamActionData>
+	[EntityBinding(DataType = "SectorJamActionData")]
+	public class SectorJamAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.SectorJamActionData Data => data as FrostySdk.Ebx.SectorJamActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SectorJamAction";
 
-		public SectorJamAction(FrostySdk.Ebx.SectorJamActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public SectorJamAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

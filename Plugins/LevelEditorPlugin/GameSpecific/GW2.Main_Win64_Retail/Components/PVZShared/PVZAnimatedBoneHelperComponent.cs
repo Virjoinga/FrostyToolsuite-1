@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAnimatedBoneHelperComponentData))]
-	public class PVZAnimatedBoneHelperComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZAnimatedBoneHelperComponentData>
+	[EntityBinding(DataType = "PVZAnimatedBoneHelperComponentData")]
+	public class PVZAnimatedBoneHelperComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZAnimatedBoneHelperComponentData Data => data as FrostySdk.Ebx.PVZAnimatedBoneHelperComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZAnimatedBoneHelperComponent";
 
-		public PVZAnimatedBoneHelperComponent(FrostySdk.Ebx.PVZAnimatedBoneHelperComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAnimatedBoneHelperComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

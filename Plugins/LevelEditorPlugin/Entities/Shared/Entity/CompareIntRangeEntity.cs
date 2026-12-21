@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CompareIntRangeEntityData))]
-	public class CompareIntRangeEntity : CompareEntityBase, IEntityData<FrostySdk.Ebx.CompareIntRangeEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "CompareIntRangeEntityData")]
+	public class CompareIntRangeEntity : CompareEntityBase
 	{
-		public new FrostySdk.Ebx.CompareIntRangeEntityData Data => data as FrostySdk.Ebx.CompareIntRangeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CompareIntRange";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
 			get => new List<ConnectionDesc>()
@@ -25,11 +26,9 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		public CompareIntRangeEntity(FrostySdk.Ebx.CompareIntRangeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CompareIntRangeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

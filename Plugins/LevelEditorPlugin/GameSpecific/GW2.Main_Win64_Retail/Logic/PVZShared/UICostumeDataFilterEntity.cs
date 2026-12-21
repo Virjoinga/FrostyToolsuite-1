@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICostumeDataFilterEntityData))]
-	public class UICostumeDataFilterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UICostumeDataFilterEntityData>
+	[EntityBinding(DataType = "UICostumeDataFilterEntityData")]
+	public class UICostumeDataFilterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UICostumeDataFilterEntityData Data => data as FrostySdk.Ebx.UICostumeDataFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICostumeDataFilter";
 
-		public UICostumeDataFilterEntity(FrostySdk.Ebx.UICostumeDataFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICostumeDataFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

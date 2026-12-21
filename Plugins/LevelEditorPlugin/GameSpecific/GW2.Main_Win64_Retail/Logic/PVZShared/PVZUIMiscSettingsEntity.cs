@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIMiscSettingsEntityData))]
-	public class PVZUIMiscSettingsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZUIMiscSettingsEntityData>
+	[EntityBinding(DataType = "PVZUIMiscSettingsEntityData")]
+	public class PVZUIMiscSettingsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZUIMiscSettingsEntityData Data => data as FrostySdk.Ebx.PVZUIMiscSettingsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIMiscSettings";
 
-		public PVZUIMiscSettingsEntity(FrostySdk.Ebx.PVZUIMiscSettingsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIMiscSettingsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

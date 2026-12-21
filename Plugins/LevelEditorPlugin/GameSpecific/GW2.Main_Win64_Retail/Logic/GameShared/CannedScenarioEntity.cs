@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CannedScenarioEntityData))]
-	public class CannedScenarioEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CannedScenarioEntityData>
+	[EntityBinding(DataType = "CannedScenarioEntityData")]
+	public class CannedScenarioEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CannedScenarioEntityData Data => data as FrostySdk.Ebx.CannedScenarioEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CannedScenario";
 
-		public CannedScenarioEntity(FrostySdk.Ebx.CannedScenarioEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CannedScenarioEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

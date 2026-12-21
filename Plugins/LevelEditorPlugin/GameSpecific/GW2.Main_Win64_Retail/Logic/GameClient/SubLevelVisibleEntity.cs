@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SubLevelVisibleEntityData))]
-	public class SubLevelVisibleEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SubLevelVisibleEntityData>
+	[EntityBinding(DataType = "SubLevelVisibleEntityData")]
+	public class SubLevelVisibleEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SubLevelVisibleEntityData Data => data as FrostySdk.Ebx.SubLevelVisibleEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SubLevelVisible";
 
-		public SubLevelVisibleEntity(FrostySdk.Ebx.SubLevelVisibleEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SubLevelVisibleEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

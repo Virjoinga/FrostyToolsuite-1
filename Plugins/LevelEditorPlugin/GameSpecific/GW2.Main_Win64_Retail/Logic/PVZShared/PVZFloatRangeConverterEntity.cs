@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZFloatRangeConverterEntityData))]
-	public class PVZFloatRangeConverterEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZFloatRangeConverterEntityData>
+	[EntityBinding(DataType = "PVZFloatRangeConverterEntityData")]
+	public class PVZFloatRangeConverterEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZFloatRangeConverterEntityData Data => data as FrostySdk.Ebx.PVZFloatRangeConverterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZFloatRangeConverter";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZFloatRangeConverterEntity(FrostySdk.Ebx.PVZFloatRangeConverterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZFloatRangeConverterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

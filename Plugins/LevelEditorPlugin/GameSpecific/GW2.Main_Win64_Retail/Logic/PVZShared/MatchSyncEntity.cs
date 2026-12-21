@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MatchSyncEntityData))]
-	public class MatchSyncEntity : LogicEntity, IEntityData<FrostySdk.Ebx.MatchSyncEntityData>
+	[EntityBinding(DataType = "MatchSyncEntityData")]
+	public class MatchSyncEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.MatchSyncEntityData Data => data as FrostySdk.Ebx.MatchSyncEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MatchSync";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public MatchSyncEntity(FrostySdk.Ebx.MatchSyncEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MatchSyncEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

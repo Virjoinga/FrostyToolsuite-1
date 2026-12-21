@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CommanderAssetData))]
-	public class CommanderAsset : LogicEntity, IEntityData<FrostySdk.Ebx.CommanderAssetData>
+	[EntityBinding(DataType = "CommanderAssetData")]
+	public class CommanderAsset : LogicEntity
 	{
-		public new FrostySdk.Ebx.CommanderAssetData Data => data as FrostySdk.Ebx.CommanderAssetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CommanderAsset";
 
-		public CommanderAsset(FrostySdk.Ebx.CommanderAssetData inData, Entity inParent)
-			: base(inData, inParent)
+		public CommanderAsset(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

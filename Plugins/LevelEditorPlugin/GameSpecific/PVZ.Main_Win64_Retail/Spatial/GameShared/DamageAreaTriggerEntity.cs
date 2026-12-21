@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DamageAreaTriggerEntityData))]
-	public class DamageAreaTriggerEntity : TriggerEntity, IEntityData<FrostySdk.Ebx.DamageAreaTriggerEntityData>
+	[EntityBinding(DataType = "DamageAreaTriggerEntityData")]
+	public class DamageAreaTriggerEntity : TriggerEntity
 	{
-		public new FrostySdk.Ebx.DamageAreaTriggerEntityData Data => data as FrostySdk.Ebx.DamageAreaTriggerEntityData;
+		public new dynamic Data => data;
 
-		public DamageAreaTriggerEntity(FrostySdk.Ebx.DamageAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DamageAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

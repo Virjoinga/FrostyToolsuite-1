@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIGnomesListEntityData))]
-	public class UIGnomesListEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UIGnomesListEntityData>
+	[EntityBinding(DataType = "UIGnomesListEntityData")]
+	public class UIGnomesListEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UIGnomesListEntityData Data => data as FrostySdk.Ebx.UIGnomesListEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIGnomesList";
 
-		public UIGnomesListEntity(FrostySdk.Ebx.UIGnomesListEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIGnomesListEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

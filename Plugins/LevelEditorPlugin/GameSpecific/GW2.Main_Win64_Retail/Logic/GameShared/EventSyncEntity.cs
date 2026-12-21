@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EventSyncEntityData))]
-	public class EventSyncEntity : LogicEntity, IEntityData<FrostySdk.Ebx.EventSyncEntityData>
+	[EntityBinding(DataType = "EventSyncEntityData")]
+	public class EventSyncEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.EventSyncEntityData Data => data as FrostySdk.Ebx.EventSyncEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EventSync";
 
-		public EventSyncEntity(FrostySdk.Ebx.EventSyncEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EventSyncEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

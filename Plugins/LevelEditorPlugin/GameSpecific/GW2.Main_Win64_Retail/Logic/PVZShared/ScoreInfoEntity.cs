@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ScoreInfoEntityData))]
-	public class ScoreInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ScoreInfoEntityData>
+	[EntityBinding(DataType = "ScoreInfoEntityData")]
+	public class ScoreInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ScoreInfoEntityData Data => data as FrostySdk.Ebx.ScoreInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ScoreInfo";
 
-		public ScoreInfoEntity(FrostySdk.Ebx.ScoreInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ScoreInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

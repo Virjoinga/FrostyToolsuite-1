@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AudioGuideTrackData))]
-	public class AudioGuideTrack : GuideTrack, IEntityData<FrostySdk.Ebx.AudioGuideTrackData>
+	[EntityBinding(DataType = "AudioGuideTrackData")]
+	public class AudioGuideTrack : GuideTrack
 	{
-		public new FrostySdk.Ebx.AudioGuideTrackData Data => data as FrostySdk.Ebx.AudioGuideTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AudioGuideTrack";
 
-		public AudioGuideTrack(FrostySdk.Ebx.AudioGuideTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public AudioGuideTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

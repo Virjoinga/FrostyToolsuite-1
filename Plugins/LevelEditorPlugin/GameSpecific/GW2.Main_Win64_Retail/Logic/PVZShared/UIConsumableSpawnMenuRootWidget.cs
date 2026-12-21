@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIConsumableSpawnMenuRootWidgetData))]
-	public class UIConsumableSpawnMenuRootWidget : PVZUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIConsumableSpawnMenuRootWidgetData>
+	[EntityBinding(DataType = "UIConsumableSpawnMenuRootWidgetData")]
+	public class UIConsumableSpawnMenuRootWidget : PVZUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIConsumableSpawnMenuRootWidgetData Data => data as FrostySdk.Ebx.UIConsumableSpawnMenuRootWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIConsumableSpawnMenuRootWidget";
 
-		public UIConsumableSpawnMenuRootWidget(FrostySdk.Ebx.UIConsumableSpawnMenuRootWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIConsumableSpawnMenuRootWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

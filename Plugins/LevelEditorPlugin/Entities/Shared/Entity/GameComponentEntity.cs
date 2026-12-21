@@ -1,18 +1,19 @@
+using LevelEditorPlugin.Library;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Managers;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GameComponentEntityData))]
-	public class GameComponentEntity : ComponentEntity, IEntityData<FrostySdk.Ebx.GameComponentEntityData>
+	[EntityBinding(DataType = "GameComponentEntityData")]
+	public class GameComponentEntity : ComponentEntity
 	{
-		public new FrostySdk.Ebx.GameComponentEntityData Data => data as FrostySdk.Ebx.GameComponentEntityData;
+		public new dynamic Data => data;
 
 		//protected List<Assets.Asset> additionalAssets = new List<Assets.Asset>();
 
-		public GameComponentEntity(FrostySdk.Ebx.GameComponentEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public GameComponentEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

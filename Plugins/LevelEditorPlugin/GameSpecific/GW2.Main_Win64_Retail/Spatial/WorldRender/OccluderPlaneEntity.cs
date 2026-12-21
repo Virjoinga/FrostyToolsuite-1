@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OccluderPlaneEntityData))]
-	public class OccluderPlaneEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.OccluderPlaneEntityData>
+	[EntityBinding(DataType = "OccluderPlaneEntityData")]
+	public class OccluderPlaneEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.OccluderPlaneEntityData Data => data as FrostySdk.Ebx.OccluderPlaneEntityData;
+		public new dynamic Data => data;
 
-		public OccluderPlaneEntity(FrostySdk.Ebx.OccluderPlaneEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public OccluderPlaneEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

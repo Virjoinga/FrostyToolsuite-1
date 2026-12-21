@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CharacterInputDrivenCameraComponentData))]
-	public class CharacterInputDrivenCameraComponent : CharacterCameraComponent, IEntityData<FrostySdk.Ebx.CharacterInputDrivenCameraComponentData>
+	[EntityBinding(DataType = "CharacterInputDrivenCameraComponentData")]
+	public class CharacterInputDrivenCameraComponent : CharacterCameraComponent
 	{
-		public new FrostySdk.Ebx.CharacterInputDrivenCameraComponentData Data => data as FrostySdk.Ebx.CharacterInputDrivenCameraComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CharacterInputDrivenCameraComponent";
 
-		public CharacterInputDrivenCameraComponent(FrostySdk.Ebx.CharacterInputDrivenCameraComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public CharacterInputDrivenCameraComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

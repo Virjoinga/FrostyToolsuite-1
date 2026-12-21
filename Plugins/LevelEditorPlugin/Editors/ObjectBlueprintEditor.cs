@@ -1,4 +1,5 @@
-﻿using Frosty.Controls;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Controls;
 using Frosty.Core;
 using Frosty.Core.Controls;
 using Frosty.Core.Viewport;
@@ -117,25 +118,29 @@ namespace LevelEditorPlugin.Editors
                 }
                 MeshVariationDb.LoadModifiedVariations();
 
-#if GW1
-                FrostySdk.Ebx.ReferenceObjectData objectData = new FrostySdk.Ebx.ReferenceObjectData()
+                dynamic objectData;
+                if (GameProfile.IsGW1)
                 {
-                    Blueprint = new FrostySdk.Ebx.PointerRef(new EbxImportReference()
+                    objectData = EbxHelper.Create("ReferenceObjectData", o0 =>
                     {
-                        FileGuid = Asset.FileGuid,
-                        ClassGuid = Asset.RootInstanceGuid
-                    })
-                };
-#else
-                FrostySdk.Ebx.ObjectReferenceObjectData objectData = new FrostySdk.Ebx.ObjectReferenceObjectData()
+                        o0.Blueprint = new FrostySdk.Ebx.PointerRef(new EbxImportReference()
+                        {
+                            FileGuid = Asset.FileGuid,
+                            ClassGuid = Asset.RootInstanceGuid
+                        });
+                    });
+                }
+                else
                 {
-                    Blueprint = new FrostySdk.Ebx.PointerRef(new EbxImportReference()
+                    objectData = EbxHelper.Create("ObjectReferenceObjectData", o0 =>
                     {
-                        FileGuid = Asset.FileGuid,
-                        ClassGuid = Asset.RootInstanceGuid
-                    })
-                };
-#endif
+                        o0.Blueprint = new FrostySdk.Ebx.PointerRef(new EbxImportReference()
+                        {
+                            FileGuid = Asset.FileGuid,
+                            ClassGuid = Asset.RootInstanceGuid
+                        });
+                    });
+                }
 
                 world = new EntityWorld();
                 ReferenceObject refObj = (Entities.ReferenceObject)Entities.Entity.CreateEntity(objectData, Asset.FileGuid, world);

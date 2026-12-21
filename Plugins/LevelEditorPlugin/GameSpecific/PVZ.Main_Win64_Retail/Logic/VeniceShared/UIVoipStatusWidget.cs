@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIVoipStatusWidgetData))]
-	public class UIVoipStatusWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIVoipStatusWidgetData>
+	[EntityBinding(DataType = "UIVoipStatusWidgetData")]
+	public class UIVoipStatusWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIVoipStatusWidgetData Data => data as FrostySdk.Ebx.UIVoipStatusWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIVoipStatusWidget";
 
-		public UIVoipStatusWidget(FrostySdk.Ebx.UIVoipStatusWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIVoipStatusWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

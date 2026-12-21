@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIElementTextFieldEntityData))]
-	public class PVZUIElementTextFieldEntity : UIElementTextFieldEntity, IEntityData<FrostySdk.Ebx.PVZUIElementTextFieldEntityData>
+	[EntityBinding(DataType = "PVZUIElementTextFieldEntityData")]
+	public class PVZUIElementTextFieldEntity : UIElementTextFieldEntity
 	{
-		public new FrostySdk.Ebx.PVZUIElementTextFieldEntityData Data => data as FrostySdk.Ebx.PVZUIElementTextFieldEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIElementTextField";
 
-		public PVZUIElementTextFieldEntity(FrostySdk.Ebx.PVZUIElementTextFieldEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIElementTextFieldEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

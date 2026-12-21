@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AimAssistNodeSnapPointComponentData))]
-	public class AimAssistNodeSnapPointComponent : GameComponent, IEntityData<FrostySdk.Ebx.AimAssistNodeSnapPointComponentData>
+	[EntityBinding(DataType = "AimAssistNodeSnapPointComponentData")]
+	public class AimAssistNodeSnapPointComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AimAssistNodeSnapPointComponentData Data => data as FrostySdk.Ebx.AimAssistNodeSnapPointComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AimAssistNodeSnapPointComponent";
 
-		public AimAssistNodeSnapPointComponent(FrostySdk.Ebx.AimAssistNodeSnapPointComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AimAssistNodeSnapPointComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

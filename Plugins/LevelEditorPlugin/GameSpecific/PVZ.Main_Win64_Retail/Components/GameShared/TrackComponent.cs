@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TrackComponentData))]
-	public class TrackComponent : MeshComponent, IEntityData<FrostySdk.Ebx.TrackComponentData>
+	[EntityBinding(DataType = "TrackComponentData")]
+	public class TrackComponent : MeshComponent
 	{
-		public new FrostySdk.Ebx.TrackComponentData Data => data as FrostySdk.Ebx.TrackComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TrackComponent";
 
-		public TrackComponent(FrostySdk.Ebx.TrackComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public TrackComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

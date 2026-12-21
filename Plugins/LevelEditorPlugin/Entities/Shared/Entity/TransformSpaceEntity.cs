@@ -1,20 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TransformSpaceEntityData))]
-	public class TransformSpaceEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TransformSpaceEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "TransformSpaceEntityData")]
+	public class TransformSpaceEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TransformSpaceEntityData Data => data as FrostySdk.Ebx.TransformSpaceEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TransformSpace";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public TransformSpaceEntity(FrostySdk.Ebx.TransformSpaceEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TransformSpaceEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

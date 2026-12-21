@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PointOfInterestData))]
-	public class PointOfInterest : SpatialEntity, IEntityData<FrostySdk.Ebx.PointOfInterestData>
+	[EntityBinding(DataType = "PointOfInterestData")]
+	public class PointOfInterest : SpatialEntity
 	{
-		public new FrostySdk.Ebx.PointOfInterestData Data => data as FrostySdk.Ebx.PointOfInterestData;
+		public new dynamic Data => data;
 
-		public PointOfInterest(FrostySdk.Ebx.PointOfInterestData inData, Entity inParent)
-			: base(inData, inParent)
+		public PointOfInterest(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

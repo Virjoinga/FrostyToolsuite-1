@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIMinimapUAVWidgetData))]
-	public class UIMinimapUAVWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIMinimapUAVWidgetData>
+	[EntityBinding(DataType = "UIMinimapUAVWidgetData")]
+	public class UIMinimapUAVWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIMinimapUAVWidgetData Data => data as FrostySdk.Ebx.UIMinimapUAVWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIMinimapUAVWidget";
 
-		public UIMinimapUAVWidget(FrostySdk.Ebx.UIMinimapUAVWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIMinimapUAVWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

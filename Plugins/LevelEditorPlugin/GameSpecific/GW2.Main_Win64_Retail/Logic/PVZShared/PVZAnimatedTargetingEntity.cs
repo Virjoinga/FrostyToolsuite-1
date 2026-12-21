@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAnimatedTargetingEntityData))]
-	public class PVZAnimatedTargetingEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZAnimatedTargetingEntityData>
+	[EntityBinding(DataType = "PVZAnimatedTargetingEntityData")]
+	public class PVZAnimatedTargetingEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZAnimatedTargetingEntityData Data => data as FrostySdk.Ebx.PVZAnimatedTargetingEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZAnimatedTargeting";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZAnimatedTargetingEntity(FrostySdk.Ebx.PVZAnimatedTargetingEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAnimatedTargetingEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

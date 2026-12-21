@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIPreRoundInfoWidgetData))]
-	public class UIPreRoundInfoWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIPreRoundInfoWidgetData>
+	[EntityBinding(DataType = "UIPreRoundInfoWidgetData")]
+	public class UIPreRoundInfoWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIPreRoundInfoWidgetData Data => data as FrostySdk.Ebx.UIPreRoundInfoWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIPreRoundInfoWidget";
 
-		public UIPreRoundInfoWidget(FrostySdk.Ebx.UIPreRoundInfoWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIPreRoundInfoWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

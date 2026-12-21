@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SunFlareComponentData))]
-	public class SunFlareComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.SunFlareComponentData>
+	[EntityBinding(DataType = "SunFlareComponentData")]
+	public class SunFlareComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.SunFlareComponentData Data => data as FrostySdk.Ebx.SunFlareComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SunFlareComponent";
 
-		public SunFlareComponent(FrostySdk.Ebx.SunFlareComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SunFlareComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

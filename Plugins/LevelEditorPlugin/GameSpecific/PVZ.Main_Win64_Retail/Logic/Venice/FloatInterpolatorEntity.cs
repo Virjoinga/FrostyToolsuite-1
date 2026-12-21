@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.FloatInterpolatorEntityData))]
-	public class FloatInterpolatorEntity : PropertyInterpolatorEntity, IEntityData<FrostySdk.Ebx.FloatInterpolatorEntityData>
+	[EntityBinding(DataType = "FloatInterpolatorEntityData")]
+	public class FloatInterpolatorEntity : PropertyInterpolatorEntity
 	{
-		public new FrostySdk.Ebx.FloatInterpolatorEntityData Data => data as FrostySdk.Ebx.FloatInterpolatorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "FloatInterpolator";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public FloatInterpolatorEntity(FrostySdk.Ebx.FloatInterpolatorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public FloatInterpolatorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

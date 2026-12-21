@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIStepperWidgetData))]
-	public class UIStepperWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIStepperWidgetData>
+	[EntityBinding(DataType = "UIStepperWidgetData")]
+	public class UIStepperWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIStepperWidgetData Data => data as FrostySdk.Ebx.UIStepperWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIStepperWidget";
 
-		public UIStepperWidget(FrostySdk.Ebx.UIStepperWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIStepperWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,17 +1,18 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IntEntityData))]
-	public class IntEntity : LogicEntity, IEntityData<FrostySdk.Ebx.IntEntityData>
+	[EntityBinding(DataType = "IntEntityData")]
+	public class IntEntity : LogicEntity
 	{
 		protected readonly int Event_Increment = Frosty.Hash.Fnv1.HashString("Increment");
 		protected readonly int Event_Decrement = Frosty.Hash.Fnv1.HashString("Decrement");
 		protected readonly int Property_Value = Frosty.Hash.Fnv1.HashString("Value");
 
-		public new FrostySdk.Ebx.IntEntityData Data => data as FrostySdk.Ebx.IntEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Int";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Events
 		{
 			get => new List<ConnectionDesc>()
@@ -39,8 +40,8 @@ namespace LevelEditorPlugin.Entities
 		protected Event<InputEvent> decrementEvent;
 		protected Property<int> valueProperty;
 
-        public IntEntity(FrostySdk.Ebx.IntEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public IntEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			incrementEvent = new Event<InputEvent>(this, Event_Increment);

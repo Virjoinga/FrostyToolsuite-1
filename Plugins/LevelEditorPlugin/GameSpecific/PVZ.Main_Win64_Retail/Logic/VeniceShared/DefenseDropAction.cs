@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DefenseDropActionData))]
-	public class DefenseDropAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.DefenseDropActionData>
+	[EntityBinding(DataType = "DefenseDropActionData")]
+	public class DefenseDropAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.DefenseDropActionData Data => data as FrostySdk.Ebx.DefenseDropActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DefenseDropAction";
 
-		public DefenseDropAction(FrostySdk.Ebx.DefenseDropActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public DefenseDropAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

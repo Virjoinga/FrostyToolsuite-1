@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IdleControlEntityData))]
-	public class IdleControlEntity : GameComponentEntity, IEntityData<FrostySdk.Ebx.IdleControlEntityData>
+	[EntityBinding(DataType = "IdleControlEntityData")]
+	public class IdleControlEntity : GameComponentEntity
 	{
-		public new FrostySdk.Ebx.IdleControlEntityData Data => data as FrostySdk.Ebx.IdleControlEntityData;
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public new dynamic Data => data;
+		public override dynamic Realm => Data.Realm;
 
-		public IdleControlEntity(FrostySdk.Ebx.IdleControlEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public IdleControlEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,13 +12,13 @@ using LevelEditorPlugin.Render.Proxies;
 using System.Numerics;
 using D3D11 = Vortice.Direct3D11;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.EffectReferenceObjectData))]
-    public class EffectReferenceObject : SpatialReferenceObject, IEntityData<FrostySdk.Ebx.EffectReferenceObjectData>
+    [ExcludeGames(GW1 = true)]
+    [EntityBinding(DataType = "EffectReferenceObjectData")]
+    public class EffectReferenceObject : SpatialReferenceObject
     {
-        public new FrostySdk.Ebx.EffectReferenceObjectData Data => data as FrostySdk.Ebx.EffectReferenceObjectData;
+        public new dynamic Data => data;
         public new Assets.EffectBlueprint Blueprint => blueprint as Assets.EffectBlueprint;
         public new EffectEntity RootEntity => entities[0] as EffectEntity;
         public override IEnumerable<ConnectionDesc> Events
@@ -29,8 +30,8 @@ namespace LevelEditorPlugin.Entities
             };
         }
 
-        public EffectReferenceObject(FrostySdk.Ebx.EffectReferenceObjectData inData, Entity inParent)
-            : base(inData, inParent)
+        public EffectReferenceObject(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
 
@@ -45,4 +46,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-#endif

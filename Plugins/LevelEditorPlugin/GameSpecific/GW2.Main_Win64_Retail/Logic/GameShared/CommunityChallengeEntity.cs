@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CommunityChallengeEntityData))]
-	public class CommunityChallengeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CommunityChallengeEntityData>
+	[EntityBinding(DataType = "CommunityChallengeEntityData")]
+	public class CommunityChallengeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CommunityChallengeEntityData Data => data as FrostySdk.Ebx.CommunityChallengeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CommunityChallenge";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CommunityChallengeEntity(FrostySdk.Ebx.CommunityChallengeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CommunityChallengeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

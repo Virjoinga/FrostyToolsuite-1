@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBasicLoadingIndicatorWidgetData))]
-	public class UIBasicLoadingIndicatorWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBasicLoadingIndicatorWidgetData>
+	[EntityBinding(DataType = "UIBasicLoadingIndicatorWidgetData")]
+	public class UIBasicLoadingIndicatorWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBasicLoadingIndicatorWidgetData Data => data as FrostySdk.Ebx.UIBasicLoadingIndicatorWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBasicLoadingIndicatorWidget";
 
-		public UIBasicLoadingIndicatorWidget(FrostySdk.Ebx.UIBasicLoadingIndicatorWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBasicLoadingIndicatorWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

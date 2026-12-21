@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZVehicleWeaponComponentData))]
-	public class PVZVehicleWeaponComponent : WeaponComponent, IEntityData<FrostySdk.Ebx.PVZVehicleWeaponComponentData>
+	[EntityBinding(DataType = "PVZVehicleWeaponComponentData")]
+	public class PVZVehicleWeaponComponent : WeaponComponent
 	{
-		public new FrostySdk.Ebx.PVZVehicleWeaponComponentData Data => data as FrostySdk.Ebx.PVZVehicleWeaponComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZVehicleWeaponComponent";
 
-		public PVZVehicleWeaponComponent(FrostySdk.Ebx.PVZVehicleWeaponComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZVehicleWeaponComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

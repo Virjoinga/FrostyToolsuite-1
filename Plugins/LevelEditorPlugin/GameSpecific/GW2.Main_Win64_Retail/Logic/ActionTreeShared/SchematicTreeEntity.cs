@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SchematicTreeEntityData))]
-	public class SchematicTreeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SchematicTreeEntityData>
+	[EntityBinding(DataType = "SchematicTreeEntityData")]
+	public class SchematicTreeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SchematicTreeEntityData Data => data as FrostySdk.Ebx.SchematicTreeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SchematicTree";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SchematicTreeEntity(FrostySdk.Ebx.SchematicTreeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SchematicTreeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

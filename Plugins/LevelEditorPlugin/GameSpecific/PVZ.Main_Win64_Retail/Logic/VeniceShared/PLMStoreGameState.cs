@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PLMStoreGameStateData))]
-	public class PLMStoreGameState : LogicEntity, IEntityData<FrostySdk.Ebx.PLMStoreGameStateData>
+	[EntityBinding(DataType = "PLMStoreGameStateData")]
+	public class PLMStoreGameState : LogicEntity
 	{
-		public new FrostySdk.Ebx.PLMStoreGameStateData Data => data as FrostySdk.Ebx.PLMStoreGameStateData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PLMStoreGameState";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PLMStoreGameState(FrostySdk.Ebx.PLMStoreGameStateData inData, Entity inParent)
-			: base(inData, inParent)
+		public PLMStoreGameState(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILoadingProgressWidgetData))]
-	public class UILoadingProgressWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UILoadingProgressWidgetData>
+	[EntityBinding(DataType = "UILoadingProgressWidgetData")]
+	public class UILoadingProgressWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UILoadingProgressWidgetData Data => data as FrostySdk.Ebx.UILoadingProgressWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILoadingProgressWidget";
 
-		public UILoadingProgressWidget(FrostySdk.Ebx.UILoadingProgressWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILoadingProgressWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

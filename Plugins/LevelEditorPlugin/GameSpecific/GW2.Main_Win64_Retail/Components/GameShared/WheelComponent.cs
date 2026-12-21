@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WheelComponentData))]
-	public class WheelComponent : BoneComponent, IEntityData<FrostySdk.Ebx.WheelComponentData>
+	[EntityBinding(DataType = "WheelComponentData")]
+	public class WheelComponent : BoneComponent
 	{
-		public new FrostySdk.Ebx.WheelComponentData Data => data as FrostySdk.Ebx.WheelComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "WheelComponent";
 
-		public WheelComponent(FrostySdk.Ebx.WheelComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public WheelComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

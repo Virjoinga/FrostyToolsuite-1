@@ -1,4 +1,6 @@
-﻿using System;
+﻿using FrostySdk.Managers.Entries;
+using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -44,7 +46,7 @@ namespace LevelEditorPlugin.Managers
         private Dictionary<EbxImportReference, LoadedAssetInfo> m_loadedAssets = new Dictionary<EbxImportReference, LoadedAssetInfo>();
         private Dictionary<Guid, LoadedAssetInfo> m_loadedEbx = new Dictionary<Guid, LoadedAssetInfo>();
 
-        private static Dictionary<Type, Type> m_assetTypes = new Dictionary<Type, Type>();
+        private static Dictionary<string, Type> m_assetTypes = new Dictionary<string, Type>();
         
         public T LoadAsset<T>(Guid assetFileGuid) where T : Asset
         {
@@ -77,7 +79,7 @@ namespace LevelEditorPlugin.Managers
                     }
 
                     object obj = ebxAsset.GetObject(importRefr.ClassGuid);
-                    Asset loadedAsset = CreateAsset(obj as FrostySdk.Ebx.Asset, importRefr.FileGuid);
+                    Asset loadedAsset = CreateAsset(EbxHelper.As(obj, "Asset"), importRefr.FileGuid);
 
                     if (loadedAsset == null || !(loadedAsset is T))
                     {
@@ -101,7 +103,7 @@ namespace LevelEditorPlugin.Managers
                 return null;
 
             if (pointer.Type == PointerRefType.Internal)
-                return LoadAsset<T>(owner.FileGuid, pointer.Internal as FrostySdk.Ebx.Asset);
+                return LoadAsset<T>(owner.FileGuid, EbxHelper.As(pointer.Internal, "Asset"));
 
             return LoadAsset<T>(pointer.External);
         }
@@ -114,7 +116,7 @@ namespace LevelEditorPlugin.Managers
             return LoadAsset<T>(new EbxImportReference() { FileGuid = entry.Guid, ClassGuid = Guid.Empty });
         }
 
-        public T LoadAsset<T>(Guid assetFileGuid, FrostySdk.Ebx.Asset assetData, EbxAsset ebxAsset = null) where T : Asset
+        public T LoadAsset<T>(Guid assetFileGuid, dynamic assetData, EbxAsset ebxAsset = null) where T : Asset
         {
             EbxImportReference importRefr = new EbxImportReference()
             {
@@ -243,7 +245,7 @@ namespace LevelEditorPlugin.Managers
             }
         }
         
-        private Asset CreateAsset(FrostySdk.Ebx.Asset assetData, Guid fileGuid)
+        private Asset CreateAsset(dynamic assetData, Guid fileGuid)
         {
             if (assetData == null)
             {
@@ -256,7 +258,7 @@ namespace LevelEditorPlugin.Managers
             
             if (m_assetTypes.Count == 0)
             {
-                foreach (Type type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttribute<AssetBindingAttribute>() != null))
+                foreach (Type type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttribute<AssetBindingAttribute>() != null && GameProfile.IsActive(t)))
                 {
                     foreach (AssetBindingAttribute attr in type.GetCustomAttributes<AssetBindingAttribute>())
                     {
@@ -271,9 +273,9 @@ namespace LevelEditorPlugin.Managers
             }
 
             Type assetDataType = assetData.GetType();
-            if (m_assetTypes.ContainsKey(assetDataType))
+            if (m_assetTypes.ContainsKey(assetDataType.Name))
             {
-                Type assetType = m_assetTypes[assetDataType];
+                Type assetType = m_assetTypes[assetDataType.Name];
                 return (Asset)Activator.CreateInstance(assetType, new object[] { fileGuid, assetData });
             }
             else
@@ -281,9 +283,9 @@ namespace LevelEditorPlugin.Managers
                 Type tmpType = assetDataType.BaseType;
                 while (tmpType != typeof(object))
                 {
-                    if (m_assetTypes.ContainsKey(tmpType))
+                    if (m_assetTypes.ContainsKey(tmpType.Name))
                     {
-                        Type assetType = m_assetTypes[tmpType];
+                        Type assetType = m_assetTypes[tmpType.Name];
                         return (Asset)Activator.CreateInstance(assetType, new object[] { fileGuid, assetData });
                     }
 
@@ -292,7 +294,7 @@ namespace LevelEditorPlugin.Managers
             }
 
             // fallback for assets without an explicit class
-            return (Asset)Activator.CreateInstance(typeof(GenericAsset<>).MakeGenericType(assetData.GetType()), new object[] { fileGuid, assetData });
+            return new GenericAsset(fileGuid, assetData);
         }
 
         private void PushState(EbxAssetEntry entry, LoadedAssetInfo info, bool initialState)

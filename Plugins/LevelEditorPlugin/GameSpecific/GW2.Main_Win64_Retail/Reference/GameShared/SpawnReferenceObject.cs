@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render;
 using LevelEditorPlugin.Render.Proxies;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SpawnReferenceObjectData))]
-	public class SpawnReferenceObject : SpatialReferenceObject, IEntityData<FrostySdk.Ebx.SpawnReferenceObjectData>
+	[EntityBinding(DataType = "SpawnReferenceObjectData")]
+	public class SpawnReferenceObject : SpatialReferenceObject
 	{
-		public new FrostySdk.Ebx.SpawnReferenceObjectData Data => data as FrostySdk.Ebx.SpawnReferenceObjectData;
+		public new dynamic Data => data;
 
         public ObjRenderable MeshData { get; private set; }
 
@@ -17,8 +18,8 @@ namespace LevelEditorPlugin.Entities
 
         protected bool requiresTransformUpdate;
 
-        public SpawnReferenceObject(FrostySdk.Ebx.SpawnReferenceObjectData inData, Entity inParent)
-			: base(inData, inParent)
+        public SpawnReferenceObject(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 

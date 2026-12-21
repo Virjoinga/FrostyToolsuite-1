@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClothInteractionComponentData))]
-	public class ClothInteractionComponent : Component, IEntityData<FrostySdk.Ebx.ClothInteractionComponentData>
+	[EntityBinding(DataType = "ClothInteractionComponentData")]
+	public class ClothInteractionComponent : Component
 	{
-		public new FrostySdk.Ebx.ClothInteractionComponentData Data => data as FrostySdk.Ebx.ClothInteractionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClothInteractionComponent";
 
-		public ClothInteractionComponent(FrostySdk.Ebx.ClothInteractionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClothInteractionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

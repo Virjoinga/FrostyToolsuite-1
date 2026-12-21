@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PlayerProxyEntityData))]
-	public class PlayerProxyEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PlayerProxyEntityData>
+	[EntityBinding(DataType = "PlayerProxyEntityData")]
+	public class PlayerProxyEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PlayerProxyEntityData Data => data as FrostySdk.Ebx.PlayerProxyEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PlayerProxy";
 
-		public PlayerProxyEntity(FrostySdk.Ebx.PlayerProxyEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PlayerProxyEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

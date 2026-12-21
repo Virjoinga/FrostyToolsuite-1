@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OnlineGameSessionControlEntityData))]
-	public class OnlineGameSessionControlEntity : LogicEntity, IEntityData<FrostySdk.Ebx.OnlineGameSessionControlEntityData>
+	[EntityBinding(DataType = "OnlineGameSessionControlEntityData")]
+	public class OnlineGameSessionControlEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.OnlineGameSessionControlEntityData Data => data as FrostySdk.Ebx.OnlineGameSessionControlEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "OnlineGameSessionControl";
 
-		public OnlineGameSessionControlEntity(FrostySdk.Ebx.OnlineGameSessionControlEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public OnlineGameSessionControlEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

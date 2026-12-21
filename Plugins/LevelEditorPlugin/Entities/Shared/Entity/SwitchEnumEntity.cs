@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using FrostySdk;
 using System;
 using System.Collections.Generic;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SwitchEnumEntityData))]
-	public class SwitchEnumEntity : ImpliedEnumTypeLogicEntity, IEntityData<FrostySdk.Ebx.SwitchEnumEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "SwitchEnumEntityData")]
+	public class SwitchEnumEntity : ImpliedEnumTypeLogicEntity
 	{
-		public new FrostySdk.Ebx.SwitchEnumEntityData Data => data as FrostySdk.Ebx.SwitchEnumEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => $"SwitchEnum";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Events
 		{
 			get
@@ -42,11 +43,9 @@ namespace LevelEditorPlugin.Entities
 			};
 		}
 
-		public SwitchEnumEntity(FrostySdk.Ebx.SwitchEnumEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SwitchEnumEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

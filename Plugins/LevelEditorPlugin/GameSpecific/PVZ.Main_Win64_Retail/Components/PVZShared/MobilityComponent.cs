@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MobilityComponentData))]
-	public class MobilityComponent : GameComponent, IEntityData<FrostySdk.Ebx.MobilityComponentData>
+	[EntityBinding(DataType = "MobilityComponentData")]
+	public class MobilityComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.MobilityComponentData Data => data as FrostySdk.Ebx.MobilityComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MobilityComponent";
 
-		public MobilityComponent(FrostySdk.Ebx.MobilityComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public MobilityComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

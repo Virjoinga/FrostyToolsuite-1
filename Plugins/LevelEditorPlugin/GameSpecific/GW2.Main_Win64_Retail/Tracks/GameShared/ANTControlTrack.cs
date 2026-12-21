@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTControlTrackData))]
-	public class ANTControlTrack : LinkTrack, IEntityData<FrostySdk.Ebx.ANTControlTrackData>
+	[EntityBinding(DataType = "ANTControlTrackData")]
+	public class ANTControlTrack : LinkTrack
 	{
-		public new FrostySdk.Ebx.ANTControlTrackData Data => data as FrostySdk.Ebx.ANTControlTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTControlTrack";
 
-		public ANTControlTrack(FrostySdk.Ebx.ANTControlTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTControlTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

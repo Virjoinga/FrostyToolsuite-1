@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DynamicFireEntityData))]
-	public class DynamicFireEntity : GameComponentEntity, IEntityData<FrostySdk.Ebx.DynamicFireEntityData>
+	[EntityBinding(DataType = "DynamicFireEntityData")]
+	public class DynamicFireEntity : GameComponentEntity
 	{
-		public new FrostySdk.Ebx.DynamicFireEntityData Data => data as FrostySdk.Ebx.DynamicFireEntityData;
+		public new dynamic Data => data;
 
-		public DynamicFireEntity(FrostySdk.Ebx.DynamicFireEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DynamicFireEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

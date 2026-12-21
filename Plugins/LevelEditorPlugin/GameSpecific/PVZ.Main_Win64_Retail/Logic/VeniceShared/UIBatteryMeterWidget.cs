@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBatteryMeterWidgetData))]
-	public class UIBatteryMeterWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBatteryMeterWidgetData>
+	[EntityBinding(DataType = "UIBatteryMeterWidgetData")]
+	public class UIBatteryMeterWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBatteryMeterWidgetData Data => data as FrostySdk.Ebx.UIBatteryMeterWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBatteryMeterWidget";
 
-		public UIBatteryMeterWidget(FrostySdk.Ebx.UIBatteryMeterWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBatteryMeterWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

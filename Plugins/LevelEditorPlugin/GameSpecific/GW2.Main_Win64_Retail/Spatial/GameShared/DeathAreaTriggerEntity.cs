@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DeathAreaTriggerEntityData))]
-	public class DeathAreaTriggerEntity : TriggerEntity, IEntityData<FrostySdk.Ebx.DeathAreaTriggerEntityData>
+	[EntityBinding(DataType = "DeathAreaTriggerEntityData")]
+	public class DeathAreaTriggerEntity : TriggerEntity
 	{
-		public new FrostySdk.Ebx.DeathAreaTriggerEntityData Data => data as FrostySdk.Ebx.DeathAreaTriggerEntityData;
+		public new dynamic Data => data;
 
-		public DeathAreaTriggerEntity(FrostySdk.Ebx.DeathAreaTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DeathAreaTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

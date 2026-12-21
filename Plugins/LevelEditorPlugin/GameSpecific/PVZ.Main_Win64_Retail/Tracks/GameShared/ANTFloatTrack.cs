@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ANTFloatTrackData))]
-	public class ANTFloatTrack : FloatTrack, IEntityData<FrostySdk.Ebx.ANTFloatTrackData>
+	[EntityBinding(DataType = "ANTFloatTrackData")]
+	public class ANTFloatTrack : FloatTrack
 	{
-		public new FrostySdk.Ebx.ANTFloatTrackData Data => data as FrostySdk.Ebx.ANTFloatTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ANTFloatTrack";
 
-		public ANTFloatTrack(FrostySdk.Ebx.ANTFloatTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public ANTFloatTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

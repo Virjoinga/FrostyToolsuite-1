@@ -1,4 +1,5 @@
-﻿using LevelEditorPlugin.Editors;
+﻿using LevelEditorPlugin.Library;
+using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Entities;
 using Newtonsoft.Json;
 using System;
@@ -878,7 +879,7 @@ namespace LevelEditorPlugin.Controls
             {
                 if (m_selectedNodes.Count > 0)
                 {
-                    CommentNodeVisual commentNode = new CommentNodeVisual(new CommentNodeData() { Color = new FrostySdk.Ebx.Vec4() { x = 0.25f, y = 0.0f, z = 0.0f, w = 1.0f }, CommentText = "@todo" }, m_selectedNodes, 0, 0) { UniqueId = Guid.NewGuid() };
+                    CommentNodeVisual commentNode = new CommentNodeVisual(new CommentNodeData() { Color = EbxHelper.Create("Vec4", o0 => { o0.x = 0.25f; o0.y = 0.0f; o0.z = 0.0f; o0.w = 1.0f; }), CommentText = "@todo" }, m_selectedNodes, 0, 0) { UniqueId = Guid.NewGuid() };
                     UndoManager.Instance.CommitUndo(new GenericUndoUnit("Create Comment Group",
                         (o) =>
                         {
@@ -1757,7 +1758,7 @@ namespace LevelEditorPlugin.Controls
                             CommentNodeVisual commentVisual = new CommentNodeVisual(
                                 new CommentNodeData()
                                 {
-                                    Color = new FrostySdk.Ebx.Vec4() { x = commentLayout.Color.R / 255.0f, y = commentLayout.Color.G / 255.0f, z = commentLayout.Color.B / 255.0f, w = 1.0f },
+                                    Color = EbxHelper.Create("Vec4", o0 => { o0.x = commentLayout.Color.R / 255.0f; o0.y = commentLayout.Color.G / 255.0f; o0.z = commentLayout.Color.B / 255.0f; o0.w = 1.0f; }),
                                     CommentText = commentLayout.Text
 
                                 }, children, commentLayout.Position.X, commentLayout.Position.Y);
@@ -2098,7 +2099,7 @@ namespace LevelEditorPlugin.Controls
             InterfaceDescriptor interfaceDesc = ItemsSource.InterfaceDescriptor as InterfaceDescriptor;
             Random r = new Random(1);
 
-            foreach (DataField dataField in interfaceDesc.Data.Fields)
+            foreach (dynamic dataField in interfaceDesc.Data.Fields)
             {
                 double x = ((int)(r.NextDouble() * 2000)) - 1000;
                 double y = ((int)(r.NextDouble() * 2000)) - 1000;
@@ -2106,18 +2107,18 @@ namespace LevelEditorPlugin.Controls
                 x = x - (x % 10);
                 y = y - (y % 10);
 
-                switch (dataField.AccessType)
+                switch (EbxHelper.EnumName(dataField.AccessType))
                 {
-                    case FrostySdk.Ebx.FieldAccessType.FieldAccessType_Source: m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 1, dataField, x, y) { GlyphWidth = OriginalAdvanceWidth, UniqueId = Guid.NewGuid() }); break;
-                    case FrostySdk.Ebx.FieldAccessType.FieldAccessType_Target: m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 0, dataField, x, y) { GlyphWidth = OriginalAdvanceWidth, UniqueId = Guid.NewGuid() }); break;
-                    case FrostySdk.Ebx.FieldAccessType.FieldAccessType_SourceAndTarget:
+                    case "FieldAccessType_Source": m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 1, dataField, x, y) { GlyphWidth = OriginalAdvanceWidth, UniqueId = Guid.NewGuid() }); break;
+                    case "FieldAccessType_Target": m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 0, dataField, x, y) { GlyphWidth = OriginalAdvanceWidth, UniqueId = Guid.NewGuid() }); break;
+                    case "FieldAccessType_SourceAndTarget":
                         m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 1, dataField, x, y) { GlyphWidth = OriginalAdvanceWidth });
                         m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 0, dataField, x, y) { GlyphWidth = OriginalAdvanceWidth });
                         break;
                 }
             }
 
-            foreach (DynamicEvent eventField in interfaceDesc.Data.InputEvents)
+            foreach (dynamic eventField in interfaceDesc.Data.InputEvents)
             {
                 double x = ((int)(r.NextDouble() * 2000)) - 1000;
                 double y = ((int)(r.NextDouble() * 2000)) - 1000;
@@ -2127,7 +2128,7 @@ namespace LevelEditorPlugin.Controls
 
                 m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 0, eventField, x, y) { GlyphWidth = OriginalAdvanceWidth, UniqueId = Guid.NewGuid() });
             }
-            foreach (DynamicEvent eventField in interfaceDesc.Data.OutputEvents)
+            foreach (dynamic eventField in interfaceDesc.Data.OutputEvents)
             {
                 double x = ((int)(r.NextDouble() * 2000)) - 1000;
                 double y = ((int)(r.NextDouble() * 2000)) - 1000;
@@ -2138,7 +2139,7 @@ namespace LevelEditorPlugin.Controls
                 m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 1, eventField, x, y) { GlyphWidth = OriginalAdvanceWidth, UniqueId = Guid.NewGuid() });
             }
 
-            foreach (DynamicLink linkField in interfaceDesc.Data.InputLinks)
+            foreach (dynamic linkField in interfaceDesc.Data.InputLinks)
             {
                 double x = ((int)(r.NextDouble() * 2000)) - 1000;
                 double y = ((int)(r.NextDouble() * 2000)) - 1000;
@@ -2148,7 +2149,7 @@ namespace LevelEditorPlugin.Controls
 
                 m_nodeVisuals.Add(new InterfaceNodeVisual(ItemsSource.BlueprintGuid, interfaceDesc, 0, linkField, x, y) { GlyphWidth = OriginalAdvanceWidth, UniqueId = Guid.NewGuid() });
             }
-            foreach (DynamicLink linkField in interfaceDesc.Data.OutputLinks)
+            foreach (dynamic linkField in interfaceDesc.Data.OutputLinks)
             {
                 double x = ((int)(r.NextDouble() * 2000)) - 1000;
                 double y = ((int)(r.NextDouble() * 2000)) - 1000;
@@ -2176,7 +2177,7 @@ namespace LevelEditorPlugin.Controls
                 {
                     case 0:
                         {
-                            LinkConnection linkConnection = obj as FrostySdk.Ebx.LinkConnection;
+                            dynamic linkConnection = EbxHelper.As(obj, "LinkConnection");
                             source = MakeRef(linkConnection.Source, ItemsSource.BlueprintGuid);
                             target = MakeRef(linkConnection.Target, ItemsSource.BlueprintGuid);
                             sourceId = linkConnection.SourceFieldId;
@@ -2187,7 +2188,7 @@ namespace LevelEditorPlugin.Controls
                         break;
                     case 1:
                         {
-                            EventConnection eventConnection = obj as FrostySdk.Ebx.EventConnection;
+                            dynamic eventConnection = EbxHelper.As(obj, "EventConnection");
                             source = MakeRef(eventConnection.Source, ItemsSource.BlueprintGuid);
                             target = MakeRef(eventConnection.Target, ItemsSource.BlueprintGuid);
                             sourceId = eventConnection.SourceEvent.Id;
@@ -2198,7 +2199,7 @@ namespace LevelEditorPlugin.Controls
                         break;
                     case 2:
                         {
-                            PropertyConnection propertyConnection = obj as FrostySdk.Ebx.PropertyConnection;
+                            dynamic propertyConnection = EbxHelper.As(obj, "PropertyConnection");
                             source = MakeRef(propertyConnection.Source, ItemsSource.BlueprintGuid);
                             target = MakeRef(propertyConnection.Target, ItemsSource.BlueprintGuid);
                             sourceId = propertyConnection.SourceFieldId;

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.IrReverbEntityData))]
-	public class IrReverbEntity : LogicEntity, IEntityData<FrostySdk.Ebx.IrReverbEntityData>
+	[EntityBinding(DataType = "IrReverbEntityData")]
+	public class IrReverbEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.IrReverbEntityData Data => data as FrostySdk.Ebx.IrReverbEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "IrReverb";
 
-		public IrReverbEntity(FrostySdk.Ebx.IrReverbEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public IrReverbEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

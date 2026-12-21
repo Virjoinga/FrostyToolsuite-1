@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIHighlightWidgetData))]
-	public class UIHighlightWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIHighlightWidgetData>
+	[EntityBinding(DataType = "UIHighlightWidgetData")]
+	public class UIHighlightWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIHighlightWidgetData Data => data as FrostySdk.Ebx.UIHighlightWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIHighlightWidget";
 
-		public UIHighlightWidget(FrostySdk.Ebx.UIHighlightWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIHighlightWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIDirectiveData))]
-	public class AIDirective : LogicEntity, IEntityData<FrostySdk.Ebx.AIDirectiveData>
+	[EntityBinding(DataType = "AIDirectiveData")]
+	public class AIDirective : LogicEntity
 	{
-		public new FrostySdk.Ebx.AIDirectiveData Data => data as FrostySdk.Ebx.AIDirectiveData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIDirective";
 
-		public AIDirective(FrostySdk.Ebx.AIDirectiveData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIDirective(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

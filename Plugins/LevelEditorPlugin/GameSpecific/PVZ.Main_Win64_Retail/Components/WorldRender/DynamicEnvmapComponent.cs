@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DynamicEnvmapComponentData))]
-	public class DynamicEnvmapComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.DynamicEnvmapComponentData>
+	[EntityBinding(DataType = "DynamicEnvmapComponentData")]
+	public class DynamicEnvmapComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.DynamicEnvmapComponentData Data => data as FrostySdk.Ebx.DynamicEnvmapComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DynamicEnvmapComponent";
 
-		public DynamicEnvmapComponent(FrostySdk.Ebx.DynamicEnvmapComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public DynamicEnvmapComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

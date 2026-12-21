@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AreaImmunityComponentData))]
-	public class AreaImmunityComponent : GameComponent, IEntityData<FrostySdk.Ebx.AreaImmunityComponentData>
+	[EntityBinding(DataType = "AreaImmunityComponentData")]
+	public class AreaImmunityComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AreaImmunityComponentData Data => data as FrostySdk.Ebx.AreaImmunityComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AreaImmunityComponent";
 
-		public AreaImmunityComponent(FrostySdk.Ebx.AreaImmunityComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AreaImmunityComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

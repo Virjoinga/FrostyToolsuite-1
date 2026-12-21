@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICommanderVehicleWidgetData))]
-	public class UICommanderVehicleWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICommanderVehicleWidgetData>
+	[EntityBinding(DataType = "UICommanderVehicleWidgetData")]
+	public class UICommanderVehicleWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICommanderVehicleWidgetData Data => data as FrostySdk.Ebx.UICommanderVehicleWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICommanderVehicleWidget";
 
-		public UICommanderVehicleWidget(FrostySdk.Ebx.UICommanderVehicleWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICommanderVehicleWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

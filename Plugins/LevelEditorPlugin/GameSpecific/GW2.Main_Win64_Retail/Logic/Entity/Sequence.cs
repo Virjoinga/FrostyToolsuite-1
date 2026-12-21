@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SequenceData))]
-	public class Sequence : SequenceEntity, IEntityData<FrostySdk.Ebx.SequenceData>
+	[EntityBinding(DataType = "SequenceData")]
+	public class Sequence : SequenceEntity
 	{
-		public new FrostySdk.Ebx.SequenceData Data => data as FrostySdk.Ebx.SequenceData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Sequence";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public Sequence(FrostySdk.Ebx.SequenceData inData, Entity inParent)
-			: base(inData, inParent)
+		public Sequence(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ObstacleControllerEntityData))]
-	public class ObstacleControllerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ObstacleControllerEntityData>
+	[EntityBinding(DataType = "ObstacleControllerEntityData")]
+	public class ObstacleControllerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ObstacleControllerEntityData Data => data as FrostySdk.Ebx.ObstacleControllerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ObstacleController";
 
-		public ObstacleControllerEntity(FrostySdk.Ebx.ObstacleControllerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ObstacleControllerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

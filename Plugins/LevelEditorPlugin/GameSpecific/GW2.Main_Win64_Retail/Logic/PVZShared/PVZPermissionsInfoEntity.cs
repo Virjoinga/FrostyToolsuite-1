@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZPermissionsInfoEntityData))]
-	public class PVZPermissionsInfoEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZPermissionsInfoEntityData>
+	[EntityBinding(DataType = "PVZPermissionsInfoEntityData")]
+	public class PVZPermissionsInfoEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZPermissionsInfoEntityData Data => data as FrostySdk.Ebx.PVZPermissionsInfoEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZPermissionsInfo";
 
-		public PVZPermissionsInfoEntity(FrostySdk.Ebx.PVZPermissionsInfoEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZPermissionsInfoEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

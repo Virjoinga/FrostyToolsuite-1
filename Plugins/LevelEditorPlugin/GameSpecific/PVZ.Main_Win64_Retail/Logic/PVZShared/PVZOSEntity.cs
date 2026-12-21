@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZOSEntityData))]
-	public class PVZOSEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZOSEntityData>
+	[EntityBinding(DataType = "PVZOSEntityData")]
+	public class PVZOSEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZOSEntityData Data => data as FrostySdk.Ebx.PVZOSEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZOS";
 
-		public PVZOSEntity(FrostySdk.Ebx.PVZOSEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZOSEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

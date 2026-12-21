@@ -1,4 +1,5 @@
-﻿using FrostySdk.Attributes;
+﻿using LevelEditorPlugin.Library;
+using FrostySdk.Attributes;
 using FrostySdk.IO;
 using LevelEditorPlugin.Controls.Editors;
 using System;
@@ -14,7 +15,7 @@ namespace LevelEditorPlugin.Data
         [Category("Comment")]
         [EbxFieldMeta(EbxFieldType.Struct)]
         [Editor(typeof(ColorPickerEditor))]
-        public FrostySdk.Ebx.Vec4 Color { get; set; } = new FrostySdk.Ebx.Vec4();
+        public dynamic Color { get; set; } = EbxHelper.Create("Vec4");
 
         [Category("Comment")]
         [EbxFieldMeta(EbxFieldType.String)]

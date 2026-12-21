@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RibbonData))]
-	public class Ribbon : VisualVectorShape, IEntityData<FrostySdk.Ebx.RibbonData>
+	[EntityBinding(DataType = "RibbonData")]
+	public class Ribbon : VisualVectorShape
 	{
-		public new FrostySdk.Ebx.RibbonData Data => data as FrostySdk.Ebx.RibbonData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Ribbon";
 
-		public Ribbon(FrostySdk.Ebx.RibbonData inData, Entity inParent)
-			: base(inData, inParent)
+		public Ribbon(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

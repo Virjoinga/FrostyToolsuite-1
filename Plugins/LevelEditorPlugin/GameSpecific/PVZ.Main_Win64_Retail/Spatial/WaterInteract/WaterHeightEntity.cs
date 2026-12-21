@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaterHeightEntityData))]
-	public class WaterHeightEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.WaterHeightEntityData>
+	[EntityBinding(DataType = "WaterHeightEntityData")]
+	public class WaterHeightEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.WaterHeightEntityData Data => data as FrostySdk.Ebx.WaterHeightEntityData;
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public new dynamic Data => data;
+		public override dynamic Realm => Data.Realm;
 
-		public WaterHeightEntity(FrostySdk.Ebx.WaterHeightEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaterHeightEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MissionGiverEntityData))]
-	public class MissionGiverEntity : LogicEntity, IEntityData<FrostySdk.Ebx.MissionGiverEntityData>
+	[EntityBinding(DataType = "MissionGiverEntityData")]
+	public class MissionGiverEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.MissionGiverEntityData Data => data as FrostySdk.Ebx.MissionGiverEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MissionGiver";
 
-		public MissionGiverEntity(FrostySdk.Ebx.MissionGiverEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public MissionGiverEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

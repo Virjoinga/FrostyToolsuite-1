@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DirectionHintEntityData))]
-	public class DirectionHintEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.DirectionHintEntityData>
+	[EntityBinding(DataType = "DirectionHintEntityData")]
+	public class DirectionHintEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.DirectionHintEntityData Data => data as FrostySdk.Ebx.DirectionHintEntityData;
+		public new dynamic Data => data;
 
-		public DirectionHintEntity(FrostySdk.Ebx.DirectionHintEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DirectionHintEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

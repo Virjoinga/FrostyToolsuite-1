@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICommanderPresenceWidgetData))]
-	public class UICommanderPresenceWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICommanderPresenceWidgetData>
+	[EntityBinding(DataType = "UICommanderPresenceWidgetData")]
+	public class UICommanderPresenceWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICommanderPresenceWidgetData Data => data as FrostySdk.Ebx.UICommanderPresenceWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICommanderPresenceWidget";
 
-		public UICommanderPresenceWidget(FrostySdk.Ebx.UICommanderPresenceWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICommanderPresenceWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

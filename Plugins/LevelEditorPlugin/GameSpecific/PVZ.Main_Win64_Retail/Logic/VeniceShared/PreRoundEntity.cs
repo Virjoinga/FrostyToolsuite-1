@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PreRoundEntityData))]
-	public class PreRoundEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PreRoundEntityData>
+	[EntityBinding(DataType = "PreRoundEntityData")]
+	public class PreRoundEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PreRoundEntityData Data => data as FrostySdk.Ebx.PreRoundEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PreRound";
 
-		public PreRoundEntity(FrostySdk.Ebx.PreRoundEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PreRoundEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

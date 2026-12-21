@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIMainMenuOverlayWidgetData))]
-	public class UIMainMenuOverlayWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIMainMenuOverlayWidgetData>
+	[EntityBinding(DataType = "UIMainMenuOverlayWidgetData")]
+	public class UIMainMenuOverlayWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIMainMenuOverlayWidgetData Data => data as FrostySdk.Ebx.UIMainMenuOverlayWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIMainMenuOverlayWidget";
 
-		public UIMainMenuOverlayWidget(FrostySdk.Ebx.UIMainMenuOverlayWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIMainMenuOverlayWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.NotEntityData))]
-	public class NotEntity : LogicEntity, IEntityData<FrostySdk.Ebx.NotEntityData>
+	[EntityBinding(DataType = "NotEntityData")]
+	public class NotEntity : LogicEntity
 	{
 		protected readonly int Property_In = Frosty.Hash.Fnv1.HashString("In");
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.NotEntityData Data => data as FrostySdk.Ebx.NotEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Not";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get => new List<ConnectionDesc>()
@@ -23,8 +24,8 @@ namespace LevelEditorPlugin.Entities
 		protected Property<bool> inProperty;
 		protected Property<bool> outProperty;
 
-		public NotEntity(FrostySdk.Ebx.NotEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public NotEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			inProperty = new Property<bool>(this, Property_In, Data.In);

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ModsArmorComponentData))]
-	public class ModsArmorComponent : ModsComponent, IEntityData<FrostySdk.Ebx.ModsArmorComponentData>
+	[EntityBinding(DataType = "ModsArmorComponentData")]
+	public class ModsArmorComponent : ModsComponent
 	{
-		public new FrostySdk.Ebx.ModsArmorComponentData Data => data as FrostySdk.Ebx.ModsArmorComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ModsArmorComponent";
 
-		public ModsArmorComponent(FrostySdk.Ebx.ModsArmorComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ModsArmorComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

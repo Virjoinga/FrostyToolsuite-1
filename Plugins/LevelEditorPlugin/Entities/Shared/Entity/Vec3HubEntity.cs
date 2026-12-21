@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.Vec3HubEntityData))]
-	public class Vec3HubEntity : LogicEntity, IEntityData<FrostySdk.Ebx.Vec3HubEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "Vec3HubEntityData")]
+	public class Vec3HubEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.Vec3HubEntityData Data => data as FrostySdk.Ebx.Vec3HubEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Vec3Hub";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Properties
 		{
 			get
@@ -23,11 +24,9 @@ namespace LevelEditorPlugin.Entities
             }
 		}
 
-		public Vec3HubEntity(FrostySdk.Ebx.Vec3HubEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public Vec3HubEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZCharacterScalingComponentData))]
-	public class PVZCharacterScalingComponent : GameComponent, IEntityData<FrostySdk.Ebx.PVZCharacterScalingComponentData>
+	[EntityBinding(DataType = "PVZCharacterScalingComponentData")]
+	public class PVZCharacterScalingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PVZCharacterScalingComponentData Data => data as FrostySdk.Ebx.PVZCharacterScalingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZCharacterScalingComponent";
 
-		public PVZCharacterScalingComponent(FrostySdk.Ebx.PVZCharacterScalingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZCharacterScalingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PA2LookAtTrackData))]
-	public class PA2LookAtTrack : TimelineTrack, IEntityData<FrostySdk.Ebx.PA2LookAtTrackData>
+	[EntityBinding(DataType = "PA2LookAtTrackData")]
+	public class PA2LookAtTrack : TimelineTrack
 	{
-		public new FrostySdk.Ebx.PA2LookAtTrackData Data => data as FrostySdk.Ebx.PA2LookAtTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PA2LookAtTrack";
 
-		public PA2LookAtTrack(FrostySdk.Ebx.PA2LookAtTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public PA2LookAtTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSupplyDropsActionData))]
-	public class PVZSupplyDropsAction : PVZResurrectionAction, IEntityData<FrostySdk.Ebx.PVZSupplyDropsActionData>
+	[EntityBinding(DataType = "PVZSupplyDropsActionData")]
+	public class PVZSupplyDropsAction : PVZResurrectionAction
 	{
-		public new FrostySdk.Ebx.PVZSupplyDropsActionData Data => data as FrostySdk.Ebx.PVZSupplyDropsActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSupplyDropsAction";
 
-		public PVZSupplyDropsAction(FrostySdk.Ebx.PVZSupplyDropsActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSupplyDropsAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

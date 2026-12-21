@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StateNodeEntityData))]
-	public class StateNodeEntity : StateNodeEntityBase, IEntityData<FrostySdk.Ebx.StateNodeEntityData>
+	[EntityBinding(DataType = "StateNodeEntityData")]
+	public class StateNodeEntity : StateNodeEntityBase
 	{
-		public new FrostySdk.Ebx.StateNodeEntityData Data => data as FrostySdk.Ebx.StateNodeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StateNode";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public StateNodeEntity(FrostySdk.Ebx.StateNodeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StateNodeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

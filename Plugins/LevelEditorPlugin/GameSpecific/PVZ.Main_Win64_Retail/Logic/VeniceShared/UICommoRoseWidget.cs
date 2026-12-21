@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UICommoRoseWidgetData))]
-	public class UICommoRoseWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UICommoRoseWidgetData>
+	[EntityBinding(DataType = "UICommoRoseWidgetData")]
+	public class UICommoRoseWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UICommoRoseWidgetData Data => data as FrostySdk.Ebx.UICommoRoseWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UICommoRoseWidget";
 
-		public UICommoRoseWidget(FrostySdk.Ebx.UICommoRoseWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UICommoRoseWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

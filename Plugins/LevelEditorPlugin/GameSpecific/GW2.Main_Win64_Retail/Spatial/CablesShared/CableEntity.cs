@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CableEntityData))]
-	public class CableEntity : StaticModelEntity, IEntityData<FrostySdk.Ebx.CableEntityData>
+	[EntityBinding(DataType = "CableEntityData")]
+	public class CableEntity : StaticModelEntity
 	{
-		public new FrostySdk.Ebx.CableEntityData Data => data as FrostySdk.Ebx.CableEntityData;
+		public new dynamic Data => data;
 
-		public CableEntity(FrostySdk.Ebx.CableEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CableEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

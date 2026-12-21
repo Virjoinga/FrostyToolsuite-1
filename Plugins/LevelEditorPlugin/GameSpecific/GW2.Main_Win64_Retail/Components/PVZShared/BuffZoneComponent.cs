@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.BuffZoneComponentData))]
-	public class BuffZoneComponent : GameComponent, IEntityData<FrostySdk.Ebx.BuffZoneComponentData>
+	[EntityBinding(DataType = "BuffZoneComponentData")]
+	public class BuffZoneComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.BuffZoneComponentData Data => data as FrostySdk.Ebx.BuffZoneComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "BuffZoneComponent";
 
-		public BuffZoneComponent(FrostySdk.Ebx.BuffZoneComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public BuffZoneComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

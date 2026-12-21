@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITurretRotationWidgetData))]
-	public class UITurretRotationWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UITurretRotationWidgetData>
+	[EntityBinding(DataType = "UITurretRotationWidgetData")]
+	public class UITurretRotationWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UITurretRotationWidgetData Data => data as FrostySdk.Ebx.UITurretRotationWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITurretRotationWidget";
 
-		public UITurretRotationWidget(FrostySdk.Ebx.UITurretRotationWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITurretRotationWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

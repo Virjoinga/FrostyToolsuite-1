@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SlowMotionEntityData))]
-	public class SlowMotionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SlowMotionEntityData>
+	[EntityBinding(DataType = "SlowMotionEntityData")]
+	public class SlowMotionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SlowMotionEntityData Data => data as FrostySdk.Ebx.SlowMotionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SlowMotion";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SlowMotionEntity(FrostySdk.Ebx.SlowMotionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SlowMotionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

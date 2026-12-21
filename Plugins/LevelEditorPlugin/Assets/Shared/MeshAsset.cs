@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using Frosty.Core.Viewport;
 using FrostySdk.IO;
 using LevelEditorPlugin.Editors;
@@ -14,18 +15,18 @@ using System.Windows.Media.Media3D;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.MeshAsset))]
-    public class MeshAsset : Asset, IAssetData<FrostySdk.Ebx.MeshAsset>
+    [AssetBinding(DataType = "MeshAsset")]
+    public class MeshAsset : Asset
     {
-        public FrostySdk.Ebx.MeshAsset Data => data as FrostySdk.Ebx.MeshAsset;
+        public dynamic Data => data;
         public Render.MeshRenderable MeshData { get; private set; }
 
-        private GenericAsset<FrostySdk.Ebx.MeshLodGroup> lodGroup;
+        private GenericAsset lodGroup;
 
-        public MeshAsset(Guid fileGuid, FrostySdk.Ebx.MeshAsset inData)
-            : base(fileGuid, inData)
+        public MeshAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
-            lodGroup = LoadedAssetManager.Instance.LoadAsset<GenericAsset<FrostySdk.Ebx.MeshLodGroup>>(this, Data.LodGroup);
+            lodGroup = LoadedAssetManager.Instance.LoadAsset<GenericAsset>(this, Data.LodGroup);
         }
 
         public void LoadResource(RenderCreateState state)
@@ -46,29 +47,29 @@ namespace LevelEditorPlugin.Assets
         }
     }
 
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.SkinnedMeshAsset))]
+    [AssetBinding(DataType = "SkinnedMeshAsset")]
     public class SkinnedMeshAsset : MeshAsset
     {
-        public SkinnedMeshAsset(Guid fileGuid, FrostySdk.Ebx.MeshAsset inData)
-            : base(fileGuid, inData)
+        public SkinnedMeshAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }
 
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.RigidMeshAsset))]
+    [AssetBinding(DataType = "RigidMeshAsset")]
     public class RigidMeshAsset : MeshAsset
     {
-        public RigidMeshAsset(Guid fileGuid, FrostySdk.Ebx.MeshAsset inData)
-            : base(fileGuid, inData)
+        public RigidMeshAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }
 
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.CompositeMeshAsset))]
+    [AssetBinding(DataType = "CompositeMeshAsset")]
     public class CompositeMeshAsset : MeshAsset
     {
-        public CompositeMeshAsset(Guid fileGuid, FrostySdk.Ebx.MeshAsset inData)
-            : base(fileGuid, inData)
+        public CompositeMeshAsset(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }

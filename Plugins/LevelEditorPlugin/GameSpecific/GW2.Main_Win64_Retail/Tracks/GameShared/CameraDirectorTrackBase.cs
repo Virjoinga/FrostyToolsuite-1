@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CameraDirectorTrackBaseData))]
-	public class CameraDirectorTrackBase : TimelineTrack, IEntityData<FrostySdk.Ebx.CameraDirectorTrackBaseData>
+	[EntityBinding(DataType = "CameraDirectorTrackBaseData")]
+	public class CameraDirectorTrackBase : TimelineTrack
 	{
-		public new FrostySdk.Ebx.CameraDirectorTrackBaseData Data => data as FrostySdk.Ebx.CameraDirectorTrackBaseData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CameraDirectorTrackBase";
 
-		public CameraDirectorTrackBase(FrostySdk.Ebx.CameraDirectorTrackBaseData inData, Entity inParent)
-			: base(inData, inParent)
+		public CameraDirectorTrackBase(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

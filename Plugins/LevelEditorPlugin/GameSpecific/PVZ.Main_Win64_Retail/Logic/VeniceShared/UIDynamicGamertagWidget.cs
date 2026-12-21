@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIDynamicGamertagWidgetData))]
-	public class UIDynamicGamertagWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIDynamicGamertagWidgetData>
+	[EntityBinding(DataType = "UIDynamicGamertagWidgetData")]
+	public class UIDynamicGamertagWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIDynamicGamertagWidgetData Data => data as FrostySdk.Ebx.UIDynamicGamertagWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIDynamicGamertagWidget";
 
-		public UIDynamicGamertagWidget(FrostySdk.Ebx.UIDynamicGamertagWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIDynamicGamertagWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

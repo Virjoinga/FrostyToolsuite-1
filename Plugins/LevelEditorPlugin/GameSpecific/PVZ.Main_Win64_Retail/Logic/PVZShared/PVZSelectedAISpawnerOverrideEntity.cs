@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZSelectedAISpawnerOverrideEntityData))]
-	public class PVZSelectedAISpawnerOverrideEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZSelectedAISpawnerOverrideEntityData>
+	[EntityBinding(DataType = "PVZSelectedAISpawnerOverrideEntityData")]
+	public class PVZSelectedAISpawnerOverrideEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZSelectedAISpawnerOverrideEntityData Data => data as FrostySdk.Ebx.PVZSelectedAISpawnerOverrideEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZSelectedAISpawnerOverride";
 
-		public PVZSelectedAISpawnerOverrideEntity(FrostySdk.Ebx.PVZSelectedAISpawnerOverrideEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZSelectedAISpawnerOverrideEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EarlyWarningActionData))]
-	public class EarlyWarningAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.EarlyWarningActionData>
+	[EntityBinding(DataType = "EarlyWarningActionData")]
+	public class EarlyWarningAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.EarlyWarningActionData Data => data as FrostySdk.Ebx.EarlyWarningActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EarlyWarningAction";
 
-		public EarlyWarningAction(FrostySdk.Ebx.EarlyWarningActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public EarlyWarningAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

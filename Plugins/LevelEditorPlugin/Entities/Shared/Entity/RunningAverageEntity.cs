@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RunningAverageEntityData))]
-	public class RunningAverageEntity : LogicEntity, IEntityData<FrostySdk.Ebx.RunningAverageEntityData>
+	[EntityBinding(DataType = "RunningAverageEntityData")]
+	public class RunningAverageEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.RunningAverageEntityData Data => data as FrostySdk.Ebx.RunningAverageEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RunningAverage";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public RunningAverageEntity(FrostySdk.Ebx.RunningAverageEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public RunningAverageEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

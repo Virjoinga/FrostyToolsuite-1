@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RecordRootTransformTrackData))]
-	public class RecordRootTransformTrack : RecordTrackChildren, IEntityData<FrostySdk.Ebx.RecordRootTransformTrackData>
+	[EntityBinding(DataType = "RecordRootTransformTrackData")]
+	public class RecordRootTransformTrack : RecordTrackChildren
 	{
-		public new FrostySdk.Ebx.RecordRootTransformTrackData Data => data as FrostySdk.Ebx.RecordRootTransformTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RecordRootTransformTrack";
 
-		public RecordRootTransformTrack(FrostySdk.Ebx.RecordRootTransformTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public RecordRootTransformTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

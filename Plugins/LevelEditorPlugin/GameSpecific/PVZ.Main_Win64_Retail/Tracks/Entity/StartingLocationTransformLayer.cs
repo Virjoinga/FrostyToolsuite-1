@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StartingLocationTransformLayerData))]
-	public class StartingLocationTransformLayer : TransformLayer, IEntityData<FrostySdk.Ebx.StartingLocationTransformLayerData>
+	[EntityBinding(DataType = "StartingLocationTransformLayerData")]
+	public class StartingLocationTransformLayer : TransformLayer
 	{
-		public new FrostySdk.Ebx.StartingLocationTransformLayerData Data => data as FrostySdk.Ebx.StartingLocationTransformLayerData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StartingLocationTransformLayer";
 
-		public StartingLocationTransformLayer(FrostySdk.Ebx.StartingLocationTransformLayerData inData, Entity inParent)
-			: base(inData, inParent)
+		public StartingLocationTransformLayer(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

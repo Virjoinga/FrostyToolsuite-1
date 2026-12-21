@@ -1,31 +1,30 @@
+using LevelEditorPlugin.Library;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Managers;
 using System.Collections.Generic;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LogicReferenceObjectData))]
-	public class LogicReferenceObject : ReferenceObject, IEntityData<FrostySdk.Ebx.LogicReferenceObjectData>, INotRealSpatialEntity
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "LogicReferenceObjectData")]
+	public class LogicReferenceObject : ReferenceObject, INotRealSpatialEntity
 	{
-		public new FrostySdk.Ebx.LogicReferenceObjectData Data => data as FrostySdk.Ebx.LogicReferenceObjectData;
+		public new dynamic Data => data;
 
-		public LogicReferenceObject(FrostySdk.Ebx.LogicReferenceObjectData inData, Entity inParent, EntityWorld inWorld)
-			: base(inData, inParent, inWorld)
+		public LogicReferenceObject(dynamic inData, Entity inParent, EntityWorld inWorld)
+			: base((object)inData, inParent, inWorld)
 		{
 		}
 
-		public LogicReferenceObject(FrostySdk.Ebx.LogicReferenceObjectData inData, Entity inParent)
-			: this(inData, inParent, null)
+		public LogicReferenceObject(dynamic inData, Entity inParent)
+			: this((object)inData, inParent, null)
 		{
 		}
 
         public override void SetDefaultValues()
         {
             base.SetDefaultValues();
-			Data.LocalPlayerId = FrostySdk.Ebx.LocalPlayerId.LocalPlayerId_Invalid;
+			Data.LocalPlayerId = EbxHelper.Enum("LocalPlayerId", "LocalPlayerId_Invalid");
 		}
     }
 }
-
-#endif

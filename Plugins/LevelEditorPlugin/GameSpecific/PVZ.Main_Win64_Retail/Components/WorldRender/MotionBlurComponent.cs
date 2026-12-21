@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MotionBlurComponentData))]
-	public class MotionBlurComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.MotionBlurComponentData>
+	[EntityBinding(DataType = "MotionBlurComponentData")]
+	public class MotionBlurComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.MotionBlurComponentData Data => data as FrostySdk.Ebx.MotionBlurComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MotionBlurComponent";
 
-		public MotionBlurComponent(FrostySdk.Ebx.MotionBlurComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public MotionBlurComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

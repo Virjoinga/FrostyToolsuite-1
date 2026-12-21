@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DamageListenerEntityData))]
-	public class DamageListenerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DamageListenerEntityData>
+	[EntityBinding(DataType = "DamageListenerEntityData")]
+	public class DamageListenerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DamageListenerEntityData Data => data as FrostySdk.Ebx.DamageListenerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DamageListener";
 
-		public DamageListenerEntity(FrostySdk.Ebx.DamageListenerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DamageListenerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

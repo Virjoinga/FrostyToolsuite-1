@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SettableIntEntityData))]
-	public class SettableIntEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SettableIntEntityData>
+	[EntityBinding(DataType = "SettableIntEntityData")]
+	public class SettableIntEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SettableIntEntityData Data => data as FrostySdk.Ebx.SettableIntEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SettableInt";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SettableIntEntity(FrostySdk.Ebx.SettableIntEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SettableIntEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

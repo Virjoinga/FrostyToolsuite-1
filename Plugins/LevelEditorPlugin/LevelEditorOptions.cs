@@ -1,4 +1,5 @@
-﻿using Frosty.Core;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core;
 using FrostySdk.Attributes;
 using FrostySdk.Ebx;
 using System;
@@ -58,12 +59,10 @@ namespace LevelEditorPlugin
         [Description("Whether the alpha of Color/Diffuse textures will be used when importing to Blender")]
         public bool UseAlpha { get; set; } = true;
 
-#if !GW1
         [Category("Exporting")]
         [DisplayName("Use Emission")]
         [Description("Whether emission from ETT textures will be used when importing to Blender. Can be inaccurate")]
         public bool UseEmission { get; set; } = false;
-#endif
         [Category("Exporting")]
         [DisplayName("Terrain Decimation")]
         [Description("The decimation value that will be used on terrain in Blender when importing, no decimation = 1. This can sometimes leave seams/gaps in the terrain")]
@@ -77,7 +76,7 @@ namespace LevelEditorPlugin
         [Category("Importing")]
         [DisplayName("Object Offset")]
         [Description("The offset for all objects that are imported")]
-        public Vec3 ObjectOffset { get; set; }
+        public dynamic ObjectOffset { get; set; }
 
         public override void Load()
         {
@@ -92,13 +91,15 @@ namespace LevelEditorPlugin
             LODIndex = Config.Get<int>("LODIndex", 0);
             ExportPrefabs = Config.Get<bool>("ExportPrefabs", true);
             UseAlpha = Config.Get<bool>("UseAlpha", true);
-#if !GW1
             UseEmission = Config.Get<bool>("UseEmission", false);
-#endif
             TerrainDecimation = Config.Get<float>("TerrainDecimation", 0.05f);
 
             OverwriteLevel = Config.Get<bool>("OverwriteLevel", true);
-            ObjectOffset = Config.Get<Vec3>("ObjectOffset", new Vec3());
+            object storedOffset = Config.Get<object>("ObjectOffset", null);
+            if (storedOffset is Newtonsoft.Json.Linq.JToken offsetToken)
+                ObjectOffset = offsetToken.ToObject(EbxHelper.GetType("Vec3"));
+            else
+                ObjectOffset = storedOffset ?? EbxHelper.Create("Vec3");
         }
 
         public override void Save()
@@ -114,9 +115,7 @@ namespace LevelEditorPlugin
             Config.Add("LODIndex", LODIndex);
             Config.Add("ExportPrefabs", ExportPrefabs);
             Config.Add("UseAlpha", UseAlpha);
-#if !GW1
             Config.Add("UseEmission", UseEmission);
-#endif
             Config.Add("TerrainDecimation", TerrainDecimation);
 
             Config.Add("OverwriteLevel", OverwriteLevel);

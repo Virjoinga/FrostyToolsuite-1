@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBigMapWidgetData))]
-	public class UIBigMapWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBigMapWidgetData>
+	[EntityBinding(DataType = "UIBigMapWidgetData")]
+	public class UIBigMapWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBigMapWidgetData Data => data as FrostySdk.Ebx.UIBigMapWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBigMapWidget";
 
-		public UIBigMapWidget(FrostySdk.Ebx.UIBigMapWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBigMapWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

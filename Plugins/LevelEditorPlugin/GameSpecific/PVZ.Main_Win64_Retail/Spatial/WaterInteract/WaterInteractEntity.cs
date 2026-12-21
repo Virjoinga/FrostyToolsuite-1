@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.WaterInteractEntityData))]
-	public class WaterInteractEntity : GamePhysicsEntity, IEntityData<FrostySdk.Ebx.WaterInteractEntityData>
+	[EntityBinding(DataType = "WaterInteractEntityData")]
+	public class WaterInteractEntity : GamePhysicsEntity
 	{
-		public new FrostySdk.Ebx.WaterInteractEntityData Data => data as FrostySdk.Ebx.WaterInteractEntityData;
+		public new dynamic Data => data;
 
-		public WaterInteractEntity(FrostySdk.Ebx.WaterInteractEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public WaterInteractEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

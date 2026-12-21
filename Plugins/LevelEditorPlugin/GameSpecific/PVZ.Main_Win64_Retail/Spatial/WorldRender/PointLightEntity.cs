@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PointLightEntityData))]
-	public class PointLightEntity : LocalLightEntity, IEntityData<FrostySdk.Ebx.PointLightEntityData>
+	[EntityBinding(DataType = "PointLightEntityData")]
+	public class PointLightEntity : LocalLightEntity
 	{
-		public new FrostySdk.Ebx.PointLightEntityData Data => data as FrostySdk.Ebx.PointLightEntityData;
+		public new dynamic Data => data;
 
-		public PointLightEntity(FrostySdk.Ebx.PointLightEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PointLightEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RaycastDirectionEntityData))]
-	public class RaycastDirectionEntity : LogicEntity, IEntityData<FrostySdk.Ebx.RaycastDirectionEntityData>
+	[EntityBinding(DataType = "RaycastDirectionEntityData")]
+	public class RaycastDirectionEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.RaycastDirectionEntityData Data => data as FrostySdk.Ebx.RaycastDirectionEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RaycastDirection";
 
-		public RaycastDirectionEntity(FrostySdk.Ebx.RaycastDirectionEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public RaycastDirectionEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

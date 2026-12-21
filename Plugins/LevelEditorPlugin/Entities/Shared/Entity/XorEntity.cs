@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.XorEntityData))]
-	public class XorEntity : LogicEntity, IEntityData<FrostySdk.Ebx.XorEntityData>
+	[EntityBinding(DataType = "XorEntityData")]
+	public class XorEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.XorEntityData Data => data as FrostySdk.Ebx.XorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Xor";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public XorEntity(FrostySdk.Ebx.XorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public XorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TrajectoryEntityData))]
-	public class TrajectoryEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TrajectoryEntityData>
+	[EntityBinding(DataType = "TrajectoryEntityData")]
+	public class TrajectoryEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TrajectoryEntityData Data => data as FrostySdk.Ebx.TrajectoryEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Trajectory";
 
-		public TrajectoryEntity(FrostySdk.Ebx.TrajectoryEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TrajectoryEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

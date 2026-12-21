@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILegacyWidgetEntityData))]
-	public class UILegacyWidgetEntity : UIWidgetEntity, IEntityData<FrostySdk.Ebx.UILegacyWidgetEntityData>
+	[EntityBinding(DataType = "UILegacyWidgetEntityData")]
+	public class UILegacyWidgetEntity : UIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UILegacyWidgetEntityData Data => data as FrostySdk.Ebx.UILegacyWidgetEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILegacyWidget";
 
-		public UILegacyWidgetEntity(FrostySdk.Ebx.UILegacyWidgetEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILegacyWidgetEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

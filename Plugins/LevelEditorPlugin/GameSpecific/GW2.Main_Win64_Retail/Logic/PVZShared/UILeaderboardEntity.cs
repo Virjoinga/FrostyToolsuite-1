@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILeaderboardEntityData))]
-	public class UILeaderboardEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UILeaderboardEntityData>
+	[EntityBinding(DataType = "UILeaderboardEntityData")]
+	public class UILeaderboardEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UILeaderboardEntityData Data => data as FrostySdk.Ebx.UILeaderboardEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILeaderboard";
 
-		public UILeaderboardEntity(FrostySdk.Ebx.UILeaderboardEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILeaderboardEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,19 +1,20 @@
+using LevelEditorPlugin.Library;
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 using FrostySdk.Ebx;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EffectEntityData))]
-	public class EffectEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.EffectEntityData>, IComponentEntity
+	[EntityBinding(DataType = "EffectEntityData")]
+	public class EffectEntity : SpatialEntity, IComponentEntity
 	{
-		public new FrostySdk.Ebx.EffectEntityData Data => data as FrostySdk.Ebx.EffectEntityData;
+		public new dynamic Data => data;
 		public IEnumerable<Entity> Components => components;
 
 		protected List<Entity> components = new List<Entity>();
 
-		public EffectEntity(FrostySdk.Ebx.EffectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EffectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 
@@ -28,7 +29,7 @@ namespace LevelEditorPlugin.Entities
                     System.Diagnostics.Debug.Assert(false);
                 }
 
-                GameObjectData objectData = objPointer.GetObjectAs<FrostySdk.Ebx.GameObjectData>();
+                dynamic objectData = LevelEditorPlugin.Editors.Utils.GetObjectAs(objPointer, "GameObjectData");
                 Entity component = CreateEntity(objectData);
 
                 if (component != null)

@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render;
 using LevelEditorPlugin.Render.Proxies;
@@ -9,18 +10,17 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Numerics;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.BlueprintSpawnReferenceObjectData))]
-    public class BlueprintSpawnReferenceObject : ReferenceObject, IEntityData<FrostySdk.Ebx.BlueprintSpawnReferenceObjectData>
+    [ExcludeGames(GW1 = true, GW2 = true)]
+    [EntityBinding(DataType = "BlueprintSpawnReferenceObjectData")]
+    public class BlueprintSpawnReferenceObject : ReferenceObject
     {
-        public new FrostySdk.Ebx.BlueprintSpawnReferenceObjectData Data => data as FrostySdk.Ebx.BlueprintSpawnReferenceObjectData;
+        public new dynamic Data => data;
 
-        public BlueprintSpawnReferenceObject(FrostySdk.Ebx.BlueprintSpawnReferenceObjectData inData, Entity inParent)
-            : base(inData, inParent)
+        public BlueprintSpawnReferenceObject(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
     }
 }
-#endif

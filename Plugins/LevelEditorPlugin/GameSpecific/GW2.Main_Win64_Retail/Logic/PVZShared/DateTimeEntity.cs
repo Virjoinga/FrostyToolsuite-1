@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.DateTimeEntityData))]
-	public class DateTimeEntity : LogicEntity, IEntityData<FrostySdk.Ebx.DateTimeEntityData>
+	[EntityBinding(DataType = "DateTimeEntityData")]
+	public class DateTimeEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.DateTimeEntityData Data => data as FrostySdk.Ebx.DateTimeEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "DateTime";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public DateTimeEntity(FrostySdk.Ebx.DateTimeEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public DateTimeEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

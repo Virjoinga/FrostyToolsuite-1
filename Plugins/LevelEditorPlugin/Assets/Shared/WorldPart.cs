@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,13 +7,13 @@ using System.Threading.Tasks;
 
 namespace LevelEditorPlugin.Assets
 {
-    [AssetBinding(DataType = typeof(FrostySdk.Ebx.WorldPartData))]
-    public class WorldPart : PrefabBlueprint, IAssetData<FrostySdk.Ebx.WorldPartData>
+    [AssetBinding(DataType = "WorldPartData")]
+    public class WorldPart : PrefabBlueprint
     {
-        public new FrostySdk.Ebx.WorldPartData Data => data as FrostySdk.Ebx.WorldPartData;
+        public new dynamic Data => data;
 
-        public WorldPart(Guid fileGuid, FrostySdk.Ebx.WorldPartData inData)
-            : base(fileGuid, inData)
+        public WorldPart(Guid fileGuid, dynamic inData)
+            : base(fileGuid, (object)inData)
         {
         }
     }

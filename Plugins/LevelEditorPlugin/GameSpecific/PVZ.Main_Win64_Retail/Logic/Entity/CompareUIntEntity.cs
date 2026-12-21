@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CompareUIntEntityData))]
-	public class CompareUIntEntity : LogicEntity, IEntityData<FrostySdk.Ebx.CompareUIntEntityData>
+	[EntityBinding(DataType = "CompareUIntEntityData")]
+	public class CompareUIntEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.CompareUIntEntityData Data => data as FrostySdk.Ebx.CompareUIntEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CompareUInt";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public CompareUIntEntity(FrostySdk.Ebx.CompareUIntEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CompareUIntEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

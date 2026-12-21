@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PhysicsHingeConstraintData))]
-	public class PhysicsHingeConstraint : PhysicsConstraint, IEntityData<FrostySdk.Ebx.PhysicsHingeConstraintData>
+	[EntityBinding(DataType = "PhysicsHingeConstraintData")]
+	public class PhysicsHingeConstraint : PhysicsConstraint
 	{
-		public new FrostySdk.Ebx.PhysicsHingeConstraintData Data => data as FrostySdk.Ebx.PhysicsHingeConstraintData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PhysicsHingeConstraint";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PhysicsHingeConstraint(FrostySdk.Ebx.PhysicsHingeConstraintData inData, Entity inParent)
-			: base(inData, inParent)
+		public PhysicsHingeConstraint(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

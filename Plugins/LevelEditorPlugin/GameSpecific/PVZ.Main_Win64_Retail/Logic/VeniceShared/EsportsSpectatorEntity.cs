@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EsportsSpectatorEntityData))]
-	public class EsportsSpectatorEntity : SpectatorEntity, IEntityData<FrostySdk.Ebx.EsportsSpectatorEntityData>
+	[EntityBinding(DataType = "EsportsSpectatorEntityData")]
+	public class EsportsSpectatorEntity : SpectatorEntity
 	{
-		public new FrostySdk.Ebx.EsportsSpectatorEntityData Data => data as FrostySdk.Ebx.EsportsSpectatorEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EsportsSpectator";
 
-		public EsportsSpectatorEntity(FrostySdk.Ebx.EsportsSpectatorEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public EsportsSpectatorEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,4 +1,5 @@
-﻿using Frosty.Core.Viewport;
+﻿using LevelEditorPlugin.Library;
+using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render.Proxies;
 using System;
@@ -10,18 +11,18 @@ using System.Numerics;
 using Vortice.Mathematics;
 using LevelEditorPlugin.Render;
 
-#if !GW1
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.PbrRectangularLightEntityData))]
-    public class PbrRectangularLightEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.PbrRectangularLightEntityData>
+    [ExcludeGames(GW1 = true)]
+    [EntityBinding(DataType = "PbrRectangularLightEntityData")]
+    public class PbrRectangularLightEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.PbrRectangularLightEntityData Data => data as FrostySdk.Ebx.PbrRectangularLightEntityData;
+        public new dynamic Data => data;
 
         public ObjRenderable SpriteData { get; private set; }
 
-        public PbrRectangularLightEntity(FrostySdk.Ebx.PbrRectangularLightEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public PbrRectangularLightEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
 
@@ -39,4 +40,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-#endif

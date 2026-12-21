@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SquadWipeProtectionActionData))]
-	public class SquadWipeProtectionAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.SquadWipeProtectionActionData>
+	[EntityBinding(DataType = "SquadWipeProtectionActionData")]
+	public class SquadWipeProtectionAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.SquadWipeProtectionActionData Data => data as FrostySdk.Ebx.SquadWipeProtectionActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SquadWipeProtectionAction";
 
-		public SquadWipeProtectionAction(FrostySdk.Ebx.SquadWipeProtectionActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public SquadWipeProtectionAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

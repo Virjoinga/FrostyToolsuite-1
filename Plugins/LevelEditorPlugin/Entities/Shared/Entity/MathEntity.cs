@@ -1,12 +1,6 @@
-#if !GW1
+using LevelEditorPlugin.Library;
 using System;
 using System.Collections.Generic;
-using MathOpCode = FrostySdk.Ebx.MathOpCode;
-using MathEntityType = FrostySdk.Ebx.MathEntityType;
-using LinearTransform = FrostySdk.Ebx.LinearTransform;
-using Vec2 = FrostySdk.Ebx.Vec2;
-using Vec3 = FrostySdk.Ebx.Vec3;
-using Vec4 = FrostySdk.Ebx.Vec4;
 using System.Collections;
 using FrostySdk.Ebx;
 using FrostySdk;
@@ -24,11 +18,13 @@ namespace LevelEditorPlugin.Entities
         ClampInt = 1543335391,
         IntToFloat = 1358875324,
         FloatToInt = 2087826864,
-        Ceil = 2087759878
+        Ceil = 2087759878,
+        SignFloat = 195994352
     }
 
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MathEntityData))]
-	public class MathEntity : LogicEntity, IEntityData<FrostySdk.Ebx.MathEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "MathEntityData")]
+	public class MathEntity : LogicEntity
 	{
         private class Stack
         {
@@ -72,6 +68,16 @@ namespace LevelEditorPlugin.Entities
                 return GetValue<T>((int)slot);
             }
 
+            public dynamic GetValue(Type type, int slot)
+            {
+                return GetList(type)[slot];
+            }
+
+            public dynamic GetValue(Type type, uint slot)
+            {
+                return GetValue(type, (int)slot);
+            }
+
             private IList GetList(Type type)
             {
                 return values.Find(l => l.GetType().GetGenericArguments()[0] == type);
@@ -82,9 +88,9 @@ namespace LevelEditorPlugin.Entities
         protected readonly int Event_OnCalculate = Frosty.Hash.Fnv1.HashString("OnCalculate");
         protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.MathEntityData Data => data as FrostySdk.Ebx.MathEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "Math";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Events
         {
             get
@@ -106,28 +112,28 @@ namespace LevelEditorPlugin.Entities
             {
                 List<ConnectionDesc> outProperties = new List<ConnectionDesc>();
 
-                foreach (MathEntityInstruction instruction in Data.Assembly.Instructions)
+                foreach (dynamic instruction in Data.Assembly.Instructions)
                 {
-                    switch (instruction.Code)
+                    switch (EbxHelper.EnumName(instruction.Code))
                     {
-                        case MathOpCode.MathOpCode_InputB: outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(bool) }); break;
-                        case MathOpCode.MathOpCode_InputF: outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(float) }); break;
-                        case MathOpCode.MathOpCode_InputI: outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(int) }); break;
-                        case MathOpCode.MathOpCode_InputT: outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(LinearTransform) }); break;
-                        case MathOpCode.MathOpCode_InputV2: outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(Vec2) }); break;
-                        case MathOpCode.MathOpCode_InputV3: outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(Vec3) }); break;
-                        case MathOpCode.MathOpCode_InputV4: outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(Vec4) }); break;
-                        case MathOpCode.MathOpCode_Return:
+                        case "MathOpCode_InputB": outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(bool) }); break;
+                        case "MathOpCode_InputF": outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(float) }); break;
+                        case "MathOpCode_InputI": outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = typeof(int) }); break;
+                        case "MathOpCode_InputT": outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = EbxHelper.GetType("LinearTransform") }); break;
+                        case "MathOpCode_InputV2": outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = EbxHelper.GetType("Vec2") }); break;
+                        case "MathOpCode_InputV3": outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = EbxHelper.GetType("Vec3") }); break;
+                        case "MathOpCode_InputV4": outProperties.Add(new ConnectionDesc() { Name = FrostySdk.Utils.GetString(instruction.Param1), Direction = Direction.In, DataType = EbxHelper.GetType("Vec4") }); break;
+                        case "MathOpCode_Return":
                             {
-                                switch ((MathEntityType)instruction.Param1)
+                                switch (EbxHelper.EnumName(EbxHelper.ToEnum("MathEntityType", instruction.Param1)))
                                 {
-                                    case MathEntityType.MathEntityType_Bool:      outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(bool))); break;
-                                    case MathEntityType.MathEntityType_Int:       outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(int))); break;
-                                    case MathEntityType.MathEntityType_Float:     outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(float))); break;
-                                    case MathEntityType.MathEntityType_Vec2:      outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(Vec2))); break;
-                                    case MathEntityType.MathEntityType_Vec3:      outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(Vec3))); break;
-                                    case MathEntityType.MathEntityType_Vec4:      outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(Vec4))); break;
-                                    case MathEntityType.MathEntityType_Transform: outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(LinearTransform))); break;
+                                    case "MathEntityType_Bool":      outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(bool))); break;
+                                    case "MathEntityType_Int":       outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(int))); break;
+                                    case "MathEntityType_Float":     outProperties.Add(new ConnectionDesc("Out", Direction.Out, typeof(float))); break;
+                                    case "MathEntityType_Vec2":      outProperties.Add(new ConnectionDesc("Out", Direction.Out, EbxHelper.GetType("Vec2"))); break;
+                                    case "MathEntityType_Vec3":      outProperties.Add(new ConnectionDesc("Out", Direction.Out, EbxHelper.GetType("Vec3"))); break;
+                                    case "MathEntityType_Vec4":      outProperties.Add(new ConnectionDesc("Out", Direction.Out, EbxHelper.GetType("Vec4"))); break;
+                                    case "MathEntityType_Transform": outProperties.Add(new ConnectionDesc("Out", Direction.Out, EbxHelper.GetType("LinearTransform"))); break;
                                 }
                             }
                             break;
@@ -148,33 +154,33 @@ namespace LevelEditorPlugin.Entities
         private Stack stack = new Stack();
         private List<string> m_header = new List<string>();
 
-        public MathEntity(FrostySdk.Ebx.MathEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public MathEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
             SetFlags(EntityFlags.HasLogic);
             BuildExpressionString();
-            foreach (MathEntityInstruction instruction in Data.Assembly.Instructions)
+            foreach (dynamic instruction in Data.Assembly.Instructions)
             {
-                switch (instruction.Code)
+                switch (EbxHelper.EnumName(instruction.Code))
                 {
-                    case MathOpCode.MathOpCode_InputB: paramProperties.Add(new Property<bool>(this, instruction.Param1)); break;
-                    case MathOpCode.MathOpCode_InputF: paramProperties.Add(new Property<float>(this, instruction.Param1)); break;
-                    case MathOpCode.MathOpCode_InputI: paramProperties.Add(new Property<int>(this, instruction.Param1)); break;
-                    case MathOpCode.MathOpCode_InputT: paramProperties.Add(new Property<LinearTransform>(this, instruction.Param1)); break;
-                    case MathOpCode.MathOpCode_InputV2: paramProperties.Add(new Property<Vec2>(this, instruction.Param1)); break;
-                    case MathOpCode.MathOpCode_InputV3: paramProperties.Add(new Property<Vec3>(this, instruction.Param1)); break;
-                    case MathOpCode.MathOpCode_InputV4: paramProperties.Add(new Property<Vec4>(this, instruction.Param1)); break;
-                    case MathOpCode.MathOpCode_Return:
+                    case "MathOpCode_InputB": paramProperties.Add(new Property<bool>(this, instruction.Param1)); break;
+                    case "MathOpCode_InputF": paramProperties.Add(new Property<float>(this, instruction.Param1)); break;
+                    case "MathOpCode_InputI": paramProperties.Add(new Property<int>(this, instruction.Param1)); break;
+                    case "MathOpCode_InputT": paramProperties.Add(new Property<dynamic>(this, instruction.Param1).WithEbxType("LinearTransform")); break;
+                    case "MathOpCode_InputV2": paramProperties.Add(new Property<dynamic>(this, instruction.Param1).WithEbxType("Vec2")); break;
+                    case "MathOpCode_InputV3": paramProperties.Add(new Property<dynamic>(this, instruction.Param1).WithEbxType("Vec3")); break;
+                    case "MathOpCode_InputV4": paramProperties.Add(new Property<dynamic>(this, instruction.Param1).WithEbxType("Vec4")); break;
+                    case "MathOpCode_Return":
                     {
-                            switch((MathEntityType)instruction.Param1)
+                            switch(EbxHelper.EnumName(EbxHelper.ToEnum("MathEntityType", instruction.Param1)))
                             {
-                                case MathEntityType.MathEntityType_Bool:      outProperty = new Property<bool>(this, Property_Out); break;
-                                case MathEntityType.MathEntityType_Int:       outProperty = new Property<int>(this, Property_Out); break;
-                                case MathEntityType.MathEntityType_Float:     outProperty = new Property<float>(this, Property_Out); break;
-                                case MathEntityType.MathEntityType_Vec2:      outProperty = new Property<Vec2>(this, Property_Out); break;
-                                case MathEntityType.MathEntityType_Vec3:      outProperty = new Property<Vec3>(this, Property_Out); break;
-                                case MathEntityType.MathEntityType_Vec4:      outProperty = new Property<Vec4>(this, Property_Out); break;
-                                case MathEntityType.MathEntityType_Transform: outProperty = new Property<LinearTransform>(this, Property_Out); break;
+                                case "MathEntityType_Bool":      outProperty = new Property<bool>(this, Property_Out); break;
+                                case "MathEntityType_Int":       outProperty = new Property<int>(this, Property_Out); break;
+                                case "MathEntityType_Float":     outProperty = new Property<float>(this, Property_Out); break;
+                                case "MathEntityType_Vec2":      outProperty = new Property<dynamic>(this, Property_Out).WithEbxType("Vec2"); break;
+                                case "MathEntityType_Vec3":      outProperty = new Property<dynamic>(this, Property_Out).WithEbxType("Vec3"); break;
+                                case "MathEntityType_Vec4":      outProperty = new Property<dynamic>(this, Property_Out).WithEbxType("Vec4"); break;
+                                case "MathEntityType_Transform": outProperty = new Property<dynamic>(this, Property_Out).WithEbxType("LinearTransform"); break;
                             }
                     }
                     break;
@@ -187,10 +193,10 @@ namespace LevelEditorPlugin.Entities
             stack.AddType(typeof(bool));
             stack.AddType(typeof(int));
             stack.AddType(typeof(float));
-            stack.AddType(typeof(LinearTransform));
-            stack.AddType(typeof(Vec2));
-            stack.AddType(typeof(Vec3));
-            stack.AddType(typeof(Vec4));
+            stack.AddType(EbxHelper.GetType("LinearTransform"));
+            stack.AddType(EbxHelper.GetType("Vec2"));
+            stack.AddType(EbxHelper.GetType("Vec3"));
+            stack.AddType(EbxHelper.GetType("Vec4"));
         }
 
         public override void OnPropertyChanged(int propertyHash)
@@ -225,74 +231,75 @@ namespace LevelEditorPlugin.Entities
         private void Recalculate()
         {
             stack.ClearState();
-            foreach (MathEntityInstruction instruction in Data.Assembly.Instructions)
+            foreach (dynamic instruction in Data.Assembly.Instructions)
             {
-                switch (instruction.Code)
+                switch (EbxHelper.EnumName(instruction.Code))
                 {
                     // params
-                    case MathOpCode.MathOpCode_InputB: stack.AddValue(GetParameter<bool>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_InputF: stack.AddValue(GetParameter<float>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_InputI: stack.AddValue(GetParameter<int>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_InputT: stack.AddValue(GetParameter<LinearTransform>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_InputV2: stack.AddValue(GetParameter<Vec2>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_InputV3: stack.AddValue(GetParameter<Vec3>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_InputV4: stack.AddValue(GetParameter<Vec4>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_InputB": stack.AddValue(GetParameter<bool>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_InputF": stack.AddValue(GetParameter<float>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_InputI": stack.AddValue(GetParameter<int>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_InputT": stack.AddValue(GetParameter<dynamic>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_InputV2": stack.AddValue(GetParameter<dynamic>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_InputV3": stack.AddValue(GetParameter<dynamic>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_InputV4": stack.AddValue(GetParameter<dynamic>(instruction.Param1), instruction.Result); break;
 
                     // constants
-                    case MathOpCode.MathOpCode_ConstF: stack.AddValue(GetConstant<float>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_ConstB: stack.AddValue(GetConstant<bool>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_ConstI: stack.AddValue(GetConstant<int>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_ConstF": stack.AddValue(GetConstant<float>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_ConstB": stack.AddValue(GetConstant<bool>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_ConstI": stack.AddValue(GetConstant<int>(instruction.Param1), instruction.Result); break;
 
                     // math - float
-                    case MathOpCode.MathOpCode_AddF: stack.AddValue(stack.GetValue<float>(instruction.Param1) + stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_SubF: stack.AddValue(stack.GetValue<float>(instruction.Param1) - stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_PowF: stack.AddValue((float)Math.Pow(stack.GetValue<float>(instruction.Param1), stack.GetValue<float>(instruction.Param2)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_NegF: stack.AddValue(-stack.GetValue<float>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_MulF: stack.AddValue(stack.GetValue<float>(instruction.Param1) * stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_DivF: stack.AddValue(stack.GetValue<float>(instruction.Param1) * stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_LessF: stack.AddValue(stack.GetValue<float>(instruction.Param1) < stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_LessEqF: stack.AddValue(stack.GetValue<float>(instruction.Param1) <= stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_GreaterF: stack.AddValue(stack.GetValue<float>(instruction.Param1) > stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_GreaterEqF: stack.AddValue(stack.GetValue<float>(instruction.Param1) >= stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_EqF: stack.AddValue(stack.GetValue<float>(instruction.Param1) == stack.GetValue<float>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_NotEqF: stack.AddValue(stack.GetValue<float>(instruction.Param1) != stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_AddF": stack.AddValue(stack.GetValue<float>(instruction.Param1) + stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_SubF": stack.AddValue(stack.GetValue<float>(instruction.Param1) - stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_PowF": stack.AddValue((float)Math.Pow(stack.GetValue<float>(instruction.Param1), stack.GetValue<float>(instruction.Param2)), instruction.Result); break;
+                    case "MathOpCode_NegF": stack.AddValue(-stack.GetValue<float>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_MulF": stack.AddValue(stack.GetValue<float>(instruction.Param1) * stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_DivF": stack.AddValue(stack.GetValue<float>(instruction.Param1) / stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_ModF": stack.AddValue(stack.GetValue<float>(instruction.Param1) % stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_LessF": stack.AddValue(stack.GetValue<float>(instruction.Param1) < stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_LessEqF": stack.AddValue(stack.GetValue<float>(instruction.Param1) <= stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_GreaterF": stack.AddValue(stack.GetValue<float>(instruction.Param1) > stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_GreaterEqF": stack.AddValue(stack.GetValue<float>(instruction.Param1) >= stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_EqF": stack.AddValue(stack.GetValue<float>(instruction.Param1) == stack.GetValue<float>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_NotEqF": stack.AddValue(stack.GetValue<float>(instruction.Param1) != stack.GetValue<float>(instruction.Param2), instruction.Result); break;
 
                     // math - bool
-                    case MathOpCode.MathOpCode_NotB: stack.AddValue(!stack.GetValue<bool>(instruction.Param1), instruction.Result); break;
-                    case MathOpCode.MathOpCode_AndB: stack.AddValue(stack.GetValue<bool>(instruction.Param1) & stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_OrB: stack.AddValue(stack.GetValue<bool>(instruction.Param1) | stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_EqB: stack.AddValue(stack.GetValue<bool>(instruction.Param1) == stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_NotEqB: stack.AddValue(stack.GetValue<bool>(instruction.Param1) != stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_NotB": stack.AddValue(!stack.GetValue<bool>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_AndB": stack.AddValue(stack.GetValue<bool>(instruction.Param1) & stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_OrB": stack.AddValue(stack.GetValue<bool>(instruction.Param1) | stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_EqB": stack.AddValue(stack.GetValue<bool>(instruction.Param1) == stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_NotEqB": stack.AddValue(stack.GetValue<bool>(instruction.Param1) != stack.GetValue<bool>(instruction.Param2), instruction.Result); break;
 
                     // math - int
-                    case MathOpCode.MathOpCode_GreaterI: stack.AddValue(stack.GetValue<int>(instruction.Param1) > stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_GreaterEqI: stack.AddValue(stack.GetValue<int>(instruction.Param1) >= stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_LessI: stack.AddValue(stack.GetValue<int>(instruction.Param1) < stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_LessEqI: stack.AddValue(stack.GetValue<int>(instruction.Param1) <= stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_EqI: stack.AddValue(stack.GetValue<int>(instruction.Param1) == stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_NotEqI: stack.AddValue(stack.GetValue<int>(instruction.Param1) != stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_AddI: stack.AddValue(stack.GetValue<int>(instruction.Param1) + stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_SubI: stack.AddValue(stack.GetValue<int>(instruction.Param1) - stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_MulI: stack.AddValue(stack.GetValue<int>(instruction.Param1) * stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_ModI: stack.AddValue(stack.GetValue<int>(instruction.Param1) % stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_DivI: stack.AddValue(stack.GetValue<int>(instruction.Param1) / stack.GetValue<int>(instruction.Param2), instruction.Result); break;
-                    case MathOpCode.MathOpCode_PowI: stack.AddValue((int)Math.Pow(stack.GetValue<int>(instruction.Param1), stack.GetValue<int>(instruction.Param2)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_NegI: stack.AddValue(-stack.GetValue<int>(instruction.Param1), instruction.Result); break;
+                    case "MathOpCode_GreaterI": stack.AddValue(stack.GetValue<int>(instruction.Param1) > stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_GreaterEqI": stack.AddValue(stack.GetValue<int>(instruction.Param1) >= stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_LessI": stack.AddValue(stack.GetValue<int>(instruction.Param1) < stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_LessEqI": stack.AddValue(stack.GetValue<int>(instruction.Param1) <= stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_EqI": stack.AddValue(stack.GetValue<int>(instruction.Param1) == stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_NotEqI": stack.AddValue(stack.GetValue<int>(instruction.Param1) != stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_AddI": stack.AddValue(stack.GetValue<int>(instruction.Param1) + stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_SubI": stack.AddValue(stack.GetValue<int>(instruction.Param1) - stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_MulI": stack.AddValue(stack.GetValue<int>(instruction.Param1) * stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_ModI": stack.AddValue(stack.GetValue<int>(instruction.Param1) % stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_DivI": stack.AddValue(stack.GetValue<int>(instruction.Param1) / stack.GetValue<int>(instruction.Param2), instruction.Result); break;
+                    case "MathOpCode_PowI": stack.AddValue((int)Math.Pow(stack.GetValue<int>(instruction.Param1), stack.GetValue<int>(instruction.Param2)), instruction.Result); break;
+                    case "MathOpCode_NegI": stack.AddValue(-stack.GetValue<int>(instruction.Param1), instruction.Result); break;
 
-                    // math - Vec2
-                    case MathOpCode.MathOpCode_AddV2: stack.AddValue(AddV2(stack.GetValue<Vec2>(instruction.Param1), stack.GetValue<Vec2>(instruction.Param2)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_DivV2F: stack.AddValue(DivV2F(stack.GetValue<Vec2>(instruction.Param1), stack.GetValue<float>(instruction.Param2)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_DivV2I: stack.AddValue(DivV2I(stack.GetValue<Vec2>(instruction.Param1), stack.GetValue<int>(instruction.Param2)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_MulV2F: stack.AddValue(MulV2F(stack.GetValue<Vec2>(instruction.Param1), stack.GetValue<float>(instruction.Param2)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_MulV2I: stack.AddValue(MulV2I(stack.GetValue<Vec2>(instruction.Param1), stack.GetValue<int>(instruction.Param2)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_NegV2: stack.AddValue(NegV2(stack.GetValue<Vec2>(instruction.Param1)), instruction.Result); break;
-                    case MathOpCode.MathOpCode_SubV2: stack.AddValue(SubV2(stack.GetValue<Vec2>(instruction.Param1), stack.GetValue<Vec2>(instruction.Param2)), instruction.Result); break;
+                    // math - dynamic
+                    case "MathOpCode_AddV2": stack.AddValue(AddV2(stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param1), stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param2)), instruction.Result); break;
+                    case "MathOpCode_DivV2F": stack.AddValue(DivV2F(stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param1), stack.GetValue<float>(instruction.Param2)), instruction.Result); break;
+                    case "MathOpCode_DivV2I": stack.AddValue(DivV2I(stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param1), stack.GetValue<int>(instruction.Param2)), instruction.Result); break;
+                    case "MathOpCode_MulV2F": stack.AddValue(MulV2F(stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param1), stack.GetValue<float>(instruction.Param2)), instruction.Result); break;
+                    case "MathOpCode_MulV2I": stack.AddValue(MulV2I(stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param1), stack.GetValue<int>(instruction.Param2)), instruction.Result); break;
+                    case "MathOpCode_NegV2": stack.AddValue(NegV2(stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param1)), instruction.Result); break;
+                    case "MathOpCode_SubV2": stack.AddValue(SubV2(stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param1), stack.GetValue(EbxHelper.GetType("Vec2"), instruction.Param2)), instruction.Result); break;
 
                     // functions
-                    case MathOpCode.MathOpCode_Func: stack.AddValue(RunFunction(instruction.Param1, Data.Assembly.FunctionCalls[instruction.Param2]), instruction.Result); break;
+                    case "MathOpCode_Func": stack.AddValue(RunFunction(instruction.Param1, Data.Assembly.FunctionCalls[instruction.Param2]), instruction.Result); break;
                     
                     // return
-                    case MathOpCode.MathOpCode_Return:
+                    case "MathOpCode_Return":
                         {
                             switch (instruction.Param1)
                             {
@@ -323,96 +330,97 @@ namespace LevelEditorPlugin.Entities
             string[] floatReg = new string[32];
             string[] boolReg = new string[32];
 
-            foreach (MathEntityInstruction inst in Data.Assembly.Instructions)
+            foreach (dynamic inst in Data.Assembly.Instructions)
             {
-                switch (inst.Code)
+                switch (EbxHelper.EnumName(inst.Code))
                 {
                     // constants
-                    case MathOpCode.MathOpCode_ConstB: boolReg[inst.Result] = $"{GetConstant<bool>(inst.Param1)}"; break;
-                    case MathOpCode.MathOpCode_ConstI: intReg[inst.Result] = $"{GetConstant<int>(inst.Param1)}"; break;
-                    case MathOpCode.MathOpCode_ConstF: floatReg[inst.Result] = $"{GetConstant<float>(inst.Param1)}"; break;
+                    case "MathOpCode_ConstB": boolReg[inst.Result] = $"{GetConstant<bool>(inst.Param1)}"; break;
+                    case "MathOpCode_ConstI": intReg[inst.Result] = $"{GetConstant<int>(inst.Param1)}"; break;
+                    case "MathOpCode_ConstF": floatReg[inst.Result] = $"{GetConstant<float>(inst.Param1)}"; break;
 
                     // params
-                    case MathOpCode.MathOpCode_InputB: boolReg[inst.Result] = Utils.GetString(inst.Param1); break;
-                    case MathOpCode.MathOpCode_InputI: intReg[inst.Result] = Utils.GetString(inst.Param1); break;
-                    case MathOpCode.MathOpCode_InputF: floatReg[inst.Result] = Utils.GetString(inst.Param1); break;
-                    case MathOpCode.MathOpCode_InputV2: vec2Reg[inst.Result] = Utils.GetString(inst.Param1); break;
-                    case MathOpCode.MathOpCode_InputV3: vec3Reg[inst.Result] = Utils.GetString(inst.Param1); break;
-                    case MathOpCode.MathOpCode_InputV4: vec4Reg[inst.Result] = Utils.GetString(inst.Param1); break;
-                    case MathOpCode.MathOpCode_InputT: transformReg[inst.Result] = Utils.GetString(inst.Param1); break;
+                    case "MathOpCode_InputB": boolReg[inst.Result] = Utils.GetString(inst.Param1); break;
+                    case "MathOpCode_InputI": intReg[inst.Result] = Utils.GetString(inst.Param1); break;
+                    case "MathOpCode_InputF": floatReg[inst.Result] = Utils.GetString(inst.Param1); break;
+                    case "MathOpCode_InputV2": vec2Reg[inst.Result] = Utils.GetString(inst.Param1); break;
+                    case "MathOpCode_InputV3": vec3Reg[inst.Result] = Utils.GetString(inst.Param1); break;
+                    case "MathOpCode_InputV4": vec4Reg[inst.Result] = Utils.GetString(inst.Param1); break;
+                    case "MathOpCode_InputT": transformReg[inst.Result] = Utils.GetString(inst.Param1); break;
 
                     // logical operators
-                    case MathOpCode.MathOpCode_OrB: boolReg[inst.Result] = $"{boolReg[inst.Param1]} || {boolReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_AndB: boolReg[inst.Result] = $"{boolReg[inst.Param1]} && {boolReg[inst.Param2]}"; break;
+                    case "MathOpCode_OrB": boolReg[inst.Result] = $"{boolReg[inst.Param1]} || {boolReg[inst.Param2]}"; break;
+                    case "MathOpCode_AndB": boolReg[inst.Result] = $"{boolReg[inst.Param1]} && {boolReg[inst.Param2]}"; break;
 
                     // comparisons
-                    case MathOpCode.MathOpCode_GreaterI: boolReg[inst.Result] = $"{intReg[inst.Param1]} > {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_GreaterF: boolReg[inst.Result] = $"{floatReg[inst.Param1]} > {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_GreaterEqI: boolReg[inst.Result] = $"{intReg[inst.Param1]} >= {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_GreaterEqF: boolReg[inst.Result] = $"{floatReg[inst.Param1]} >= {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_LessI: boolReg[inst.Result] = $"{intReg[inst.Param1]} < {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_LessF: boolReg[inst.Result] = $"{floatReg[inst.Param1]} < {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_LessEqI: boolReg[inst.Result] = $"{intReg[inst.Param1]} <= {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_LessEqF: boolReg[inst.Result] = $"{floatReg[inst.Param1]} <= {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_NotEqI: boolReg[inst.Result] = $"{intReg[inst.Param1]} != {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_NotEqF: boolReg[inst.Result] = $"{floatReg[inst.Param1]} != {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_NotEqB: boolReg[inst.Result] = $"{boolReg[inst.Param1]} + {boolReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_EqI: boolReg[inst.Result] = $"{intReg[inst.Param1]} == {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_EqF: boolReg[inst.Result] = $"{floatReg[inst.Param1]} == {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_EqB: boolReg[inst.Result] = $"{boolReg[inst.Param1]} == {boolReg[inst.Param2]}"; break;
+                    case "MathOpCode_GreaterI": boolReg[inst.Result] = $"{intReg[inst.Param1]} > {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_GreaterF": boolReg[inst.Result] = $"{floatReg[inst.Param1]} > {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_GreaterEqI": boolReg[inst.Result] = $"{intReg[inst.Param1]} >= {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_GreaterEqF": boolReg[inst.Result] = $"{floatReg[inst.Param1]} >= {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_LessI": boolReg[inst.Result] = $"{intReg[inst.Param1]} < {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_LessF": boolReg[inst.Result] = $"{floatReg[inst.Param1]} < {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_LessEqI": boolReg[inst.Result] = $"{intReg[inst.Param1]} <= {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_LessEqF": boolReg[inst.Result] = $"{floatReg[inst.Param1]} <= {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_NotEqI": boolReg[inst.Result] = $"{intReg[inst.Param1]} != {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_NotEqF": boolReg[inst.Result] = $"{floatReg[inst.Param1]} != {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_NotEqB": boolReg[inst.Result] = $"{boolReg[inst.Param1]} + {boolReg[inst.Param2]}"; break;
+                    case "MathOpCode_EqI": boolReg[inst.Result] = $"{intReg[inst.Param1]} == {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_EqF": boolReg[inst.Result] = $"{floatReg[inst.Param1]} == {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_EqB": boolReg[inst.Result] = $"{boolReg[inst.Param1]} == {boolReg[inst.Param2]}"; break;
 
                     // addition
-                    case MathOpCode.MathOpCode_AddI: intReg[inst.Result] = $"{intReg[inst.Param1]} + {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_AddF: floatReg[inst.Result] = $"{floatReg[inst.Param1]} + {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_AddV2: vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} + {vec2Reg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_AddV3: vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} + {vec3Reg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_AddV4: vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} + {vec4Reg[inst.Param2]}"; break;
+                    case "MathOpCode_AddI": intReg[inst.Result] = $"{intReg[inst.Param1]} + {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_AddF": floatReg[inst.Result] = $"{floatReg[inst.Param1]} + {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_AddV2": vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} + {vec2Reg[inst.Param2]}"; break;
+                    case "MathOpCode_AddV3": vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} + {vec3Reg[inst.Param2]}"; break;
+                    case "MathOpCode_AddV4": vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} + {vec4Reg[inst.Param2]}"; break;
 
                     // subtraction
-                    case MathOpCode.MathOpCode_SubI: intReg[inst.Result] = $"{intReg[inst.Param1]} - {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_SubF: floatReg[inst.Result] = $"{floatReg[inst.Param1]} - {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_SubV2: vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} - {vec2Reg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_SubV3: vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} - {vec3Reg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_SubV4: vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} - {vec4Reg[inst.Param2]}"; break;
+                    case "MathOpCode_SubI": intReg[inst.Result] = $"{intReg[inst.Param1]} - {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_SubF": floatReg[inst.Result] = $"{floatReg[inst.Param1]} - {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_SubV2": vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} - {vec2Reg[inst.Param2]}"; break;
+                    case "MathOpCode_SubV3": vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} - {vec3Reg[inst.Param2]}"; break;
+                    case "MathOpCode_SubV4": vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} - {vec4Reg[inst.Param2]}"; break;
 
                     // multiplication
-                    case MathOpCode.MathOpCode_MulF: floatReg[inst.Result] = $"{floatReg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulI: intReg[inst.Result] = $"{intReg[inst.Param1]} * {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulV2F: vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulV3F: vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulV4F: vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulV2I: vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} * {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulV3I: vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} * {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulV4I: vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} * {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_MulT: transformReg[inst.Result] = $"{transformReg[inst.Param1]} * {transformReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulF": floatReg[inst.Result] = $"{floatReg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulI": intReg[inst.Result] = $"{intReg[inst.Param1]} * {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulV2F": vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulV3F": vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulV4F": vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} * {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulV2I": vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} * {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulV3I": vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} * {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulV4I": vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} * {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_MulT": transformReg[inst.Result] = $"{transformReg[inst.Param1]} * {transformReg[inst.Param2]}"; break;
 
                     // division
-                    case MathOpCode.MathOpCode_DivI: intReg[inst.Result] = $"{intReg[inst.Param1]} / {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_DivF: floatReg[inst.Result] = $"{floatReg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_DivV2F: vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_DivV3F: vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_DivV4F: vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_DivV2I: vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} / {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_DivV3I: vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} / {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_DivV4I: vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} / {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivI": intReg[inst.Result] = $"{intReg[inst.Param1]} / {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivF": floatReg[inst.Result] = $"{floatReg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_ModF": floatReg[inst.Result] = $"{floatReg[inst.Param1]} % {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivV2F": vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivV3F": vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivV4F": vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} / {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivV2I": vec2Reg[inst.Result] = $"{vec2Reg[inst.Param1]} / {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivV3I": vec3Reg[inst.Result] = $"{vec3Reg[inst.Param1]} / {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_DivV4I": vec4Reg[inst.Result] = $"{vec4Reg[inst.Param1]} / {intReg[inst.Param2]}"; break;
 
                     // modulo
-                    case MathOpCode.MathOpCode_ModI: intReg[inst.Result] = $"{intReg[inst.Param1]} % {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_ModI": intReg[inst.Result] = $"{intReg[inst.Param1]} % {intReg[inst.Param2]}"; break;
 
                     // negation
-                    case MathOpCode.MathOpCode_NegI: intReg[inst.Result] = $"-{intReg[inst.Param1]}"; break;
-                    case MathOpCode.MathOpCode_NegF: floatReg[inst.Result] = $"-{floatReg[inst.Param1]}"; break;
-                    case MathOpCode.MathOpCode_NegV2: vec2Reg[inst.Result] = $"-{vec2Reg[inst.Param1]}"; break;
-                    case MathOpCode.MathOpCode_NegV3: vec3Reg[inst.Result] = $"-{vec3Reg[inst.Param1]}"; break;
-                    case MathOpCode.MathOpCode_NegV4: vec4Reg[inst.Result] = $"-{vec4Reg[inst.Param1]}"; break;
-                    case MathOpCode.MathOpCode_NotB: boolReg[inst.Result] = $"!{boolReg[inst.Param1]}"; break;
+                    case "MathOpCode_NegI": intReg[inst.Result] = $"-{intReg[inst.Param1]}"; break;
+                    case "MathOpCode_NegF": floatReg[inst.Result] = $"-{floatReg[inst.Param1]}"; break;
+                    case "MathOpCode_NegV2": vec2Reg[inst.Result] = $"-{vec2Reg[inst.Param1]}"; break;
+                    case "MathOpCode_NegV3": vec3Reg[inst.Result] = $"-{vec3Reg[inst.Param1]}"; break;
+                    case "MathOpCode_NegV4": vec4Reg[inst.Result] = $"-{vec4Reg[inst.Param1]}"; break;
+                    case "MathOpCode_NotB": boolReg[inst.Result] = $"!{boolReg[inst.Param1]}"; break;
 
                     // exponent
-                    case MathOpCode.MathOpCode_PowI: intReg[inst.Result] = $"{intReg[inst.Param1]} ^ {intReg[inst.Param2]}"; break;
-                    case MathOpCode.MathOpCode_PowF: floatReg[inst.Result] = $"{floatReg[inst.Param1]} ^ {floatReg[inst.Param2]}"; break;
+                    case "MathOpCode_PowI": intReg[inst.Result] = $"{intReg[inst.Param1]} ^ {intReg[inst.Param2]}"; break;
+                    case "MathOpCode_PowF": floatReg[inst.Result] = $"{floatReg[inst.Param1]} ^ {floatReg[inst.Param2]}"; break;
 
                     // field accessors
-                    case MathOpCode.MathOpCode_FieldV2:
+                    case "MathOpCode_FieldV2":
                         {
                             switch (inst.Param2)
                             {
@@ -421,7 +429,7 @@ namespace LevelEditorPlugin.Entities
                             }
                             break;
                         }
-                    case MathOpCode.MathOpCode_FieldV3:
+                    case "MathOpCode_FieldV3":
                         {
                             switch (inst.Param2)
                             {
@@ -431,7 +439,7 @@ namespace LevelEditorPlugin.Entities
                             }
                             break;
                         }
-                    case MathOpCode.MathOpCode_FieldV4:
+                    case "MathOpCode_FieldV4":
                         {
                             switch (inst.Param2)
                             {
@@ -442,7 +450,7 @@ namespace LevelEditorPlugin.Entities
                             }
                             break;
                         }
-                    case MathOpCode.MathOpCode_FieldT:
+                    case "MathOpCode_FieldT":
                         {
                             switch (inst.Param2)
                             {
@@ -456,12 +464,13 @@ namespace LevelEditorPlugin.Entities
 
                     // functions
                     // these are all the functions available as of NFS15, later games probably have more
-                    case MathOpCode.MathOpCode_Func:
+                    case "MathOpCode_Func":
                         {
                             List<uint> callParams = Data.Assembly.FunctionCalls[inst.Param2].Parameters;
                             switch ((uint)inst.Param1)
                             {
                                 case 0x7C6D8553: /* absf */ floatReg[inst.Result] = $"absf({floatReg[callParams[0]]})"; break;
+                                case 0x0BAEA2F0: floatReg[inst.Result] = $"signf({floatReg[callParams[0]]})"; break;
                                 case 0x7C6D855C: /* absi */ intReg[inst.Result] = $"absi({intReg[callParams[0]]})"; break;
                                 case 0x7C6F98E6: /* mini */ intReg[inst.Result] = $"mini({intReg[callParams[0]]}, {intReg[callParams[1]]})"; break;
                                 case 0x7C6F98E9: /* minf */ floatReg[inst.Result] = $"minf({floatReg[callParams[0]]}, {floatReg[callParams[1]]})"; break;
@@ -545,17 +554,17 @@ namespace LevelEditorPlugin.Entities
                         }
 
                     // return
-                    case MathOpCode.MathOpCode_Return:
+                    case "MathOpCode_Return":
                         {
-                            switch ((MathEntityType)inst.Param1)
+                            switch (EbxHelper.EnumName(EbxHelper.ToEnum("MathEntityType", inst.Param1)))
                             {
-                                case MathEntityType.MathEntityType_Bool: m_header.Add(boolReg[inst.Result]); return;
-                                case MathEntityType.MathEntityType_Int: m_header.Add(intReg[inst.Result]); return;
-                                case MathEntityType.MathEntityType_Float: m_header.Add(floatReg[inst.Result]); return;
-                                case MathEntityType.MathEntityType_Vec2: m_header.Add(vec2Reg[inst.Result]); return;
-                                case MathEntityType.MathEntityType_Vec3: m_header.Add(vec3Reg[inst.Result]); return;
-                                case MathEntityType.MathEntityType_Vec4: m_header.Add(vec4Reg[inst.Result]); return;
-                                case MathEntityType.MathEntityType_Transform: m_header.Add(transformReg[inst.Result]); return;
+                                case "MathEntityType_Bool": m_header.Add(boolReg[inst.Result]); return;
+                                case "MathEntityType_Int": m_header.Add(intReg[inst.Result]); return;
+                                case "MathEntityType_Float": m_header.Add(floatReg[inst.Result]); return;
+                                case "MathEntityType_Vec2": m_header.Add(vec2Reg[inst.Result]); return;
+                                case "MathEntityType_Vec3": m_header.Add(vec3Reg[inst.Result]); return;
+                                case "MathEntityType_Vec4": m_header.Add(vec4Reg[inst.Result]); return;
+                                case "MathEntityType_Transform": m_header.Add(transformReg[inst.Result]); return;
                             }
                         }
                         break;
@@ -579,12 +588,13 @@ namespace LevelEditorPlugin.Entities
             return default(T);
         }
 
-        private object RunFunction(int function, FrostySdk.Ebx.MathEntityFunctionCall functionData)
+        private object RunFunction(int function, dynamic functionData)
         {
             switch ((MathFunctions)function)
             {
                 case MathFunctions.MaxFloat: return Math.Max(stack.GetValue<float>(functionData.Parameters[0]), stack.GetValue<float>(functionData.Parameters[1]));
                 case MathFunctions.Round: return (float)Math.Round(stack.GetValue<float>(functionData.Parameters[0]));
+                case MathFunctions.SignFloat: return (float)Math.Sign(stack.GetValue<float>(functionData.Parameters[0]));
                 case MathFunctions.IntToFloat: return (float)stack.GetValue<int>(functionData.Parameters[0]);
                 case MathFunctions.FloatToInt: return (int)stack.GetValue<float>(functionData.Parameters[0]);
                 case MathFunctions.Ceil: return (int)Math.Ceiling(stack.GetValue<float>(functionData.Parameters[0]));
@@ -625,41 +635,39 @@ namespace LevelEditorPlugin.Entities
             throw new NotImplementedException($"Function {FrostySdk.Utils.GetString(function)} is not implemented yet.");
         }
 
-        private Vec2 AddV2(Vec2 a, Vec2 b)
+        private dynamic AddV2(dynamic a, dynamic b)
         {
-            return new Vec2() { x = a.x + b.x, y = a.y + b.y };
+            return EbxHelper.Create("Vec2", o0 => { o0.x = a.x + b.x; o0.y = a.y + b.y; });
         }
 
-        private Vec2 SubV2(Vec2 a, Vec2 b)
+        private dynamic SubV2(dynamic a, dynamic b)
         {
-            return new Vec2() { x = a.x - b.x, y = a.y - b.y };
+            return EbxHelper.Create("Vec2", o0 => { o0.x = a.x - b.x; o0.y = a.y - b.y; });
         }
 
-        private Vec2 DivV2F(Vec2 a, float b)
+        private dynamic DivV2F(dynamic a, float b)
         {
-            return new Vec2() { x = a.x / b, y = a.y / b };
+            return EbxHelper.Create("Vec2", o0 => { o0.x = a.x / b; o0.y = a.y / b; });
         }
 
-        private Vec2 DivV2I(Vec2 a, int b)
+        private dynamic DivV2I(dynamic a, int b)
         {
-            return new Vec2() { x = a.x / b, y = a.y / b };
+            return EbxHelper.Create("Vec2", o0 => { o0.x = a.x / b; o0.y = a.y / b; });
         }
 
-        private Vec2 MulV2F(Vec2 a, float b)
+        private dynamic MulV2F(dynamic a, float b)
         {
-            return new Vec2() { x = a.x * b, y = a.y * b };
+            return EbxHelper.Create("Vec2", o0 => { o0.x = a.x * b; o0.y = a.y * b; });
         }
 
-        private Vec2 MulV2I(Vec2 a, int b)
+        private dynamic MulV2I(dynamic a, int b)
         {
-            return new Vec2() { x = a.x * b, y = a.y * b };
+            return EbxHelper.Create("Vec2", o0 => { o0.x = a.x * b; o0.y = a.y * b; });
         }
 
-        private Vec2 NegV2(Vec2 a)
+        private dynamic NegV2(dynamic a)
         {
-            return new Vec2() { x = -a.x, y = -a.y };
+            return EbxHelper.Create("Vec2", o0 => { o0.x = -a.x; o0.y = -a.y; });
         }
     }
 }
-
-#endif

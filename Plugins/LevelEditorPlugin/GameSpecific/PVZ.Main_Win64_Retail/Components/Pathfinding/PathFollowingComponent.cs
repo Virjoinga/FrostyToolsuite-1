@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PathFollowingComponentData))]
-	public class PathFollowingComponent : GameComponent, IEntityData<FrostySdk.Ebx.PathFollowingComponentData>
+	[EntityBinding(DataType = "PathFollowingComponentData")]
+	public class PathFollowingComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.PathFollowingComponentData Data => data as FrostySdk.Ebx.PathFollowingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PathFollowingComponent";
 
-		public PathFollowingComponent(FrostySdk.Ebx.PathFollowingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PathFollowingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

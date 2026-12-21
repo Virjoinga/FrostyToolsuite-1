@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIBattledashListBlockWidgetData))]
-	public class UIBattledashListBlockWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIBattledashListBlockWidgetData>
+	[EntityBinding(DataType = "UIBattledashListBlockWidgetData")]
+	public class UIBattledashListBlockWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIBattledashListBlockWidgetData Data => data as FrostySdk.Ebx.UIBattledashListBlockWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIBattledashListBlockWidget";
 
-		public UIBattledashListBlockWidget(FrostySdk.Ebx.UIBattledashListBlockWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIBattledashListBlockWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

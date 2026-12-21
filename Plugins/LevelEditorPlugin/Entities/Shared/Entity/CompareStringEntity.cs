@@ -1,11 +1,12 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 using CString = FrostySdk.Ebx.CString;
 
-#if !GW2 && !GW1
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CompareStringEntityData))]
-	public class CompareStringEntity : CompareEntityBase, IEntityData<FrostySdk.Ebx.CompareStringEntityData>
+	[ExcludeGames(GW1 = true, GW2 = true)]
+	[EntityBinding(DataType = "CompareStringEntityData")]
+	public class CompareStringEntity : CompareEntityBase
 	{
 		protected readonly int Property_A = Frosty.Hash.Fnv1.HashString("A");
 		protected readonly int Property_B = Frosty.Hash.Fnv1.HashString("B");
@@ -13,9 +14,9 @@ namespace LevelEditorPlugin.Entities
 		protected readonly int Event_AEqualB = Frosty.Hash.Fnv1.HashString("A=B");
 		protected readonly int Event_ANotEqualB = Frosty.Hash.Fnv1.HashString("A!=B");
 
-		public new FrostySdk.Ebx.CompareStringEntityData Data => data as FrostySdk.Ebx.CompareStringEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CompareString";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 		public override IEnumerable<ConnectionDesc> Events
 		{
 			get => new List<ConnectionDesc>()
@@ -40,8 +41,8 @@ namespace LevelEditorPlugin.Entities
 		protected Event<OutputEvent> aEqualBEvent;
 		protected Event<OutputEvent> aNotEqualBEvent;
 
-		public CompareStringEntity(FrostySdk.Ebx.CompareStringEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public CompareStringEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
 			aProperty = new Property<CString>(this, Property_A, Data.A);
@@ -94,5 +95,3 @@ namespace LevelEditorPlugin.Entities
 		}
 	}
 }
-
-#endif

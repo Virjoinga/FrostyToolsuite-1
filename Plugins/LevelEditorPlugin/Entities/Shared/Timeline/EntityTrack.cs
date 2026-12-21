@@ -1,24 +1,26 @@
+using LevelEditorPlugin.Library;
 
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.EntityTrackData))]
-	public class EntityTrack : EntityTrackBase, IEntityData<FrostySdk.Ebx.EntityTrackData>
+	[EntityBinding(DataType = "EntityTrackData")]
+	public class EntityTrack : EntityTrackBase
 	{
-		public new FrostySdk.Ebx.EntityTrackData Data => data as FrostySdk.Ebx.EntityTrackData;
+		public new dynamic Data => data;
 		public override string DisplayName => "EntityTrack";
 
-		public EntityTrack(FrostySdk.Ebx.EntityTrackData inData, Entity inParent)
-			: base(inData, inParent)
+		public EntityTrack(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
-#if !GW1
-			if (Data.GuidChain.Count > 0)
+			if (!GameProfile.IsGW1)
 			{
-				trackName = Data.GuidChain[0].ToString();
+				if (Data.GuidChain.Count > 0)
+				{
+					trackName = Data.GuidChain[0].ToString();
+				}
 			}
-#endif
 		}
 	}
 }

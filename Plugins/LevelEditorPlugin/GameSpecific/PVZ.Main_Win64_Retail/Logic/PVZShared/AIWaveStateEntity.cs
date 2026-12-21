@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIWaveStateEntityData))]
-	public class AIWaveStateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AIWaveStateEntityData>
+	[EntityBinding(DataType = "AIWaveStateEntityData")]
+	public class AIWaveStateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AIWaveStateEntityData Data => data as FrostySdk.Ebx.AIWaveStateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIWaveState";
 
-		public AIWaveStateEntity(FrostySdk.Ebx.AIWaveStateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIWaveStateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

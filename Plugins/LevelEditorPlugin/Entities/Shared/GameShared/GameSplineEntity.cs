@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LevelEditorPlugin.Library;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,13 +14,13 @@ using D3D11 = Vortice.Direct3D11;
 
 namespace LevelEditorPlugin.Entities
 {
-    [EntityBinding(DataType = typeof(FrostySdk.Ebx.GameSplineEntityData))]
-    public class GameSplineEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.GameSplineEntityData>
+    [EntityBinding(DataType = "GameSplineEntityData")]
+    public class GameSplineEntity : SpatialEntity
     {
-        public new FrostySdk.Ebx.GameSplineEntityData Data => data as FrostySdk.Ebx.GameSplineEntityData;
+        public new dynamic Data => data;
 
-        public GameSplineEntity(FrostySdk.Ebx.GameSplineEntityData inData, Entity inParent)
-            : base(inData, inParent)
+        public GameSplineEntity(dynamic inData, Entity inParent)
+            : base((object)inData, inParent)
         {
         }
     }

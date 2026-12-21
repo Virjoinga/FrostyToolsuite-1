@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SubLevelPreloadEntityData))]
-	public class SubLevelPreloadEntity : LogicEntity, IEntityData<FrostySdk.Ebx.SubLevelPreloadEntityData>
+	[EntityBinding(DataType = "SubLevelPreloadEntityData")]
+	public class SubLevelPreloadEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.SubLevelPreloadEntityData Data => data as FrostySdk.Ebx.SubLevelPreloadEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SubLevelPreload";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public SubLevelPreloadEntity(FrostySdk.Ebx.SubLevelPreloadEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public SubLevelPreloadEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

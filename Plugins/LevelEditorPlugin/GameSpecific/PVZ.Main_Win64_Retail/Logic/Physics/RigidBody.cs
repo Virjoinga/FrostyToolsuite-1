@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RigidBodyData))]
-	public class RigidBody : LogicEntity, IEntityData<FrostySdk.Ebx.RigidBodyData>
+	[EntityBinding(DataType = "RigidBodyData")]
+	public class RigidBody : LogicEntity
 	{
-		public new FrostySdk.Ebx.RigidBodyData Data => data as FrostySdk.Ebx.RigidBodyData;
+		public new dynamic Data => data;
 		public override string DisplayName => "RigidBody";
 
-		public RigidBody(FrostySdk.Ebx.RigidBodyData inData, Entity inParent)
-			: base(inData, inParent)
+		public RigidBody(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

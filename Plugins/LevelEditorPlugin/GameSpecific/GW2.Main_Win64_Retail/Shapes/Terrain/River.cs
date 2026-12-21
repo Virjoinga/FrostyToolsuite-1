@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using Frosty.Core.Viewport;
 using System.Numerics;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RiverData))]
-	public class River : Ribbon, IEntityData<FrostySdk.Ebx.RiverData>
+	[EntityBinding(DataType = "RiverData")]
+	public class River : Ribbon
 	{
-		public new FrostySdk.Ebx.RiverData Data => data as FrostySdk.Ebx.RiverData;
+		public new dynamic Data => data;
 		public override string DisplayName => "River";
 
-		public River(FrostySdk.Ebx.RiverData inData, Entity inParent)
-			: base(inData, inParent)
+		public River(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZModsSpeedComponentData))]
-	public class PVZModsSpeedComponent : ModsSpeedComponent, IEntityData<FrostySdk.Ebx.PVZModsSpeedComponentData>
+	[EntityBinding(DataType = "PVZModsSpeedComponentData")]
+	public class PVZModsSpeedComponent : ModsSpeedComponent
 	{
-		public new FrostySdk.Ebx.PVZModsSpeedComponentData Data => data as FrostySdk.Ebx.PVZModsSpeedComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZModsSpeedComponent";
 
-		public PVZModsSpeedComponent(FrostySdk.Ebx.PVZModsSpeedComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZModsSpeedComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

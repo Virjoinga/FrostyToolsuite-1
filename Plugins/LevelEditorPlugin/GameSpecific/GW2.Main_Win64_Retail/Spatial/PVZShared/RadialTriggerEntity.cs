@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.RadialTriggerEntityData))]
-	public class RadialTriggerEntity : SpatialEntity, IEntityData<FrostySdk.Ebx.RadialTriggerEntityData>
+	[EntityBinding(DataType = "RadialTriggerEntityData")]
+	public class RadialTriggerEntity : SpatialEntity
 	{
-		public new FrostySdk.Ebx.RadialTriggerEntityData Data => data as FrostySdk.Ebx.RadialTriggerEntityData;
+		public new dynamic Data => data;
 
-		public RadialTriggerEntity(FrostySdk.Ebx.RadialTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public RadialTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

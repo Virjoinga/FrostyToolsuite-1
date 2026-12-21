@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ColorCorrectionComponentData))]
-	public class ColorCorrectionComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.ColorCorrectionComponentData>
+	[EntityBinding(DataType = "ColorCorrectionComponentData")]
+	public class ColorCorrectionComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.ColorCorrectionComponentData Data => data as FrostySdk.Ebx.ColorCorrectionComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ColorCorrectionComponent";
 
-		public ColorCorrectionComponent(FrostySdk.Ebx.ColorCorrectionComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ColorCorrectionComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

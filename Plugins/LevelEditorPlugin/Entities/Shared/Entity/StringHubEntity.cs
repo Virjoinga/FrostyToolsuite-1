@@ -1,18 +1,19 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 using CString = FrostySdk.Ebx.CString;
 
-#if !GW2
 namespace LevelEditorPlugin.Entities
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StringHubEntityData))]
-	public class StringHubEntity : LogicEntity, IEntityData<FrostySdk.Ebx.StringHubEntityData>
+	[ExcludeGames(GW2 = true)]
+	[EntityBinding(DataType = "StringHubEntityData")]
+	public class StringHubEntity : LogicEntity
 	{
 		protected readonly int Property_InputSelect = Frosty.Hash.Fnv1.HashString("InputSelect");
 		protected readonly int Property_Out = Frosty.Hash.Fnv1.HashString("Out");
 
-		public new FrostySdk.Ebx.StringHubEntityData Data => data as FrostySdk.Ebx.StringHubEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StringHub";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
         public override IEnumerable<ConnectionDesc> Properties
         {
 			get
@@ -32,16 +33,17 @@ namespace LevelEditorPlugin.Entities
 		protected Property<int> inputSelectProperty;
 		protected Property<CString> outProperty;
 
-        public StringHubEntity(FrostySdk.Ebx.StringHubEntityData inData, Entity inParent)
-			: base(inData, inParent)
+        public StringHubEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 			SetFlags(EntityFlags.HasLogic);
-#if !GW1
-			for (int i = 0; i < Data.InputCount; i++)
-            {
-				inProperties.Add(new Property<CString>(this, (int)Data.HashedInput[i], ""));
-            }
-#endif
+			if (!GameProfile.IsGW1)
+			{
+				for (int i = 0; i < Data.InputCount; i++)
+				{
+					inProperties.Add(new Property<CString>(this, (int)Data.HashedInput[i], ""));
+				}
+			}
 			inputSelectProperty = new Property<int>(this, Property_InputSelect, Data.InputSelect);
 			outProperty = new Property<CString>(this, Property_Out);
 		}
@@ -58,5 +60,3 @@ namespace LevelEditorPlugin.Entities
         }
     }
 }
-
-#endif

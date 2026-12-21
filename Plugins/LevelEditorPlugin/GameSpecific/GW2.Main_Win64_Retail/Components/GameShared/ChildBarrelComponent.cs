@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ChildBarrelComponentData))]
-	public class ChildBarrelComponent : ChildComponent, IEntityData<FrostySdk.Ebx.ChildBarrelComponentData>
+	[EntityBinding(DataType = "ChildBarrelComponentData")]
+	public class ChildBarrelComponent : ChildComponent
 	{
-		public new FrostySdk.Ebx.ChildBarrelComponentData Data => data as FrostySdk.Ebx.ChildBarrelComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ChildBarrelComponent";
 
-		public ChildBarrelComponent(FrostySdk.Ebx.ChildBarrelComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public ChildBarrelComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

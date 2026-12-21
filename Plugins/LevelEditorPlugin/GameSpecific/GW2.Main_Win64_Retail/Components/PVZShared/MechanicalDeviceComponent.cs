@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.MechanicalDeviceComponentData))]
-	public class MechanicalDeviceComponent : GameComponent, IEntityData<FrostySdk.Ebx.MechanicalDeviceComponentData>
+	[EntityBinding(DataType = "MechanicalDeviceComponentData")]
+	public class MechanicalDeviceComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.MechanicalDeviceComponentData Data => data as FrostySdk.Ebx.MechanicalDeviceComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "MechanicalDeviceComponent";
 
-		public MechanicalDeviceComponent(FrostySdk.Ebx.MechanicalDeviceComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public MechanicalDeviceComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

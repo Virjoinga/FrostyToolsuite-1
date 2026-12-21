@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.CharacterLightingComponentData))]
-	public class CharacterLightingComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.CharacterLightingComponentData>
+	[EntityBinding(DataType = "CharacterLightingComponentData")]
+	public class CharacterLightingComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.CharacterLightingComponentData Data => data as FrostySdk.Ebx.CharacterLightingComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "CharacterLightingComponent";
 
-		public CharacterLightingComponent(FrostySdk.Ebx.CharacterLightingComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public CharacterLightingComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

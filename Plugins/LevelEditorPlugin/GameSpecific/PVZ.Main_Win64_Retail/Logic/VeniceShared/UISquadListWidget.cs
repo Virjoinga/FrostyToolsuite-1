@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UISquadListWidgetData))]
-	public class UISquadListWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UISquadListWidgetData>
+	[EntityBinding(DataType = "UISquadListWidgetData")]
+	public class UISquadListWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UISquadListWidgetData Data => data as FrostySdk.Ebx.UISquadListWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UISquadListWidget";
 
-		public UISquadListWidget(FrostySdk.Ebx.UISquadListWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UISquadListWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

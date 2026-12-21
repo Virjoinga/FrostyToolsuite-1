@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUICommanderWidgetData))]
-	public class PVZUICommanderWidget : UILegacyWidgetEntity, IEntityData<FrostySdk.Ebx.PVZUICommanderWidgetData>
+	[EntityBinding(DataType = "PVZUICommanderWidgetData")]
+	public class PVZUICommanderWidget : UILegacyWidgetEntity
 	{
-		public new FrostySdk.Ebx.PVZUICommanderWidgetData Data => data as FrostySdk.Ebx.PVZUICommanderWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUICommanderWidget";
 
-		public PVZUICommanderWidget(FrostySdk.Ebx.PVZUICommanderWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUICommanderWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

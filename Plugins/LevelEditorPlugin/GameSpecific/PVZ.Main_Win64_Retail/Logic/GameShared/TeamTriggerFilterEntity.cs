@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TeamTriggerFilterEntityData))]
-	public class TeamTriggerFilterEntity : TriggerFilterEntity, IEntityData<FrostySdk.Ebx.TeamTriggerFilterEntityData>
+	[EntityBinding(DataType = "TeamTriggerFilterEntityData")]
+	public class TeamTriggerFilterEntity : TriggerFilterEntity
 	{
-		public new FrostySdk.Ebx.TeamTriggerFilterEntityData Data => data as FrostySdk.Ebx.TeamTriggerFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TeamTriggerFilter";
 
-		public TeamTriggerFilterEntity(FrostySdk.Ebx.TeamTriggerFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TeamTriggerFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

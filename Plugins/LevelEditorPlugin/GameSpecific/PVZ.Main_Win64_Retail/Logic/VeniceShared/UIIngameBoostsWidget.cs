@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIIngameBoostsWidgetData))]
-	public class UIIngameBoostsWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIIngameBoostsWidgetData>
+	[EntityBinding(DataType = "UIIngameBoostsWidgetData")]
+	public class UIIngameBoostsWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIIngameBoostsWidgetData Data => data as FrostySdk.Ebx.UIIngameBoostsWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIIngameBoostsWidget";
 
-		public UIIngameBoostsWidget(FrostySdk.Ebx.UIIngameBoostsWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIIngameBoostsWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

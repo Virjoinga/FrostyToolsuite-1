@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LocationEffectEntityData))]
-	public class LocationEffectEntity : ChildEffectEntity, IEntityData<FrostySdk.Ebx.LocationEffectEntityData>
+	[EntityBinding(DataType = "LocationEffectEntityData")]
+	public class LocationEffectEntity : ChildEffectEntity
 	{
-		public new FrostySdk.Ebx.LocationEffectEntityData Data => data as FrostySdk.Ebx.LocationEffectEntityData;
+		public new dynamic Data => data;
 
-		public LocationEffectEntity(FrostySdk.Ebx.LocationEffectEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public LocationEffectEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

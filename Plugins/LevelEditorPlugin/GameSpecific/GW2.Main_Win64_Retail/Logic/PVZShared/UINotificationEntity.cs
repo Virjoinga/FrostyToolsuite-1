@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UINotificationEntityData))]
-	public class UINotificationEntity : LogicEntity, IEntityData<FrostySdk.Ebx.UINotificationEntityData>
+	[EntityBinding(DataType = "UINotificationEntityData")]
+	public class UINotificationEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.UINotificationEntityData Data => data as FrostySdk.Ebx.UINotificationEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UINotification";
 
-		public UINotificationEntity(FrostySdk.Ebx.UINotificationEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UINotificationEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

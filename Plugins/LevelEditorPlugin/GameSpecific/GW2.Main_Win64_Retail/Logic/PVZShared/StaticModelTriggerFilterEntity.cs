@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.StaticModelTriggerFilterEntityData))]
-	public class StaticModelTriggerFilterEntity : TriggerFilterEntity, IEntityData<FrostySdk.Ebx.StaticModelTriggerFilterEntityData>
+	[EntityBinding(DataType = "StaticModelTriggerFilterEntityData")]
+	public class StaticModelTriggerFilterEntity : TriggerFilterEntity
 	{
-		public new FrostySdk.Ebx.StaticModelTriggerFilterEntityData Data => data as FrostySdk.Ebx.StaticModelTriggerFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "StaticModelTriggerFilter";
 
-		public StaticModelTriggerFilterEntity(FrostySdk.Ebx.StaticModelTriggerFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public StaticModelTriggerFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

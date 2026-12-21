@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AllowControllerReplacementEntityData))]
-	public class AllowControllerReplacementEntity : LogicEntity, IEntityData<FrostySdk.Ebx.AllowControllerReplacementEntityData>
+	[EntityBinding(DataType = "AllowControllerReplacementEntityData")]
+	public class AllowControllerReplacementEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.AllowControllerReplacementEntityData Data => data as FrostySdk.Ebx.AllowControllerReplacementEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AllowControllerReplacement";
 
-		public AllowControllerReplacementEntity(FrostySdk.Ebx.AllowControllerReplacementEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public AllowControllerReplacementEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

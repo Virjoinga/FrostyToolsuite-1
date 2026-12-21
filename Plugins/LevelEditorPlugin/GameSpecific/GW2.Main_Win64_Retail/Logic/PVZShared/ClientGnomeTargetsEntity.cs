@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ClientGnomeTargetsEntityData))]
-	public class ClientGnomeTargetsEntity : LogicEntity, IEntityData<FrostySdk.Ebx.ClientGnomeTargetsEntityData>
+	[EntityBinding(DataType = "ClientGnomeTargetsEntityData")]
+	public class ClientGnomeTargetsEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.ClientGnomeTargetsEntityData Data => data as FrostySdk.Ebx.ClientGnomeTargetsEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ClientGnomeTargets";
 
-		public ClientGnomeTargetsEntity(FrostySdk.Ebx.ClientGnomeTargetsEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public ClientGnomeTargetsEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

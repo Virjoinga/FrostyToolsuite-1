@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.OfflineGameReportTriggerEntityData))]
-	public class OfflineGameReportTriggerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.OfflineGameReportTriggerEntityData>
+	[EntityBinding(DataType = "OfflineGameReportTriggerEntityData")]
+	public class OfflineGameReportTriggerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.OfflineGameReportTriggerEntityData Data => data as FrostySdk.Ebx.OfflineGameReportTriggerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "OfflineGameReportTrigger";
 
-		public OfflineGameReportTriggerEntity(FrostySdk.Ebx.OfflineGameReportTriggerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public OfflineGameReportTriggerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.AIPressureComponentData))]
-	public class AIPressureComponent : GameComponent, IEntityData<FrostySdk.Ebx.AIPressureComponentData>
+	[EntityBinding(DataType = "AIPressureComponentData")]
+	public class AIPressureComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.AIPressureComponentData Data => data as FrostySdk.Ebx.AIPressureComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "AIPressureComponent";
 
-		public AIPressureComponent(FrostySdk.Ebx.AIPressureComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public AIPressureComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

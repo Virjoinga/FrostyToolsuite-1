@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GrammarStateEntityData))]
-	public class GrammarStateEntity : LogicEntity, IEntityData<FrostySdk.Ebx.GrammarStateEntityData>
+	[EntityBinding(DataType = "GrammarStateEntityData")]
+	public class GrammarStateEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.GrammarStateEntityData Data => data as FrostySdk.Ebx.GrammarStateEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GrammarState";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public GrammarStateEntity(FrostySdk.Ebx.GrammarStateEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public GrammarStateEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

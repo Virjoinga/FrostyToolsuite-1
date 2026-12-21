@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SkyCelestialMultiComponentData))]
-	public class SkyCelestialMultiComponent : VisualEnvironmentComponent, IEntityData<FrostySdk.Ebx.SkyCelestialMultiComponentData>
+	[EntityBinding(DataType = "SkyCelestialMultiComponentData")]
+	public class SkyCelestialMultiComponent : VisualEnvironmentComponent
 	{
-		public new FrostySdk.Ebx.SkyCelestialMultiComponentData Data => data as FrostySdk.Ebx.SkyCelestialMultiComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SkyCelestialMultiComponent";
 
-		public SkyCelestialMultiComponent(FrostySdk.Ebx.SkyCelestialMultiComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SkyCelestialMultiComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

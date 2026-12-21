@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GhostProjectileTriggerFilterEntityData))]
-	public class GhostProjectileTriggerFilterEntity : TriggerFilterEntity, IEntityData<FrostySdk.Ebx.GhostProjectileTriggerFilterEntityData>
+	[EntityBinding(DataType = "GhostProjectileTriggerFilterEntityData")]
+	public class GhostProjectileTriggerFilterEntity : TriggerFilterEntity
 	{
-		public new FrostySdk.Ebx.GhostProjectileTriggerFilterEntityData Data => data as FrostySdk.Ebx.GhostProjectileTriggerFilterEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "GhostProjectileTriggerFilter";
 
-		public GhostProjectileTriggerFilterEntity(FrostySdk.Ebx.GhostProjectileTriggerFilterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public GhostProjectileTriggerFilterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

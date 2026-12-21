@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.ContextProviderData))]
-	public class ContextProvider : LogicEntity, IEntityData<FrostySdk.Ebx.ContextProviderData>
+	[EntityBinding(DataType = "ContextProviderData")]
+	public class ContextProvider : LogicEntity
 	{
-		public new FrostySdk.Ebx.ContextProviderData Data => data as FrostySdk.Ebx.ContextProviderData;
+		public new dynamic Data => data;
 		public override string DisplayName => "ContextProvider";
 
-		public ContextProvider(FrostySdk.Ebx.ContextProviderData inData, Entity inParent)
-			: base(inData, inParent)
+		public ContextProvider(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.SunDropComponentData))]
-	public class SunDropComponent : GameComponent, IEntityData<FrostySdk.Ebx.SunDropComponentData>
+	[EntityBinding(DataType = "SunDropComponentData")]
+	public class SunDropComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.SunDropComponentData Data => data as FrostySdk.Ebx.SunDropComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "SunDropComponent";
 
-		public SunDropComponent(FrostySdk.Ebx.SunDropComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public SunDropComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

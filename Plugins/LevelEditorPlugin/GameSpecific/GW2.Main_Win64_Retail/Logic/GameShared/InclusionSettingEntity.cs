@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.InclusionSettingEntityData))]
-	public class InclusionSettingEntity : LogicEntity, IEntityData<FrostySdk.Ebx.InclusionSettingEntityData>
+	[EntityBinding(DataType = "InclusionSettingEntityData")]
+	public class InclusionSettingEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.InclusionSettingEntityData Data => data as FrostySdk.Ebx.InclusionSettingEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "InclusionSetting";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public InclusionSettingEntity(FrostySdk.Ebx.InclusionSettingEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public InclusionSettingEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

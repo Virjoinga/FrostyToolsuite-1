@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UILegacyScreenRenderStringPropertyEntityData))]
-	public class UILegacyScreenRenderStringPropertyEntity : UILegacyScreenRenderPropertyEntity, IEntityData<FrostySdk.Ebx.UILegacyScreenRenderStringPropertyEntityData>
+	[EntityBinding(DataType = "UILegacyScreenRenderStringPropertyEntityData")]
+	public class UILegacyScreenRenderStringPropertyEntity : UILegacyScreenRenderPropertyEntity
 	{
-		public new FrostySdk.Ebx.UILegacyScreenRenderStringPropertyEntityData Data => data as FrostySdk.Ebx.UILegacyScreenRenderStringPropertyEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UILegacyScreenRenderStringProperty";
 
-		public UILegacyScreenRenderStringPropertyEntity(FrostySdk.Ebx.UILegacyScreenRenderStringPropertyEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UILegacyScreenRenderStringPropertyEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

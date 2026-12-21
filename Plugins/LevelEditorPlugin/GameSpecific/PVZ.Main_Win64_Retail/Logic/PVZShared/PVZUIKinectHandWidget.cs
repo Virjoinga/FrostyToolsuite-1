@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZUIKinectHandWidgetData))]
-	public class PVZUIKinectHandWidget : UIWidgetEntity, IEntityData<FrostySdk.Ebx.PVZUIKinectHandWidgetData>
+	[EntityBinding(DataType = "PVZUIKinectHandWidgetData")]
+	public class PVZUIKinectHandWidget : UIWidgetEntity
 	{
-		public new FrostySdk.Ebx.PVZUIKinectHandWidgetData Data => data as FrostySdk.Ebx.PVZUIKinectHandWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZUIKinectHandWidget";
 
-		public PVZUIKinectHandWidget(FrostySdk.Ebx.PVZUIKinectHandWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZUIKinectHandWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

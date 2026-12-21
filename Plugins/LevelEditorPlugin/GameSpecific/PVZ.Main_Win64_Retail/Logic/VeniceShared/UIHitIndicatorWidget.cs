@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIHitIndicatorWidgetData))]
-	public class UIHitIndicatorWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIHitIndicatorWidgetData>
+	[EntityBinding(DataType = "UIHitIndicatorWidgetData")]
+	public class UIHitIndicatorWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIHitIndicatorWidgetData Data => data as FrostySdk.Ebx.UIHitIndicatorWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIHitIndicatorWidget";
 
-		public UIHitIndicatorWidget(FrostySdk.Ebx.UIHitIndicatorWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIHitIndicatorWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.GpuEmitterEntityData))]
-	public class GpuEmitterEntity : ChildEffectEntity, IEntityData<FrostySdk.Ebx.GpuEmitterEntityData>
+	[EntityBinding(DataType = "GpuEmitterEntityData")]
+	public class GpuEmitterEntity : ChildEffectEntity
 	{
-		public new FrostySdk.Ebx.GpuEmitterEntityData Data => data as FrostySdk.Ebx.GpuEmitterEntityData;
+		public new dynamic Data => data;
 
-		public GpuEmitterEntity(FrostySdk.Ebx.GpuEmitterEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public GpuEmitterEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

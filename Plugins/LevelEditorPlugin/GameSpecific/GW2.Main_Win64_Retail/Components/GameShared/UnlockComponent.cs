@@ -1,14 +1,15 @@
+using LevelEditorPlugin.Library;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UnlockComponentData))]
-	public class UnlockComponent : GameComponent, IEntityData<FrostySdk.Ebx.UnlockComponentData>
+	[EntityBinding(DataType = "UnlockComponentData")]
+	public class UnlockComponent : GameComponent
 	{
-		public new FrostySdk.Ebx.UnlockComponentData Data => data as FrostySdk.Ebx.UnlockComponentData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UnlockComponent";
 
-		public UnlockComponent(FrostySdk.Ebx.UnlockComponentData inData, Entity inParent)
-			: base(inData, inParent)
+		public UnlockComponent(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

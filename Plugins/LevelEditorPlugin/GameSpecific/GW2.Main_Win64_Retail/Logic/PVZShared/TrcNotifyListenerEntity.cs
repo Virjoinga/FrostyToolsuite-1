@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.TrcNotifyListenerEntityData))]
-	public class TrcNotifyListenerEntity : LogicEntity, IEntityData<FrostySdk.Ebx.TrcNotifyListenerEntityData>
+	[EntityBinding(DataType = "TrcNotifyListenerEntityData")]
+	public class TrcNotifyListenerEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.TrcNotifyListenerEntityData Data => data as FrostySdk.Ebx.TrcNotifyListenerEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "TrcNotifyListener";
 
-		public TrcNotifyListenerEntity(FrostySdk.Ebx.TrcNotifyListenerEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public TrcNotifyListenerEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

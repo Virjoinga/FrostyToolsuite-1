@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIKillerInfoWidgetData))]
-	public class UIKillerInfoWidget : BFUIWidgetEntity, IEntityData<FrostySdk.Ebx.UIKillerInfoWidgetData>
+	[EntityBinding(DataType = "UIKillerInfoWidgetData")]
+	public class UIKillerInfoWidget : BFUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UIKillerInfoWidgetData Data => data as FrostySdk.Ebx.UIKillerInfoWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UIKillerInfoWidget";
 
-		public UIKillerInfoWidget(FrostySdk.Ebx.UIKillerInfoWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIKillerInfoWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

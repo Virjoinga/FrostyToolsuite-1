@@ -1,18 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-#if !GW1
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UIElementWidgetReferenceEntityData))]
-	public class UIElementWidgetReferenceEntity : LogicReferenceObject, IEntityData<FrostySdk.Ebx.UIElementWidgetReferenceEntityData>
+	[ExcludeGames(GW1 = true)]
+	[EntityBinding(DataType = "UIElementWidgetReferenceEntityData")]
+	public class UIElementWidgetReferenceEntity : LogicReferenceObject
 	{
-		public new FrostySdk.Ebx.UIElementWidgetReferenceEntityData Data => data as FrostySdk.Ebx.UIElementWidgetReferenceEntityData;
+		public new dynamic Data => data;
 
-		public UIElementWidgetReferenceEntity(FrostySdk.Ebx.UIElementWidgetReferenceEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public UIElementWidgetReferenceEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
 }
-
-#endif

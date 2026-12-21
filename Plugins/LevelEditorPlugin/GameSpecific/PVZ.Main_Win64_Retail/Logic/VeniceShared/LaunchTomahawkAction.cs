@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW1
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.LaunchTomahawkActionData))]
-	public class LaunchTomahawkAction : CommanderActionBase, IEntityData<FrostySdk.Ebx.LaunchTomahawkActionData>
+	[EntityBinding(DataType = "LaunchTomahawkActionData")]
+	public class LaunchTomahawkAction : CommanderActionBase
 	{
-		public new FrostySdk.Ebx.LaunchTomahawkActionData Data => data as FrostySdk.Ebx.LaunchTomahawkActionData;
+		public new dynamic Data => data;
 		public override string DisplayName => "LaunchTomahawkAction";
 
-		public LaunchTomahawkAction(FrostySdk.Ebx.LaunchTomahawkActionData inData, Entity inParent)
-			: base(inData, inParent)
+		public LaunchTomahawkAction(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

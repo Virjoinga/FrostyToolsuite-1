@@ -1,16 +1,17 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.PVZAsyncRaycastEntityData))]
-	public class PVZAsyncRaycastEntity : LogicEntity, IEntityData<FrostySdk.Ebx.PVZAsyncRaycastEntityData>
+	[EntityBinding(DataType = "PVZAsyncRaycastEntityData")]
+	public class PVZAsyncRaycastEntity : LogicEntity
 	{
-		public new FrostySdk.Ebx.PVZAsyncRaycastEntityData Data => data as FrostySdk.Ebx.PVZAsyncRaycastEntityData;
+		public new dynamic Data => data;
 		public override string DisplayName => "PVZAsyncRaycast";
-		public override FrostySdk.Ebx.Realm Realm => Data.Realm;
+		public override dynamic Realm => Data.Realm;
 
-		public PVZAsyncRaycastEntity(FrostySdk.Ebx.PVZAsyncRaycastEntityData inData, Entity inParent)
-			: base(inData, inParent)
+		public PVZAsyncRaycastEntity(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}

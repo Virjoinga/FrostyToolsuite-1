@@ -1,15 +1,16 @@
+using LevelEditorPlugin.Library;
 using System.Collections.Generic;
 
-namespace LevelEditorPlugin.Entities
+namespace LevelEditorPlugin.Entities.GW2
 {
-	[EntityBinding(DataType = typeof(FrostySdk.Ebx.UITickerWidgetData))]
-	public class UITickerWidget : PVZUIWidgetEntity, IEntityData<FrostySdk.Ebx.UITickerWidgetData>
+	[EntityBinding(DataType = "UITickerWidgetData")]
+	public class UITickerWidget : PVZUIWidgetEntity
 	{
-		public new FrostySdk.Ebx.UITickerWidgetData Data => data as FrostySdk.Ebx.UITickerWidgetData;
+		public new dynamic Data => data;
 		public override string DisplayName => "UITickerWidget";
 
-		public UITickerWidget(FrostySdk.Ebx.UITickerWidgetData inData, Entity inParent)
-			: base(inData, inParent)
+		public UITickerWidget(dynamic inData, Entity inParent)
+			: base((object)inData, inParent)
 		{
 		}
 	}
