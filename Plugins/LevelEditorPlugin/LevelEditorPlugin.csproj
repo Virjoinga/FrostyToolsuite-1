@@ -199,18 +199,6 @@
       </Reference>
       <Reference Include="PresentationCore" />
       <Reference Include="PresentationFramework" />
-      <Reference Include="SharpDX">
-          <HintPath>..\..\FrostyEditor\bin\Release\Final\ThirdParty\SharpDX.dll</HintPath>
-      </Reference>
-      <Reference Include="SharpDX.Direct3D11">
-          <HintPath>..\..\FrostyEditor\bin\Release\Final\ThirdParty\SharpDX.Direct3D11.dll</HintPath>
-      </Reference>
-      <Reference Include="SharpDX.DXGI">
-          <HintPath>..\..\FrostyEditor\bin\Release\Final\ThirdParty\SharpDX.DXGI.dll</HintPath>
-      </Reference>
-      <Reference Include="SharpDX.Mathematics">
-          <HintPath>..\..\FrostyEditor\bin\Release\Final\ThirdParty\SharpDX.Mathematics.dll</HintPath>
-      </Reference>
       <Reference Include="System.Xaml" />
       <Reference Include="WindowsBase" />
   </ItemGroup>
@@ -358,6 +346,13 @@
     <Page Remove="GameSpecific\MassEffectAndromeda\**" Condition="'$(Configuration)' != 'MassEffect - Debug' And '$(Configuration)' != 'MassEffect - Release'" />
     <Page Remove="GameSpecific\GW2.Main_Win64_Retail\**" Condition="'$(Configuration)' != 'GW2 - Debug' And '$(Configuration)' != 'GW2 - Release'" />
     <Page Remove="GameSpecific\PVZ.Main_Win64_Retail\**" Condition="'$(Configuration)' != 'GW1 - Debug' And '$(Configuration)' != 'GW1 - Release'" />
+  </ItemGroup>
+
+  <ItemGroup>
+      <PackageReference Include="Vortice.Direct3D11" ExcludeAssets="runtime" Version="3.8.2" />
+      <PackageReference Include="Vortice.DirectX" ExcludeAssets="runtime" Version="3.8.2" />
+      <PackageReference Include="Vortice.DXGI" ExcludeAssets="runtime" Version="3.8.2" />
+      <PackageReference Include="Vortice.Mathematics" ExcludeAssets="runtime" Version="2.1.0" />
   </ItemGroup>
 
   <ItemGroup>

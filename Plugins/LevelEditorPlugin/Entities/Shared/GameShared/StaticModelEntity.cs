@@ -2,14 +2,14 @@
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render;
-using SharpDX.Direct3D11;
+using Vortice.Direct3D11;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SharpDX;
-using D3D11 = SharpDX.Direct3D11;
+using System.Numerics;
+using D3D11 = Vortice.Direct3D11;
 using FrostySdk;
 using LevelEditorPlugin.Render.Proxies;
 

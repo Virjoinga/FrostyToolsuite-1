@@ -6,13 +6,17 @@ using FrostySdk.IO;
 using FrostySdk.Managers;
 using LevelEditorPlugin.Resources;
 using MeshSetPlugin.Render;
-using SharpDX;
-using SharpDX.Direct3D;
+using System.Numerics;
+using Vortice.Mathematics;
+using Vortice.Mathematics.PackedVector;
+using Frosty.Core.Extensions;
+using System.Runtime.InteropServices;
+using Vortice.Direct3D;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using TexturePlugin;
-using D3D11 = SharpDX.Direct3D11;
+using D3D11 = Vortice.Direct3D11;
 using FallbackVertex = Frosty.Core.Viewport.FallbackVertex;
 using MeshMaterial = Frosty.Core.Viewport.MeshMaterial;
 using MeshMaterialCollection = Frosty.Core.Viewport.MeshMaterialCollection;
@@ -35,13 +39,14 @@ namespace LevelEditorPlugin.Render
     {
         public ShaderPermutation Permutation;
         public MeshSetPlugin.Render.MeshRenderSkeleton Skeleton;
-        public D3D11.Buffer VertexParameters;
-        public D3D11.Buffer PixelParameters;
-        public D3D11.Buffer[] VertexBuffers;
-        public D3D11.VertexBufferBinding[] VertexBufferBindings;
-        public List<D3D11.ShaderResourceView> VertexTextures = new List<D3D11.ShaderResourceView>();
-        public List<D3D11.SamplerState> VertexSamplers = new List<D3D11.SamplerState>();
-        public List<D3D11.ShaderResourceView> PixelTextures = new List<D3D11.ShaderResourceView>();
+        public D3D11.ID3D11Buffer VertexParameters;
+        public D3D11.ID3D11Buffer PixelParameters;
+        public D3D11.ID3D11Buffer[] VertexBuffers;
+        public uint[] Strides;
+        public uint[] Offsets;
+        public List<D3D11.ID3D11ShaderResourceView> VertexTextures = new List<D3D11.ID3D11ShaderResourceView>();
+        public List<D3D11.ID3D11SamplerState> VertexSamplers = new List<D3D11.ID3D11SamplerState>();
+        public List<D3D11.ID3D11ShaderResourceView> PixelTextures = new List<D3D11.ID3D11ShaderResourceView>();
         public MeshSetSection MeshSection;
         public int StartIndex;
         public int VertexOffset;
@@ -60,12 +65,12 @@ namespace LevelEditorPlugin.Render
 
         public string DebugName => MeshSection.Name;
 
-        public void SetState(D3D11.DeviceContext context, MeshRenderPath renderPath)
+        public void SetState(D3D11.ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
             if (Permutation.IsSkinned)
             {
                 // obtain bone matrices from skeleton
-                List<Matrix> boneMatrices = new List<Matrix>();
+                List<Matrix4x4> boneMatrices = new List<Matrix4x4>();
                 for (int i = 0; i < BoneIndices.Count; i++)
                 {
                     int boneIndex = (int)BoneIndices[i];
@@ -73,7 +78,7 @@ namespace LevelEditorPlugin.Render
                         boneIndex = (boneIndex & 0x7FFF) + Skeleton.BoneCount;
 
                     while (i >= boneMatrices.Count)
-                        boneMatrices.Add(Matrix.Identity);
+                        boneMatrices.Add(Matrix4x4.Identity);
 
                     if (boneIndex == -1)
                         continue;
@@ -87,19 +92,19 @@ namespace LevelEditorPlugin.Render
 
             Permutation.SetState(context, renderPath);
 
-            context.InputAssembler.PrimitiveTopology = PrimitiveType;
-            context.InputAssembler.SetVertexBuffers(0, VertexBufferBindings);
+            context.IASetPrimitiveTopology(PrimitiveType);
+            context.IASetVertexBuffers(0, VertexBuffers, Strides, Offsets);
 
             if (renderPath != MeshRenderPath.Shadows)
             {
-                context.PixelShader.SetShaderResources(1, PixelTextures.ToArray());
-                context.PixelShader.SetConstantBuffer(2, PixelParameters);
+                context.PSSetShaderResources(1, PixelTextures.ToArray());
+                context.PSSetConstantBuffer(2, PixelParameters);
             }
         }
 
-        public void Draw(D3D11.DeviceContext context)
+        public void Draw(D3D11.ID3D11DeviceContext context)
         {
-            context.DrawIndexed(PrimitiveCount * 3, StartIndex, 0);
+            context.DrawIndexed((uint)(PrimitiveCount * 3), (uint)(StartIndex), 0);
         }
     }
 
@@ -107,8 +112,8 @@ namespace LevelEditorPlugin.Render
     {
         public IEnumerable<MeshSectionRenderable> Sections => sections;
 
-        private D3D11.Buffer indexBuffer;
-        private SharpDX.DXGI.Format indexBufferFormat;
+        private D3D11.ID3D11Buffer indexBuffer;
+        private Vortice.DXGI.Format indexBufferFormat;
         private List<MeshSectionRenderable> sections = new List<MeshSectionRenderable>();
         private MeshSetLod meshLod;
 
@@ -126,17 +131,12 @@ namespace LevelEditorPlugin.Render
             this.meshGuid = meshGuid;
 
             byte[] chunkData = GetChunkData();
-            using (DataStream chunkStream = new DataStream((int)lod.IndexBufferSize, false, true))
-            {
-                chunkStream.Write(chunkData, (int)lod.VertexBufferSize, (int)lod.IndexBufferSize);
-                chunkStream.Position = 0;
-
-                indexBuffer = new D3D11.Buffer(state.Device, chunkStream, (int)lod.IndexBufferSize, D3D11.ResourceUsage.Default, D3D11.BindFlags.IndexBuffer, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, lod.IndexUnitSize / 8);
-            }
+            ReadOnlySpan<byte> indexData = new ReadOnlySpan<byte>(chunkData, (int)lod.VertexBufferSize, (int)lod.IndexBufferSize);
+            indexBuffer = state.Device.CreateBuffer(indexData, D3D11.BindFlags.IndexBuffer, D3D11.ResourceUsage.Default, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, structureByteStride: (uint)(lod.IndexUnitSize / 8));
 
             indexBufferFormat = (lod.IndexUnitSize == 16)
-                ? SharpDX.DXGI.Format.R16_UInt
-                : SharpDX.DXGI.Format.R32_UInt;
+                ? Vortice.DXGI.Format.R16_UInt
+                : Vortice.DXGI.Format.R32_UInt;
 
             foreach (MeshSetSection section in lod.Sections)
             {
@@ -173,7 +173,7 @@ namespace LevelEditorPlugin.Render
                             skeleton.AddBone(new MeshSetPlugin.Render.MeshRenderSkeleton.Bone()
                             {
                                 NameHash = Fnv1.HashString("Part"),
-                                ModelPose = Matrix.Identity,
+                                ModelPose = Matrix4x4.Identity,
                                 LocalPose = SharpDXUtils.FromLinearTransform(lt),
                                 ParentBoneId = -1
                             });
@@ -273,12 +273,12 @@ namespace LevelEditorPlugin.Render
             return sections[idx];
         }
 
-        public override void Render(D3D11.DeviceContext context, MeshRenderPath renderPath)
+        public override void Render(D3D11.ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
             if (sections.Count == 0)
                 return;
 
-            context.InputAssembler.SetIndexBuffer(indexBuffer, indexBufferFormat, 0);
+            context.IASetIndexBuffer(indexBuffer, indexBufferFormat, 0);
             foreach (MeshSectionRenderable section in sections)
             {
                 // during shadow pass, draw Z-Only meshes
@@ -302,12 +302,12 @@ namespace LevelEditorPlugin.Render
 
                 D3DUtils.BeginPerfEvent(context, section.DebugName);
                 {
-                    D3D11.RasterizerState oldState = context.Rasterizer.State;
+                    D3D11.ID3D11RasterizerState oldState = context.RSGetState();
 
                     section.SetState(context, renderPath);
                     section.Draw(context);
 
-                    context.Rasterizer.State = oldState;
+                    context.RSSetState(oldState);
                 }
                 D3DUtils.EndPerfEvent(context);
             }
@@ -317,7 +317,7 @@ namespace LevelEditorPlugin.Render
         {
             if (section.VertexBuffers != null)
             {
-                foreach (D3D11.Buffer vb in section.VertexBuffers)
+                foreach (D3D11.ID3D11Buffer vb in section.VertexBuffers)
                     vb.Dispose();
             }
 
@@ -326,7 +326,7 @@ namespace LevelEditorPlugin.Render
                 reader.Position = section.VertexOffset;
                 if (permutation == null)
                 {
-                    section.VertexStride = Utilities.SizeOf<FallbackVertex>();
+                    section.VertexStride = Marshal.SizeOf<FallbackVertex>();
                     section.IsFallback = true;
 
                     int size = (int)(section.VertexStride * section.MeshSection.VertexCount);
@@ -335,22 +335,19 @@ namespace LevelEditorPlugin.Render
                 else
                 {
                     section.IsFallback = false;
-                    section.VertexBuffers = new D3D11.Buffer[section.MeshSection.GeometryDeclDesc[0].StreamCount];
-                    section.VertexBufferBindings = new D3D11.VertexBufferBinding[section.MeshSection.GeometryDeclDesc[0].StreamCount];
+                    section.VertexBuffers = new D3D11.ID3D11Buffer[section.MeshSection.GeometryDeclDesc[0].StreamCount];
+                    section.Strides = new uint[section.MeshSection.GeometryDeclDesc[0].StreamCount];
+                    section.Offsets = new uint[section.MeshSection.GeometryDeclDesc[0].StreamCount];
 
                     for (int i = 0; i < section.VertexBuffers.Length; i++)
                     {
                         GeometryDeclarationDesc.Stream stream = section.MeshSection.GeometryDeclDesc[0].Streams[i];
 
                         int size = (int)(stream.VertexStride * section.MeshSection.VertexCount);
-                        using (DataStream chunkStream = new DataStream(size, false, true))
-                        {
-                            chunkStream.Write(reader.ReadBytes(size), 0, size);
-                            chunkStream.Position = 0;
-
-                            section.VertexBuffers[i] = new D3D11.Buffer(state.Device, chunkStream, size, D3D11.ResourceUsage.Default, D3D11.BindFlags.VertexBuffer, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, 0);
-                            section.VertexBufferBindings[i] = new D3D11.VertexBufferBinding(section.VertexBuffers[i], stream.VertexStride, 0);
-                        }
+                        byte[] vertexData = reader.ReadBytes(size);
+                        section.VertexBuffers[i] = state.Device.CreateBuffer(new ReadOnlySpan<byte>(vertexData), D3D11.BindFlags.VertexBuffer, D3D11.ResourceUsage.Default, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, structureByteStride: 0);
+                        section.Offsets[i] = 0;
+                        section.Strides[i] = (uint)stream.VertexStride;
                     }
                 }
             }
@@ -420,7 +417,7 @@ namespace LevelEditorPlugin.Render
             return chunkData;
         }
 
-        public bool HitTest(Matrix transform, Ray hitTestRay, out Vector3 hitLocation)
+        public bool HitTest(Matrix4x4 transform, Ray hitTestRay, out Vector3 hitLocation)
         {
             foreach (MeshSectionRenderable section in Sections)
             {
@@ -432,7 +429,7 @@ namespace LevelEditorPlugin.Render
                     vertex1 = Vector3.TransformCoordinate(vertex1, transform);
                     vertex2 = Vector3.TransformCoordinate(vertex2, transform);
                     vertex3 = Vector3.TransformCoordinate(vertex3, transform);
-                    bool intersects = hitTestRay.Intersects(ref vertex1, ref vertex2, ref vertex3, out hitLocation);
+                    bool intersects = hitTestRay.Intersects(in vertex1, in vertex2, in vertex3, out hitLocation);
                     if (intersects)
                     {
                         return true;
@@ -730,10 +727,10 @@ namespace LevelEditorPlugin.Render
 
             //if (bRecalculateNormals)
             //{
-            //    reader.Position = indexBufferOffset + (section.StartIndex * ((indexBufferFormat == SharpDX.DXGI.Format.R16_UInt) ? 2 : 4));
+            //    reader.Position = indexBufferOffset + (section.StartIndex * ((indexBufferFormat == Vortice.DXGI.Format.R16_UInt) ? 2 : 4));
             //    uint[] indices = new uint[meshSection.PrimitiveCount * 3];
             //    for (int i = 0; i < indices.Length; i++)
-            //        indices[i] = (this.indexBufferFormat == SharpDX.DXGI.Format.R16_UInt) ? reader.ReadUShort() : reader.ReadUInt();
+            //        indices[i] = (this.indexBufferFormat == Vortice.DXGI.Format.R16_UInt) ? reader.ReadUShort() : reader.ReadUInt();
 
             //    Vector3[] norm = new Vector3[vertices.Length];
             //    Vector3[] tan1 = new Vector3[vertices.Length];
@@ -796,32 +793,26 @@ namespace LevelEditorPlugin.Render
                     Vector3 b = Vector3.Cross(n, t) * vertex.Bitangent.W;
 
                     vertex.Bitangent = new Vector4(b.X, b.Y, b.Z, 1.0f);
-                    vertex.Bitangent.Normalize();
+                    vertex.Bitangent = Vector4.Normalize(vertex.Bitangent);
                     vertices[v] = vertex;
                 }
             }
 
-            section.VertexBuffers = new D3D11.Buffer[1];
-            section.VertexBufferBindings = new D3D11.VertexBufferBinding[1];
+            section.VertexBuffers = new D3D11.ID3D11Buffer[1];
+            section.Strides = new uint[1];
+            section.Offsets = new uint[1];
 
             // write them to the vertex buffer
-            int size = (int)(Utilities.SizeOf<FallbackVertex>() * meshSection.VertexCount);
-            using (DataStream stream = new DataStream(size, false, true))
-            {
-                foreach (FallbackVertex vert in vertices)
-                    stream.Write<FallbackVertex>(vert);
-                stream.Position = 0;
-
-                section.VertexBuffers[0] = new D3D11.Buffer(state.Device, stream, size, D3D11.ResourceUsage.Default, D3D11.BindFlags.VertexBuffer, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, 0);
-                section.VertexBufferBindings[0] = new D3D11.VertexBufferBinding(section.VertexBuffers[0], section.VertexStride, 0);
-            }
+            section.VertexBuffers[0] = state.Device.CreateBuffer(new ReadOnlySpan<FallbackVertex>(vertices), D3D11.BindFlags.VertexBuffer, D3D11.ResourceUsage.Default, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, structureByteStride: 0);
+            section.Offsets[0] = 0;
+            section.Strides[0] = (uint)section.VertexStride;
         }
 
         public void Dispose()
         {
             foreach (MeshSectionRenderable section in sections)
             {
-                foreach (D3D11.Buffer vb in section.VertexBuffers)
+                foreach (D3D11.ID3D11Buffer vb in section.VertexBuffers)
                     vb.Dispose();
                 section.PixelParameters?.Dispose();
                 section.PixelTextures.Clear();

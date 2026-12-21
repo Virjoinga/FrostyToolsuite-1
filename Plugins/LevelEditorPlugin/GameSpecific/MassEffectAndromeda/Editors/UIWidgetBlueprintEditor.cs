@@ -414,7 +414,7 @@ namespace LevelEditorPlugin.Editors
         protected SceneLayer MakeFakeLayer()
         {
             string layerName = Path.GetFileName(entity.Blueprint.Name);
-            SceneLayer layer = new SceneLayer(entity, layerName, new SharpDX.Color(0.0f, 0.5f, 0.0f, 1.0f));
+            SceneLayer layer = new SceneLayer(entity, layerName, new Vortice.Mathematics.Color4(0.0f, 0.5f, 0.0f, 1.0f));
 
             List<Entity> entities = (List<Entity>)entity.GetType().GetField("entities", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(entity);
             foreach (var entity in entities)

@@ -1,13 +1,14 @@
 ﻿using Frosty.Core.Viewport;
 using FrostySdk;
 using LevelEditorPlugin.Entities;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using D3D11 = SharpDX.Direct3D11;
+using D3D11 = Vortice.Direct3D11;
 
 namespace LevelEditorPlugin.Render.Proxies
 {
@@ -18,8 +19,8 @@ namespace LevelEditorPlugin.Render.Proxies
         protected int previewHoleLayer = -1;
 
         private ShaderPermutation permutation;
-        private D3D11.Buffer pixelParameters;
-        private List<D3D11.ShaderResourceView> pixelTextures = new List<D3D11.ShaderResourceView>();
+        private D3D11.ID3D11Buffer pixelParameters;
+        private List<D3D11.ID3D11ShaderResourceView> pixelTextures = new List<D3D11.ID3D11ShaderResourceView>();
 
         private List<ShaderParameter> materialParameters = new List<ShaderParameter>();
         private List<ShaderParameter> materialTextures = new List<ShaderParameter>();
@@ -53,7 +54,7 @@ namespace LevelEditorPlugin.Render.Proxies
         {
             renderData = terrainChunk;
 
-            BoundingBox = terrainChunk.Bounds.GetBoundingBox();
+            BoundingBox = terrainChunk.Bounds;
 
             //materialParameters.Add(new ShaderParameter("Color", ShaderParameterType.Float4, new[] { 0.0f, 1.0f, 0.0f, 1.0f }));
             switch (renderData.Level)
@@ -71,7 +72,7 @@ namespace LevelEditorPlugin.Render.Proxies
 
             for (int i = 0; i < terrainChunk.TexOffsets.Count; i++)
             {
-                materialParameters.Add(new ShaderParameter($"LayerOffsets{i + 1}", ShaderParameterType.Float4, terrainChunk.TexOffsets[i].ToArray()));
+                materialParameters.Add(new ShaderParameter($"LayerOffsets{i + 1}", ShaderParameterType.Float4, new[] { terrainChunk.TexOffsets[i].X, terrainChunk.TexOffsets[i].Y, terrainChunk.TexOffsets[i].Z, terrainChunk.TexOffsets[i].W }));
             }
 
             permutation = state.ShaderLibrary.GetUserShader("TerrainShader", GeometryDecl);
@@ -101,13 +102,13 @@ namespace LevelEditorPlugin.Render.Proxies
             SetPreviewLayers(state, terrainEntity.PreviewLayerIndex, terrainEntity.PreviewHoleIndex);
         }
 
-        public override void Render(D3D11.DeviceContext context, MeshRenderPath renderPath)
+        public override void Render(D3D11.ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
             if (renderPath == MeshRenderPath.Deferred)
             {
                 permutation.SetState(context, renderPath);
-                context.PixelShader.SetShaderResources(1, pixelTextures.ToArray());
-                context.PixelShader.SetConstantBuffer(2, pixelParameters);
+                context.PSSetShaderResources(1, pixelTextures.ToArray());
+                context.PSSetConstantBuffer(2, pixelParameters);
 
                 renderData.Render(context, renderPath);
             }

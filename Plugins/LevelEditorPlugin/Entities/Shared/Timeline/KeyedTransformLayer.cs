@@ -1,6 +1,8 @@
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -36,10 +38,10 @@ namespace LevelEditorPlugin.Entities
             }
 
 			currentValue = 
-				Matrix.RotationX(MathUtil.DegreesToRadians((float)RotationX.CurrentValue)) *
-				Matrix.RotationY(MathUtil.DegreesToRadians((float)RotationY.CurrentValue)) *
-				Matrix.RotationZ(MathUtil.DegreesToRadians((float)RotationZ.CurrentValue)) *
-				Matrix.Translation((float)TranslationX.CurrentValue, (float)TranslationY.CurrentValue, (float)TranslationZ.CurrentValue);
+				Matrix4x4.CreateRotationX(MathHelper.ToRadians((float)RotationX.CurrentValue)) *
+				Matrix4x4.CreateRotationY(MathHelper.ToRadians((float)RotationY.CurrentValue)) *
+				Matrix4x4.CreateRotationZ(MathHelper.ToRadians((float)RotationZ.CurrentValue)) *
+				Matrix4x4.CreateTranslation((float)TranslationX.CurrentValue, (float)TranslationY.CurrentValue, (float)TranslationZ.CurrentValue);
         }
     }
 }

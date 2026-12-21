@@ -79,7 +79,7 @@ namespace LevelEditorPlugin.Entities
 					float prevTime = curveData.Time[index];
 					float nextTime = curveData.Time[index + 1];
 
-					currentValue = SharpDX.MathUtil.Lerp(prevValue, nextValue, (elapsedTime - prevTime) / (nextTime - prevTime));
+					currentValue = float.Lerp(prevValue, nextValue, (elapsedTime - prevTime) / (nextTime - prevTime));
 				}
 			}
 #endif

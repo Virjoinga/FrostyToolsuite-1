@@ -1,4 +1,5 @@
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -27,7 +28,7 @@ namespace LevelEditorPlugin.Entities
 				track.Update(elapsedTime);
 			}
 
-			currentValue = Matrix.Scaling((float)scaleX.CurrentValue, (float)scaleY.CurrentValue, (float)scaleZ.CurrentValue);
+			currentValue = Matrix4x4.CreateScale((float)scaleX.CurrentValue, (float)scaleY.CurrentValue, (float)scaleZ.CurrentValue);
 		}
 	}
 }

@@ -4,8 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using D3D11 = SharpDX.Direct3D11;
-using SharpDX;
+using D3D11 = Vortice.Direct3D11;
+using System.Numerics;
+using Vortice.Mathematics;
+using Frosty.Core.Extensions;
+using LevelEditorPlugin.Library;
 using FrostySdk;
 using LevelEditorPlugin.Entities;
 
@@ -16,9 +19,9 @@ namespace LevelEditorPlugin.Render.Proxies
         private ObjRenderable renderData;
 
         private ShaderPermutation permutation;
-        private D3D11.Buffer pixelParameters;
-        private List<D3D11.ShaderResourceView> pixelTextures = new List<D3D11.ShaderResourceView>();
-        private Matrix originalTransform;
+        private D3D11.ID3D11Buffer pixelParameters;
+        private List<D3D11.ID3D11ShaderResourceView> pixelTextures = new List<D3D11.ID3D11ShaderResourceView>();
+        private Matrix4x4 originalTransform;
 
         private List<ShaderParameter> materialParameters = new List<ShaderParameter>();
         private List<ShaderParameter> materialTextures = new List<ShaderParameter>();
@@ -46,10 +49,10 @@ namespace LevelEditorPlugin.Render.Proxies
         public SpriteRenderProxy(RenderCreateState state, Entity owner, ObjRenderable meshData, string spriteName, Color4? inTintColor = null)
             : base(owner as ISpatialEntity)
         {
-            BoundingBox = BoundingBox.FromSphere(new BoundingSphere(Transform.TranslationVector, 0.5f));
+            BoundingBox = MathCompat.BoundingBoxFromSphere(new BoundingSphere(Transform.Translation, 0.5f));
             renderData = meshData;
             originalTransform = Transform;
-            tintColor = inTintColor.HasValue ? inTintColor.Value : Color4.White;
+            tintColor = inTintColor.HasValue ? inTintColor.Value : new Color4(1.0f, 1.0f, 1.0f, 1.0f);
 
             CreateMaterial(state, spriteName, tintColor);
         }
@@ -63,24 +66,24 @@ namespace LevelEditorPlugin.Render.Proxies
             }
         }
 
-        public override void Render(D3D11.DeviceContext context, MeshRenderPath renderPath)
+        public override void Render(D3D11.ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
-            Matrix cameraTransform = Screens.LevelEditorScreen.EditorCamera.WorldMatrix;
-            float distToCamera = (Transform.TranslationVector - cameraTransform.TranslationVector).Length();
+            Matrix4x4 cameraTransform = Screens.LevelEditorScreen.EditorCamera.WorldMatrix;
+            float distToCamera = (Transform.Translation - cameraTransform.Translation).Length();
 
             cameraTransform.M41 = 0;
             cameraTransform.M42 = 0;
             cameraTransform.M43 = 0;
 
             float scaleAmount = (distToCamera < 10.0f) ? Math.Max(distToCamera / 10.0f, 0.125f) : 1.0f;
-            Transform = Matrix.Scaling(scaleAmount) * cameraTransform * Matrix.Translation(originalTransform.TranslationVector);
-            BoundingBox = BoundingBox.FromSphere(new BoundingSphere(Transform.TranslationVector, 0.5f * scaleAmount));
+            Transform = Matrix4x4.CreateScale(scaleAmount) * cameraTransform * Matrix4x4.CreateTranslation(originalTransform.Translation);
+            BoundingBox = MathCompat.BoundingBoxFromSphere(new BoundingSphere(Transform.Translation, 0.5f * scaleAmount));
 
             if (renderPath == MeshRenderPath.Forward)
             {
                 permutation.SetState(context, renderPath);
-                context.PixelShader.SetShaderResources(1, pixelTextures.ToArray());
-                context.PixelShader.SetConstantBuffer(2, pixelParameters);
+                context.PSSetShaderResources(1, pixelTextures.ToArray());
+                context.PSSetConstantBuffer(2, pixelParameters);
 
                 renderData.Render(context, renderPath);
             }
@@ -88,7 +91,7 @@ namespace LevelEditorPlugin.Render.Proxies
 
         private void CreateMaterial(RenderCreateState state, string spriteName, Color4 tintColor)
         {
-            materialParameters.Add(new ShaderParameter("Tint", ShaderParameterType.Float4, tintColor.Red, tintColor.Green, tintColor.Blue, 1.0f));
+            materialParameters.Add(new ShaderParameter("Tint", ShaderParameterType.Float4, tintColor.R, tintColor.G, tintColor.B, 1.0f));
             materialTextures.Add(new ShaderParameter("Sprite", ShaderParameterType.Tex2d, $"Resources/Textures/Sprites/{spriteName}.dds"));
 
             permutation = state.ShaderLibrary.GetUserShader("SpriteShader", GeometryDecl);
@@ -104,7 +107,7 @@ namespace LevelEditorPlugin.Render.Proxies
 
         public override void SetSelected(RenderCreateState state, bool newSelected)
         {
-            float[] colors = tintColor.ToArray();
+            float[] colors = new float[] { tintColor.R, tintColor.G, tintColor.B, tintColor.A };
             if (newSelected)
                 colors = new float[] { 1, 1, 0, 1 };
 

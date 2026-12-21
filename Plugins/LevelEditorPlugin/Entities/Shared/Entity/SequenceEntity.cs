@@ -3,6 +3,7 @@ using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Numerics;
 using FrostySdk.Ebx;
 using LinearTransform = FrostySdk.Ebx.LinearTransform;
 
@@ -152,7 +153,7 @@ namespace LevelEditorPlugin.Entities
 							float prevTime = track.Times[index];
 							float nextTime = track.Times[index + 1];
 
-							currentValue = SharpDX.MathUtil.Lerp(prevValue, nextValue, (elapsedTime - prevTime) / (nextTime - prevTime));
+							currentValue = float.Lerp(prevValue, nextValue, (elapsedTime - prevTime) / (nextTime - prevTime));
 						}
 
 						outputProperties[track.Id].Value = currentValue;
@@ -189,13 +190,13 @@ namespace LevelEditorPlugin.Entities
 							float prevTime = track.Times[index];
 							float nextTime = track.Times[index + 1];
 
-							SharpDX.Matrix m1 = SharpDXUtils.FromLinearTransform(prevValue);
-							SharpDX.Matrix m2 = SharpDXUtils.FromLinearTransform(nextValue);
+							Matrix4x4 m1 = SharpDXUtils.FromLinearTransform(prevValue);
+							Matrix4x4 m2 = SharpDXUtils.FromLinearTransform(nextValue);
 
 							Debug.WriteLine($"{prevValue} -> {nextValue}");
-							Debug.WriteLine($"{(elapsedTime - prevTime) / (nextTime - prevTime)}: {SharpDX.Matrix.Lerp(m1, m2, (elapsedTime - prevTime) / (nextTime - prevTime))}");
+							Debug.WriteLine($"{(elapsedTime - prevTime) / (nextTime - prevTime)}: {Matrix4x4.Lerp(m1, m2, (elapsedTime - prevTime) / (nextTime - prevTime))}");
 
-							SharpDX.Matrix result = SharpDX.Matrix.Lerp(m1, m2, (elapsedTime - prevTime) / (nextTime - prevTime));
+							Matrix4x4 result = Matrix4x4.Lerp(m1, m2, (elapsedTime - prevTime) / (nextTime - prevTime));
 
 							currentValue = MakeLinearTransform(result);
 						}

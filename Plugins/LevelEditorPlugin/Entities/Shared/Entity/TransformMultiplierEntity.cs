@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using LinearTransform = FrostySdk.Ebx.LinearTransform;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 using Frosty.Core.Viewport;
 
 namespace LevelEditorPlugin.Entities
@@ -42,8 +43,8 @@ namespace LevelEditorPlugin.Entities
         {
 			if (propertyHash == inProperty1.NameHash || propertyHash == inProperty2.NameHash)
 			{
-				Matrix m1 = SharpDXUtils.FromLinearTransform(inProperty1.Value);
-				Matrix m2 = SharpDXUtils.FromLinearTransform(inProperty2.Value);
+				Matrix4x4 m1 = SharpDXUtils.FromLinearTransform(inProperty1.Value);
+				Matrix4x4 m2 = SharpDXUtils.FromLinearTransform(inProperty2.Value);
 				outProperty.Value = MakeLinearTransform(m1 * m2);
 				return;
 			}

@@ -1,6 +1,7 @@
 ﻿using LevelEditorPlugin.Assets;
 using LevelEditorPlugin.Entities;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

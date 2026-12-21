@@ -5,7 +5,8 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 using System.ComponentModel;
 using System.Windows.Data;
 using Frosty.Core;
@@ -440,7 +441,7 @@ namespace LevelEditorPlugin.Entities
             return entity;
         }
 
-        public static FrostySdk.Ebx.LinearTransform MakeLinearTransform(Matrix m)
+        public static FrostySdk.Ebx.LinearTransform MakeLinearTransform(Matrix4x4 m)
         {
             FrostySdk.Ebx.LinearTransform lt = new FrostySdk.Ebx.LinearTransform();
             lt.right = new FrostySdk.Ebx.Vec3() { x = m.M11, y = m.M12, z = m.M13 };
@@ -487,9 +488,9 @@ namespace LevelEditorPlugin.Entities
     /// </summary>
     public interface ITransformEntity
     {
-        Matrix GetTransform();
-        Matrix GetLocalTransform();
-        void SetTransform(Matrix m, bool suppressUpdate);
+        Matrix4x4 GetTransform();
+        Matrix4x4 GetLocalTransform();
+        void SetTransform(Matrix4x4 m, bool suppressUpdate);
         bool RequiresTransformUpdate { get; set; }
     }
 

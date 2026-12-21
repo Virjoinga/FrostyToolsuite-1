@@ -2,7 +2,8 @@
 using FrostySdk.Ebx;
 using LevelEditorPlugin.Assets;
 using LevelEditorPlugin.Layers;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
 
 namespace LevelEditorPlugin.Entities
 {

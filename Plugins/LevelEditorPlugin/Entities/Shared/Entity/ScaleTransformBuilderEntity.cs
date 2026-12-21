@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using LinearTransform = FrostySdk.Ebx.LinearTransform;
 using Vec3 = FrostySdk.Ebx.Vec3;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -38,7 +39,7 @@ namespace LevelEditorPlugin.Entities
         {
 			if (propertyHash == scaleProperty.NameHash)
 			{
-				Matrix m = Matrix.Scaling(scaleProperty.Value.x, scaleProperty.Value.y, scaleProperty.Value.z);
+				Matrix4x4 m = Matrix4x4.CreateScale(scaleProperty.Value.x, scaleProperty.Value.y, scaleProperty.Value.z);
 				transformProperty.Value = MakeLinearTransform(m);
 
 				return;

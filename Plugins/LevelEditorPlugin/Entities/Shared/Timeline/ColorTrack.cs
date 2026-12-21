@@ -57,10 +57,10 @@ namespace LevelEditorPlugin.Entities
 				float nextTime = Data.Keyframes[index + 1].Time;
 
 				currentValue = new Vec4();
-				currentValue.x = SharpDX.MathUtil.Lerp(prevValue.x, nextValue.x, (elapsedTime - prevTime) / (nextTime - prevTime));
-				currentValue.y = SharpDX.MathUtil.Lerp(prevValue.y, nextValue.y, (elapsedTime - prevTime) / (nextTime - prevTime));
-				currentValue.z = SharpDX.MathUtil.Lerp(prevValue.z, nextValue.z, (elapsedTime - prevTime) / (nextTime - prevTime));
-				currentValue.w = SharpDX.MathUtil.Lerp(prevValue.w, nextValue.w, (elapsedTime - prevTime) / (nextTime - prevTime));
+				currentValue.x = float.Lerp(prevValue.x, nextValue.x, (elapsedTime - prevTime) / (nextTime - prevTime));
+				currentValue.y = float.Lerp(prevValue.y, nextValue.y, (elapsedTime - prevTime) / (nextTime - prevTime));
+				currentValue.z = float.Lerp(prevValue.z, nextValue.z, (elapsedTime - prevTime) / (nextTime - prevTime));
+				currentValue.w = float.Lerp(prevValue.w, nextValue.w, (elapsedTime - prevTime) / (nextTime - prevTime));
 			}
 
 			if (sourceProperty != null)

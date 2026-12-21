@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using LinearTransform = FrostySdk.Ebx.LinearTransform;
 using Vec3 = FrostySdk.Ebx.Vec3;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -39,7 +40,7 @@ namespace LevelEditorPlugin.Entities
 			if (propertyHash == rotationProperty.NameHash)
             {
 				Vec3 value = rotationProperty.Value;
-				Matrix m = Matrix.RotationX(value.x) * Matrix.RotationY(value.y) * Matrix.RotationZ(value.z);
+				Matrix4x4 m = Matrix4x4.CreateRotationX(value.x) * Matrix4x4.CreateRotationY(value.y) * Matrix4x4.CreateRotationZ(value.z);
 				transformProperty.Value = MakeLinearTransform(m);
 				return;
             }

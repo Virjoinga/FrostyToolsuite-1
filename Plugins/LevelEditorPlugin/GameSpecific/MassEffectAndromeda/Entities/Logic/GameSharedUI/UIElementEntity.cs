@@ -1,5 +1,6 @@
 using Frosty.Core.Viewport;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Linq;
 using System.Windows;
 using Vec3 = FrostySdk.Ebx.Vec3;
@@ -158,9 +159,9 @@ namespace LevelEditorPlugin.Entities
 			return new Render.Proxies.UIElementProxy(this);
 		}
 
-		public SharpDX.Matrix GetTransform()
+		public Matrix4x4 GetTransform()
 		{
-			SharpDX.Matrix m = SharpDX.Matrix.Identity;
+			Matrix4x4 m = Matrix4x4.Identity;
 			if (parent is UIElementEntity)
 			{
 				m = (parent as UIElementEntity).GetTransform();
@@ -174,12 +175,12 @@ namespace LevelEditorPlugin.Entities
 			return GetLocalTransform() * m;
 		}
 
-		public SharpDX.Matrix GetLocalTransform()
+		public Matrix4x4 GetLocalTransform()
 		{
 			return SharpDXUtils.FromLinearTransform(transformProperty.Value);
 		}
 
-		public void SetTransform(SharpDX.Matrix m, bool suppressUpdate)
+		public void SetTransform(Matrix4x4 m, bool suppressUpdate)
 		{
 			transformProperty.Value = MakeLinearTransform(m);
 			// do not save yet

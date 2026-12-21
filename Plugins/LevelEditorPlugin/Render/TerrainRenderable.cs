@@ -4,11 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SharpDX.Direct3D11;
+using Vortice.Direct3D11;
 using LevelEditorPlugin.Resources;
-using SharpDX;
-using Buffer = SharpDX.Direct3D11.Buffer;
-using SharpDX.Direct3D;
+using System.Numerics;
+using Vortice.Mathematics;
+using System.Runtime.InteropServices;
+using Vortice.Direct3D;
 using FrostySdk.IO;
 using Frosty.Core;
 using Frosty.Core.Screens;
@@ -223,17 +224,12 @@ namespace LevelEditorPlugin.Render
                 float spacing = ((hnode.size / (float)((dim - (htree.unknown11 * 2)) - 1)));
                 float worldSizeY = htree.worldSizeY;
 
-                BoundingBox tmpBb = new BoundingBox();
-                tmpBb.Minimum.X = hnode.boundingBox.min.x;
-                tmpBb.Minimum.Y = hnode.boundingBox.min.y;
-                tmpBb.Minimum.Z = hnode.boundingBox.min.z;
+                BoundingBox tmpBb = new BoundingBox(
+                    new Vector3(hnode.boundingBox.min.x, hnode.boundingBox.min.y, hnode.boundingBox.min.z),
+                    new Vector3(hnode.boundingBox.max.x, hnode.boundingBox.max.y, hnode.boundingBox.max.z));
 
-                tmpBb.Maximum.X = hnode.boundingBox.max.x;
-                tmpBb.Maximum.Y = hnode.boundingBox.max.y;
-                tmpBb.Maximum.Z = hnode.boundingBox.max.z;
-
-                float minX = (tmpBb.Minimum.X - (spacing * 2));
-                float minY = (tmpBb.Minimum.Z - (spacing * 2));
+                float minX = (tmpBb.Min.X - (spacing * 2));
+                float minY = (tmpBb.Min.Z - (spacing * 2));
 
                 List<byte> pixels = new List<byte>();
                 for (int y = 0; y < dim; y++)
@@ -471,33 +467,43 @@ namespace LevelEditorPlugin.Render
 
     public class BindableTextureWithData : BindableTexture
     {
-        public BindableTextureWithData(Device device, Texture2DDescription description, bool srv, bool rtv, ShaderResourceViewDescription? srvDesc = null, RenderTargetViewDescription? rtvDesc = null, DataBox? data = null)
+        public unsafe BindableTextureWithData(ID3D11Device device, Texture2DDescription description, bool srv, bool rtv, ShaderResourceViewDescription? srvDesc = null, RenderTargetViewDescription? rtvDesc = null, byte[] data = null, uint rowPitch = 0)
         {
             description.BindFlags |= (srv ? BindFlags.ShaderResource : BindFlags.None);
             description.BindFlags |= (rtv ? BindFlags.RenderTarget : BindFlags.None);
             description.BindFlags |= GetAdditionalFlags();
-            Texture = new Texture2D(device, description, data.HasValue ? new[] { data.Value } : null);
+            if (data != null)
+            {
+                fixed (byte* dataPtr = data)
+                {
+                    Texture = device.CreateTexture2D(description, new[] { new SubresourceData(dataPtr, rowPitch) });
+                }
+            }
+            else
+            {
+                Texture = device.CreateTexture2D(description);
+            }
             if (srv)
             {
-                SRV = ((srvDesc != null) ? new ShaderResourceView(device, Texture, srvDesc.Value) : new ShaderResourceView(device, Texture));
+                SRV = ((srvDesc != null) ? device.CreateShaderResourceView(Texture, srvDesc.Value) : device.CreateShaderResourceView(Texture));
             }
             if (rtv)
             {
-                RTV = ((rtvDesc != null) ? new RenderTargetView(device, Texture, rtvDesc.Value) : new RenderTargetView(device, Texture));
+                RTV = ((rtvDesc != null) ? device.CreateRenderTargetView(Texture, rtvDesc.Value) : device.CreateRenderTargetView(Texture));
             }
         }
     }
 
     public class TerrainChunkRenderable
     {
-        public OrientedBoundingBox Bounds { get; private set; }
+        public BoundingBox Bounds { get; private set; }
         public int Level { get; private set; }
         public bool IsValid { get; private set; }
         public int LayerCount { get; private set; }
         public List<Vector4> TexOffsets { get; private set; } = new List<Vector4>();
 
-        private Buffer vertexBuffer;
-        private Buffer indexBuffer;
+        private ID3D11Buffer vertexBuffer;
+        private ID3D11Buffer indexBuffer;
 
         private int indexCount;
         private PrimitiveTopology primitiveType;
@@ -521,27 +527,21 @@ namespace LevelEditorPlugin.Render
             float scale = 1.0f;
             int dim = 0;
 
-            BoundingBox tmpBb = new BoundingBox();
-
             uint blurriness = htree.resourceBlurrinessFactor;
             float worldSizeY = htree.worldSizeY;
             int level = hnode.id.level;
             dim = (int)htree.nodeSamplesPerSide;
             spacing = ((hnode.size / (float)((dim - (htree.unknown11 * 2)) - 1))) * scale;
-            tmpBb.Minimum.X = hnode.boundingBox.min.x * scale;
-            tmpBb.Minimum.Y = hnode.boundingBox.min.y * scale;
-            tmpBb.Minimum.Z = hnode.boundingBox.min.z * scale;
+            BoundingBox tmpBb = new BoundingBox(
+                new Vector3(hnode.boundingBox.min.x, hnode.boundingBox.min.y, hnode.boundingBox.min.z) * scale,
+                new Vector3(hnode.boundingBox.max.x, hnode.boundingBox.max.y, hnode.boundingBox.max.z) * scale);
 
-            tmpBb.Maximum.X = hnode.boundingBox.max.x * scale;
-            tmpBb.Maximum.Y = hnode.boundingBox.max.y * scale;
-            tmpBb.Maximum.Z = hnode.boundingBox.max.z * scale;
+            Bounds = tmpBb;
 
-            Bounds = new OrientedBoundingBox(tmpBb);
+            float minX = (tmpBb.Min.X - (spacing * 2));
+            float minY = (tmpBb.Min.Z - (spacing * 2));
 
-            float minX = (tmpBb.Minimum.X - (spacing * 2));
-            float minY = (tmpBb.Minimum.Z - (spacing * 2));
-
-            Vector3 color = new Vector3(r.NextFloat(0, 1), r.NextFloat(0, 1), r.NextFloat(0, 1));
+            Vector3 color = new Vector3(r.NextSingle(), r.NextSingle(), r.NextSingle());
 
             float texspacing = 1.0f / (float)(dim - 1);
             float tmp = 1 * ((dim - 1) / (float)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide));
@@ -723,8 +723,8 @@ namespace LevelEditorPlugin.Render
             //}
 
             calculateNormals(indices, ref vertices);
-            vertexBuffer = Buffer.Create<TerrainVertex>(state.Device, BindFlags.VertexBuffer, vertices.ToArray());
-            indexBuffer = Buffer.Create<uint>(state.Device, BindFlags.IndexBuffer, indices.ToArray());
+            vertexBuffer = state.Device.CreateBuffer(vertices.ToArray(), BindFlags.VertexBuffer);
+            indexBuffer = state.Device.CreateBuffer(indices.ToArray(), BindFlags.IndexBuffer);
 
             indexCount = (dim - 1) * (dim - 1) * 6;
             primitiveType = PrimitiveTopology.TriangleList;
@@ -827,30 +827,31 @@ namespace LevelEditorPlugin.Render
             {
                 ArraySize = 1,
                 BindFlags = BindFlags.ShaderResource,
-                CpuAccessFlags = CpuAccessFlags.None,
-                Format = SharpDX.DXGI.Format.R8G8B8A8_UNorm,
-                Height = (int)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide),
+                CPUAccessFlags = CpuAccessFlags.None,
+                Format = Vortice.DXGI.Format.R8G8B8A8_UNorm,
+                Height = (uint)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide),
                 MipLevels = 1,
-                OptionFlags = ResourceOptionFlags.None,
-                SampleDescription = new SharpDX.DXGI.SampleDescription(1, 0),
+                MiscFlags = ResourceOptionFlags.None,
+                SampleDescription = new Vortice.DXGI.SampleDescription(1, 0),
                 Usage = ResourceUsage.Default,
-                Width = (int)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide)
+                Width = (uint)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide)
             };
 
             for (int x = 0; x < ((layers.Count - 1) / 4) + 1; x++)
             {
-                DataStream ds = new DataStream((int)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide) * (int)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide) * 4, false, true);
-                for (int i = 0; i < ((mtree.tileSamplesPerSide * mtree.tilesPerNodeSide) * (mtree.tileSamplesPerSide * mtree.tilesPerNodeSide)); i++)
+                int texelCount = (int)((mtree.tileSamplesPerSide * mtree.tilesPerNodeSide) * (mtree.tileSamplesPerSide * mtree.tilesPerNodeSide));
+                byte[] texData = new byte[texelCount * 4];
+                for (int i = 0; i < texelCount; i++)
                 {
-                    if ((x * 4) + 0 < totalLayerData.Count) { ds.WriteByte(totalLayerData[(x * 4) + 0][i]); } else { ds.Write((byte)0x00); }
-                    if ((x * 4) + 1 < totalLayerData.Count) { ds.WriteByte(totalLayerData[(x * 4) + 1][i]); } else { ds.Write((byte)0x00); }
-                    if ((x * 4) + 2 < totalLayerData.Count) { ds.WriteByte(totalLayerData[(x * 4) + 2][i]); } else { ds.Write((byte)0x00); }
-                    if ((x * 4) + 3 < totalLayerData.Count) { ds.WriteByte(totalLayerData[(x * 4) + 3][i]); } else { ds.Write((byte)0x00); }
+                    for (int c = 0; c < 4; c++)
+                    {
+                        if ((x * 4) + c < totalLayerData.Count)
+                            texData[(i * 4) + c] = totalLayerData[(x * 4) + c][i];
+                    }
                 }
 
-                DataBox box = new DataBox(ds.DataPointer, (int)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide) * 4, 0);
-                textures.Add(new BindableTextureWithData(state.Device, texDesc, true, false, data: box));
-                ds.Dispose();
+                uint rowPitch = (uint)(mtree.tileSamplesPerSide * mtree.tilesPerNodeSide) * 4;
+                textures.Add(new BindableTextureWithData(state.Device, texDesc, true, false, data: texData, rowPitch: rowPitch));
             }
 
             TerrainVertices = vertices;
@@ -895,18 +896,18 @@ namespace LevelEditorPlugin.Render
             streamWriter.Close();
         }
 
-        public void Render(DeviceContext context, MeshRenderPath renderPath)
+        public void Render(ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
             if (renderPath == MeshRenderPath.Deferred)
             {
                 // override the permutation textures with the layer textures
                 for (int i = 0; i < textures.Count; i++)
-                    context.PixelShader.SetShaderResource(i + 1, textures[i].SRV);
+                    context.PSSetShaderResource((uint)(i + 1), textures[i].SRV);
 
-                context.InputAssembler.PrimitiveTopology = primitiveType;
-                context.InputAssembler.SetVertexBuffers(0, new VertexBufferBinding(vertexBuffer, Utilities.SizeOf<TerrainVertex>(), 0));
-                context.InputAssembler.SetIndexBuffer(indexBuffer, SharpDX.DXGI.Format.R32_UInt, 0);
-                context.DrawIndexed(indexCount, 0, 0);
+                context.IASetPrimitiveTopology(primitiveType);
+                context.IASetVertexBuffer(0, vertexBuffer, (uint)Marshal.SizeOf<TerrainVertex>(), 0);
+                context.IASetIndexBuffer(indexBuffer, Vortice.DXGI.Format.R32_UInt, 0);
+                context.DrawIndexed((uint)indexCount, 0, 0);
             }
         }
 
@@ -928,11 +929,11 @@ namespace LevelEditorPlugin.Render
                 Vector3 tangentX = edge1;
                 Vector3 tangentZ = Vector3.Cross(edge2, edge1);
 
-                tangentX.Normalize();
-                tangentZ.Normalize();
+                tangentX = Vector3.Normalize(tangentX);
+                tangentZ = Vector3.Normalize(tangentZ);
 
                 Vector3 tangentY = Vector3.Cross(tangentX, tangentZ);
-                tangentY.Normalize();
+                tangentY = Vector3.Normalize(tangentY);
 
                 v1.Normal = tangentZ;
                 v2.Normal = tangentZ;

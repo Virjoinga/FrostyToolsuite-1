@@ -8,7 +8,8 @@ using FrostySdk.Ebx;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render.Proxies;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -110,20 +111,20 @@ namespace LevelEditorPlugin.Entities
             }
         }
 
-        public virtual Matrix GetTransform()
+        public virtual Matrix4x4 GetTransform()
         {
-            Matrix m = Matrix.Identity;
+            Matrix4x4 m = Matrix4x4.Identity;
             if (parent != null && parent is ISpatialEntity)
                 m = (parent as ISpatialEntity).GetTransform();
             return m;
         }
 
-        public virtual Matrix GetLocalTransform()
+        public virtual Matrix4x4 GetLocalTransform()
         {
             return SharpDXUtils.FromLinearTransform(Data.Transform);
         }
 
-        public virtual void SetTransform(Matrix m, bool suppressUpdate)
+        public virtual void SetTransform(Matrix4x4 m, bool suppressUpdate)
         {
             if (suppressUpdate)
             {

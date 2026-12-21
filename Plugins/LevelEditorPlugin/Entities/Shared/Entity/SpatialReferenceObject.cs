@@ -1,7 +1,8 @@
 ﻿using Frosty.Core.Viewport;
 using FrostySdk.Ebx;
 using LevelEditorPlugin.Editors;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -55,7 +56,7 @@ namespace LevelEditorPlugin.Entities
                 return null;
 
             string layerName = Path.GetFileName(blueprint.Name);
-            Layers.SceneLayer layer = new Layers.SceneLayer(this, layerName, new SharpDX.Color4(0.0f, 0.5f, 0.0f, 1.0f));
+            Layers.SceneLayer layer = new Layers.SceneLayer(this, layerName, new Color4(0.0f, 0.5f, 0.0f, 1.0f));
 
             foreach (Entity entity in entities)
             {

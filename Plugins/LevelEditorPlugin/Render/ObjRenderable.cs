@@ -1,8 +1,9 @@
 ﻿using Frosty.Core.Viewport;
 using FrostySdk;
 using FrostySdk.IO;
-using SharpDX;
-using SharpDX.Direct3D;
+using System.Numerics;
+using Vortice.Mathematics;
+using Vortice.Direct3D;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,7 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using D3D11 = SharpDX.Direct3D11;
+using D3D11 = Vortice.Direct3D11;
 
 namespace LevelEditorPlugin.Render
 {
@@ -18,11 +19,12 @@ namespace LevelEditorPlugin.Render
     {
         public BoundingBox Bounds { get; private set; }
 
-        private D3D11.Buffer indexBuffer;
-        private SharpDX.DXGI.Format indexBufferFormat = SharpDX.DXGI.Format.R32_UInt;
+        private D3D11.ID3D11Buffer indexBuffer;
+        private Vortice.DXGI.Format indexBufferFormat = Vortice.DXGI.Format.R32_UInt;
 
-        private D3D11.Buffer vertexBuffer;
-        private D3D11.VertexBufferBinding vertexBufferBinding;
+        private D3D11.ID3D11Buffer vertexBuffer;
+        private uint[] vertexStrides;
+        private uint[] vertexOffsets;
 
         private int primitiveCount;
         private PrimitiveTopology primitiveType;
@@ -66,25 +68,14 @@ namespace LevelEditorPlugin.Render
 
                 Bounds = new BoundingBox(minimum, maximum);
 
-                using (DataStream chunkStream = new DataStream(indexBufferData.Length, false, true))
-                {
-                    chunkStream.Write(indexBufferData, 0, indexBufferData.Length);
-                    chunkStream.Position = 0;
-
-                    indexBuffer = new D3D11.Buffer(state.Device, chunkStream, indexBufferData.Length, D3D11.ResourceUsage.Default, D3D11.BindFlags.IndexBuffer, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, 4);
-                }
+                indexBuffer = state.Device.CreateBuffer(new ReadOnlySpan<byte>(indexBufferData), D3D11.BindFlags.IndexBuffer, D3D11.ResourceUsage.Default, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, structureByteStride: 4);
 
                 primitiveCount = (indexBufferData.Length / 4) / 3;
                 primitiveType = PrimitiveTopology.TriangleList;
 
-                using (DataStream stream = new DataStream(vertexBufferData.Length, false, true))
-                {
-                    stream.Write(vertexBufferData, 0, vertexBufferData.Length);
-                    stream.Position = 0;
-
-                    vertexBuffer = new D3D11.Buffer(state.Device, stream, vertexBufferData.Length, D3D11.ResourceUsage.Default, D3D11.BindFlags.VertexBuffer, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, 0);
-                    vertexBufferBinding = new D3D11.VertexBufferBinding(vertexBuffer, vertexStride, 0);
-                }
+                vertexBuffer = state.Device.CreateBuffer(new ReadOnlySpan<byte>(vertexBufferData), D3D11.BindFlags.VertexBuffer, D3D11.ResourceUsage.Default, D3D11.CpuAccessFlags.None, D3D11.ResourceOptionFlags.None, structureByteStride: 0);
+                vertexStrides = new uint[] { (uint)vertexStride };
+                vertexOffsets = new uint[] { 0 };
             }
         }
 
@@ -94,13 +85,13 @@ namespace LevelEditorPlugin.Render
             indexBuffer.Dispose();
         }
 
-        public void Render(D3D11.DeviceContext context, MeshRenderPath path)
+        public void Render(D3D11.ID3D11DeviceContext context, MeshRenderPath path)
         {
-            context.InputAssembler.SetIndexBuffer(indexBuffer, indexBufferFormat, 0);
-            context.InputAssembler.PrimitiveTopology = primitiveType;
-            context.InputAssembler.SetVertexBuffers(0, vertexBufferBinding);
+            context.IASetIndexBuffer(indexBuffer, indexBufferFormat, 0);
+            context.IASetPrimitiveTopology(primitiveType);
+            context.IASetVertexBuffers(0, new[] { vertexBuffer }, vertexStrides, vertexOffsets);
 
-            context.DrawIndexed(primitiveCount * 3, 0, 0);
+            context.DrawIndexed((uint)(primitiveCount * 3), 0, 0);
         }
     }
 }

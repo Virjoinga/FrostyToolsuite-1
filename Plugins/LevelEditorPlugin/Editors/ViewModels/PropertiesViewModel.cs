@@ -21,7 +21,9 @@ using System.Windows.Data;
 using System.Windows.Input;
 using DisplayNameAttribute = FrostySdk.Attributes.DisplayNameAttribute;
 using PointerRef = FrostySdk.Ebx.PointerRef;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
+using Frosty.Core.Extensions;
 using Frosty.Core.Viewport;
 
 namespace LevelEditorPlugin.Editors
@@ -579,15 +581,15 @@ namespace LevelEditorPlugin.Editors
 
             var t = e.Item.Parent.Value as FrostySdk.Ebx.LinearTransform;
 
-            float rx = MathUtil.DegreesToRadians(t.Rotation.x);
-            float ry = MathUtil.DegreesToRadians(t.Rotation.y);
-            float rz = MathUtil.DegreesToRadians(t.Rotation.z);
+            float rx = MathHelper.ToRadians(t.Rotation.x);
+            float ry = MathHelper.ToRadians(t.Rotation.y);
+            float rz = MathHelper.ToRadians(t.Rotation.z);
 
-            Matrix rotation = Matrix.RotationX(rx) * Matrix.RotationY(ry) * Matrix.RotationZ(rz);
-            Matrix scale = Matrix.Scaling(new Vector3(t.Scale.x, t.Scale.y, t.Scale.z));
-            Matrix trans = Matrix.Translation(new Vector3(t.trans.x, t.trans.y, t.trans.z));
+            Matrix4x4 rotation = Matrix4x4.CreateRotationX(rx) * Matrix4x4.CreateRotationY(ry) * Matrix4x4.CreateRotationZ(rz);
+            Matrix4x4 scale = Matrix4x4.CreateScale(new Vector3(t.Scale.x, t.Scale.y, t.Scale.z));
+            Matrix4x4 trans = Matrix4x4.CreateTranslation(new Vector3(t.trans.x, t.trans.y, t.trans.z));
 
-            Matrix matrix = scale * rotation * trans;
+            Matrix4x4 matrix = scale * rotation * trans;
 
             if (m_selectedEntity.Owner is ReferenceObject objEntity)
             {

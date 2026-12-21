@@ -4,7 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using LevelEditorPlugin.Managers;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -70,20 +71,20 @@ namespace LevelEditorPlugin.Entities
             flagsLinkRealm = (byte)((Data.Flags >> 25) & 0x33);
         }
 
-        public virtual Matrix GetTransform()
+        public virtual Matrix4x4 GetTransform()
         {
-            Matrix m = Matrix.Identity;
+            Matrix4x4 m = Matrix4x4.Identity;
             if (parent != null && parent is ISpatialEntity)
                 m = (parent as ISpatialEntity).GetTransform();
             return m;
         }
 
-        public virtual Matrix GetLocalTransform()
+        public virtual Matrix4x4 GetLocalTransform()
         {
-            return Matrix.Identity;
+            return Matrix4x4.Identity;
         }
 
-        public virtual void SetTransform(Matrix m, bool suppressUpdate)
+        public virtual void SetTransform(Matrix4x4 m, bool suppressUpdate)
         {
             if (suppressUpdate)
             {

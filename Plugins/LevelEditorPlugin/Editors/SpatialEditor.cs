@@ -152,7 +152,7 @@ namespace LevelEditorPlugin.Editors
         protected SceneLayer MakeFakeLayer()
         {
             string layerName = Path.GetFileName(editingWorld.Blueprint.Name);
-            SceneLayer layer = new SceneLayer(editingWorld, layerName, new SharpDX.Color(0.0f, 0.5f, 0.0f, 1.0f));
+            SceneLayer layer = new SceneLayer(editingWorld, layerName, new Vortice.Mathematics.Color4(0.0f, 0.5f, 0.0f, 1.0f));
 
             List<Entities.Entity> entities = (List<Entities.Entity>)editingWorld.GetType().GetField("entities", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(editingWorld);
             foreach (Entities.Entity entity in entities)

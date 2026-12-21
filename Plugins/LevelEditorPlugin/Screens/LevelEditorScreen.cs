@@ -9,7 +9,10 @@ using LevelEditorPlugin.Library.Image;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render;
 using LevelEditorPlugin.Render.Proxies;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
+using Frosty.Core.Extensions;
+using LevelEditorPlugin.Library;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,7 +23,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using D3D11 = SharpDX.Direct3D11;
+using D3D11 = Vortice.Direct3D11;
 using Key = System.Windows.Input.Key;
 
 namespace LevelEditorPlugin.Screens
@@ -32,11 +35,11 @@ namespace LevelEditorPlugin.Screens
         public float FOV => fov;
         public float AspectRatio => aspectRatio;
 
-        public Matrix WorldMatrix
+        public Matrix4x4 WorldMatrix
         {
             get
             {
-                return Matrix.RotationYawPitchRoll(-cameraYawAngle, cameraPitchAngle, 0) * Matrix.Translation(cameraWorldMatrix.TranslationVector * new Vector3(-1, 1, 1));
+                return Matrix4x4.CreateFromYawPitchRoll(-cameraYawAngle, cameraPitchAngle, 0) * Matrix4x4.CreateTranslation(cameraWorldMatrix.Translation * new Vector3(-1, 1, 1));
             }
         }
 
@@ -49,15 +52,15 @@ namespace LevelEditorPlugin.Screens
 
     public class GizmoRenderProxy : MeshRenderBase
     {
-        public Matrix Transform { get; set; }
+        public Matrix4x4 Transform { get; set; }
         public float Scale { get; protected set; }
 
         private ObjRenderable renderData;
 
         private ShaderPermutation permutation;
-        private D3D11.Buffer pixelParameters;
-        private List<D3D11.ShaderResourceView> pixelTextures = new List<D3D11.ShaderResourceView>();
-        private Matrix originalTransform;
+        private D3D11.ID3D11Buffer pixelParameters;
+        private List<D3D11.ID3D11ShaderResourceView> pixelTextures = new List<D3D11.ID3D11ShaderResourceView>();
+        private Matrix4x4 originalTransform;
 
         private List<ShaderParameter> materialParameters = new List<ShaderParameter>();
         private List<ShaderParameter> materialTextures = new List<ShaderParameter>();
@@ -84,26 +87,26 @@ namespace LevelEditorPlugin.Screens
         public GizmoRenderProxy(RenderCreateState state, ObjRenderable meshData)
         {
             renderData = meshData;
-            Transform = Matrix.Identity;
+            Transform = Matrix4x4.Identity;
             originalTransform = Transform;
 
             CreateMaterial(state);
         }
 
-        public override void Render(D3D11.DeviceContext context, MeshRenderPath renderPath)
+        public override void Render(D3D11.ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
-            Matrix cameraTransform = Screens.LevelEditorScreen.EditorCamera.WorldMatrix;
+            Matrix4x4 cameraTransform = Screens.LevelEditorScreen.EditorCamera.WorldMatrix;
             
-            float distToCamera = (Transform.TranslationVector - cameraTransform.TranslationVector).Length();
+            float distToCamera = (Transform.Translation - cameraTransform.Translation).Length();
             Scale = Math.Max(distToCamera / 5.0f, 0.125f);
 
-            Transform = Matrix.Scaling(Scale) * Matrix.Translation(Transform.TranslationVector);
+            Transform = Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateTranslation(Transform.Translation);
 
             if (renderPath == MeshRenderPath.Forward)
             {
                 permutation.SetState(context, renderPath);
-                context.PixelShader.SetShaderResources(1, pixelTextures.ToArray());
-                context.PixelShader.SetConstantBuffer(2, pixelParameters);
+                context.PSSetShaderResources(1, pixelTextures.ToArray());
+                context.PSSetConstantBuffer(2, pixelParameters);
 
                 renderData.Render(context, renderPath);
             }
@@ -145,7 +148,7 @@ namespace LevelEditorPlugin.Screens
     {
         public bool IsMoving => moved;
         public bool IsVisible { get; set; }
-        public Matrix Transform
+        public Matrix4x4 Transform
         {
             get => renderProxy.Transform;
             set 
@@ -183,7 +186,7 @@ namespace LevelEditorPlugin.Screens
 
         public virtual bool HitTest(Ray hitTestRay)
         {
-            return IsVisible && hitTestRay.Intersects(BoundingBox);
+            return IsVisible && MathCompat.RayIntersectsBox(hitTestRay, BoundingBox);
         }
 
         public virtual void Update(RenderCreateState state)
@@ -238,11 +241,11 @@ namespace LevelEditorPlugin.Screens
             if (!IsVisible)
                 return;
 
-            BoundingBox = BoundingBox.FromSphere(new BoundingSphere(Transform.TranslationVector, renderProxy.Scale * 0.5f));
+            BoundingBox = MathCompat.BoundingBoxFromSphere(new BoundingSphere(Transform.Translation, renderProxy.Scale * 0.5f));
 
             float smallAxisAmount = 0.0625f * renderProxy.Scale;
             float largeAxisAmount = 0.5f * renderProxy.Scale;
-            Vector3 translation = Transform.TranslationVector;
+            Vector3 translation = Transform.Translation;
 
             axisBoundingBoxes[0] = new BoundingBox(new Vector3(-smallAxisAmount + translation.X, -smallAxisAmount + translation.Y, translation.Z), new Vector3(smallAxisAmount + translation.X, smallAxisAmount + translation.Y, largeAxisAmount + translation.Z));
             axisBoundingBoxes[1] = new BoundingBox(new Vector3(-smallAxisAmount + translation.X, translation.Y, -smallAxisAmount + translation.Z), new Vector3(smallAxisAmount + translation.X, largeAxisAmount + translation.Y, smallAxisAmount + translation.Z));
@@ -259,9 +262,9 @@ namespace LevelEditorPlugin.Screens
             if (base.HitTest(hitTestRay))
             {
                 selectedAxis = -1;
-                if (hitTestRay.Intersects(axisBoundingBoxes[0])) { selectedAxis = 0; }
-                else if (hitTestRay.Intersects(axisBoundingBoxes[1])) { selectedAxis = 1; }
-                else if (hitTestRay.Intersects(axisBoundingBoxes[2])) { selectedAxis = 2; }
+                if (MathCompat.RayIntersectsBox(hitTestRay, axisBoundingBoxes[0])) { selectedAxis = 0; }
+                else if (MathCompat.RayIntersectsBox(hitTestRay, axisBoundingBoxes[1])) { selectedAxis = 1; }
+                else if (MathCompat.RayIntersectsBox(hitTestRay, axisBoundingBoxes[2])) { selectedAxis = 2; }
 
                 if (selectedAxis != -1)
                 {
@@ -286,23 +289,23 @@ namespace LevelEditorPlugin.Screens
                 if (selectedAxis == 0)
                 {
                     Vector3 outPosition;
-                    Plane axisPlane = new Plane(Transform.TranslationVector, Vector3.UnitX);
-                    rayCast.Intersects(ref axisPlane, out outPosition);
-                    offset = Transform.TranslationVector.Z - outPosition.Z;
+                    Plane axisPlane = MathCompat.PlaneFromPointNormal(Transform.Translation, Vector3.UnitX);
+                    MathCompat.RayIntersectsPlane(rayCast, axisPlane, out outPosition);
+                    offset = Transform.Translation.Z - outPosition.Z;
                 }
                 else if (selectedAxis == 1)
                 {
                     Vector3 outPosition;
-                    Plane axisPlane = new Plane(Transform.TranslationVector, Vector3.UnitZ);
-                    rayCast.Intersects(ref axisPlane, out outPosition);
-                    offset = Transform.TranslationVector.Y - outPosition.Y;
+                    Plane axisPlane = MathCompat.PlaneFromPointNormal(Transform.Translation, Vector3.UnitZ);
+                    MathCompat.RayIntersectsPlane(rayCast, axisPlane, out outPosition);
+                    offset = Transform.Translation.Y - outPosition.Y;
                 }
                 else if (selectedAxis == 2)
                 {
                     Vector3 outPosition;
-                    Plane axisPlane = new Plane(Transform.TranslationVector, Vector3.UnitY);
-                    rayCast.Intersects(ref axisPlane, out outPosition);
-                    offset = Transform.TranslationVector.X - outPosition.X;
+                    Plane axisPlane = MathCompat.PlaneFromPointNormal(Transform.Translation, Vector3.UnitY);
+                    MathCompat.RayIntersectsPlane(rayCast, axisPlane, out outPosition);
+                    offset = Transform.Translation.X - outPosition.X;
                 }
 
                 return true;
@@ -318,35 +321,35 @@ namespace LevelEditorPlugin.Screens
                 moved = true;
                 if (selectedAxis == 0)
                 {
-                    Matrix m = Transform;
+                    Matrix4x4 m = Transform;
 
                     Vector3 outPosition;
-                    Plane axisPlane = new Plane(m.TranslationVector, Vector3.UnitX);
-                    rayCast.Intersects(ref axisPlane, out outPosition);
+                    Plane axisPlane = MathCompat.PlaneFromPointNormal(m.Translation, Vector3.UnitX);
+                    MathCompat.RayIntersectsPlane(rayCast, axisPlane, out outPosition);
 
-                    m.TranslationVector = new Vector3(Transform.TranslationVector.X, Transform.TranslationVector.Y, outPosition.Z + offset);
+                    m.Translation = new Vector3(Transform.Translation.X, Transform.Translation.Y, outPosition.Z + offset);
                     Transform = m;
                 }
                 else if (selectedAxis == 1)
                 {
-                    Matrix m = Transform;
+                    Matrix4x4 m = Transform;
 
                     Vector3 outPosition;
-                    Plane axisPlane = new Plane(m.TranslationVector, Vector3.UnitZ);
-                    rayCast.Intersects(ref axisPlane, out outPosition);
+                    Plane axisPlane = MathCompat.PlaneFromPointNormal(m.Translation, Vector3.UnitZ);
+                    MathCompat.RayIntersectsPlane(rayCast, axisPlane, out outPosition);
 
-                    m.TranslationVector = new Vector3(Transform.TranslationVector.X, outPosition.Y + offset, Transform.TranslationVector.Z);
+                    m.Translation = new Vector3(Transform.Translation.X, outPosition.Y + offset, Transform.Translation.Z);
                     Transform = m;
                 }
                 else if (selectedAxis == 2)
                 {
-                    Matrix m = Transform;
+                    Matrix4x4 m = Transform;
 
                     Vector3 outPosition;
-                    Plane axisPlane = new Plane(m.TranslationVector, Vector3.UnitY);
-                    rayCast.Intersects(ref axisPlane, out outPosition);
+                    Plane axisPlane = MathCompat.PlaneFromPointNormal(m.Translation, Vector3.UnitY);
+                    MathCompat.RayIntersectsPlane(rayCast, axisPlane, out outPosition);
 
-                    m.TranslationVector = new Vector3(outPosition.X + offset, Transform.TranslationVector.Y, Transform.TranslationVector.Z);
+                    m.Translation = new Vector3(outPosition.X + offset, Transform.Translation.Y, Transform.Translation.Z);
                     Transform = m;
                 }
 
@@ -486,7 +489,7 @@ namespace LevelEditorPlugin.Screens
             {
                 if (selectedProxies.Count > 0 && selectedProxies[0].OwnerEntity.RequiresTransformUpdate)
                 {
-                    translateGizmo.Transform = Matrix.Translation((selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).GetTransform().TranslationVector);
+                    translateGizmo.Transform = Matrix4x4.CreateTranslation((selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).GetTransform().Translation);
                 }
             }
 
@@ -499,47 +502,41 @@ namespace LevelEditorPlugin.Screens
             Render();
 
             {
-                D3D11.Texture2D texture = Viewport.ColorBuffer;
+                D3D11.ID3D11Texture2D texture = Viewport.ColorBuffer;
                 D3D11.Texture2DDescription description = texture.Description;
 
-                D3D11.Texture2D textureCopy = new D3D11.Texture2D(Viewport.Device, new D3D11.Texture2DDescription
+                D3D11.ID3D11Texture2D textureCopy = Viewport.Device.CreateTexture2D(new D3D11.Texture2DDescription
                 {
-                    Width = (int)description.Width,
-                    Height = (int)description.Height,
+                    Width = description.Width,
+                    Height = description.Height,
                     MipLevels = 1,
                     ArraySize = 1,
                     Format = description.Format,
                     Usage = D3D11.ResourceUsage.Staging,
-                    SampleDescription = new SharpDX.DXGI.SampleDescription(1, 0),
+                    SampleDescription = new Vortice.DXGI.SampleDescription(1, 0),
                     BindFlags = D3D11.BindFlags.None,
-                    CpuAccessFlags = D3D11.CpuAccessFlags.Read,
-                    OptionFlags = D3D11.ResourceOptionFlags.None
+                    CPUAccessFlags = D3D11.CpuAccessFlags.Read,
+                    MiscFlags = D3D11.ResourceOptionFlags.None
                 });
-                Viewport.Context.CopyResource(texture, textureCopy);
+                Viewport.Context.CopyResource(textureCopy, texture);
 
-                DataStream dataStream;
-                DataBox dataBox = Viewport.Context.MapSubresource(
-                    textureCopy,
-                    0,
-                    0,
-                    D3D11.MapMode.Read,
-                    D3D11.MapFlags.None,
-                    out dataStream);
+                int width = (int)description.Width;
+                int height = (int)description.Height;
+                D3D11.MappedSubresource mapped = Viewport.Context.Map(textureCopy, 0, D3D11.MapMode.Read, D3D11.MapFlags.None);
 
-                byte[] buffer = new byte[description.Width * description.Height * 4];
-                for (int i = 0; i < description.Height; i++)
+                byte[] buffer = new byte[width * height * 4];
+                for (int i = 0; i < height; i++)
                 {
-                    dataStream.Read(buffer, i * description.Width * 4, description.Width * 4);
-                    dataStream.Position += dataBox.RowPitch - (description.Width * 4);
+                    System.Runtime.InteropServices.Marshal.Copy(mapped.DataPointer + (nint)(i * mapped.RowPitch), buffer, i * width * 4, width * 4);
                 }
                 for (int i = 3; i < buffer.Length; i += 4)
                 {
                     buffer[i] = 0xFF;
                 }
 
-                ImageUtils.SaveToPNG(description.Width, description.Height, buffer, new FileStream(path, FileMode.Create));
+                ImageUtils.SaveToPNG(width, height, buffer, new FileStream(path, FileMode.Create));
 
-                Viewport.Context.UnmapSubresource(textureCopy, 0);
+                Viewport.Context.Unmap(textureCopy, 0);
                 textureCopy.Dispose();
             }
         }
@@ -576,18 +573,18 @@ namespace LevelEditorPlugin.Screens
             D3D11.Texture2DDescription description = new D3D11.Texture2DDescription
             {
                 ArraySize = 1,
-                Format = SharpDX.DXGI.Format.R24G8_Typeless,
-                Width = Viewport.ViewportWidth,
-                Height = Viewport.ViewportHeight,
+                Format = Vortice.DXGI.Format.R24G8_Typeless,
+                Width = (uint)Viewport.ViewportWidth,
+                Height = (uint)Viewport.ViewportHeight,
                 MipLevels = 1,
-                SampleDescription = new SharpDX.DXGI.SampleDescription(1, 0),
+                SampleDescription = new Vortice.DXGI.SampleDescription(1, 0),
                 Usage = D3D11.ResourceUsage.Default
             };
             D3D11.DepthStencilViewDescription dsViewDesc = new D3D11.DepthStencilViewDescription
             {
-                Dimension = D3D11.DepthStencilViewDimension.Texture2D,
-                Format = SharpDX.DXGI.Format.D24_UNorm_S8_UInt,
-                Texture2D = default(D3D11.DepthStencilViewDescription.Texture2DResource)
+                ViewDimension = D3D11.DepthStencilViewDimension.Texture2D,
+                Format = Vortice.DXGI.Format.D24_UNorm_S8_UInt,
+                Texture2D = new D3D11.Texture2DDepthStencilView() { MipSlice = 0 }
             };
             gizmoDepthTexture = new BindableDepthTexture(Viewport.Device, description, false, dsViewDesc);
         }
@@ -654,7 +651,7 @@ namespace LevelEditorPlugin.Screens
             if (foundProxies.Count() == 0)
                 return;
 
-            translateGizmo.Transform = Matrix.Translation((entity as ISpatialEntity).GetTransform().TranslationVector);
+            translateGizmo.Transform = Matrix4x4.CreateTranslation((entity as ISpatialEntity).GetTransform().Translation);
             translateGizmo.IsVisible = true;
 
             renderTasks.Enqueue((state) =>
@@ -678,12 +675,12 @@ namespace LevelEditorPlugin.Screens
             foreach (RenderProxy proxy in selectedProxies)
             {
                 if (index == 0) totalBbox = proxy.BoundingBox;
-                else totalBbox = BoundingBox.Merge(totalBbox, proxy.BoundingBox);
+                else totalBbox = MathCompat.MergeBoundingBoxes(totalBbox, proxy.BoundingBox);
                 index++;
             }
 
-            Vector3 center = totalBbox.Minimum + (totalBbox.Maximum - totalBbox.Minimum) * 0.5f;
-            Vector3 offset = center + new Vector3(0, Math.Abs(totalBbox.Maximum.Y - totalBbox.Minimum.Y) / 1.25f, (totalBbox.Maximum - totalBbox.Minimum).Length() * 0.9f);
+            Vector3 center = totalBbox.Min + (totalBbox.Max - totalBbox.Min) * 0.5f;
+            Vector3 offset = center + new Vector3(0, Math.Abs(totalBbox.Max.Y - totalBbox.Min.Y) / 1.25f, (totalBbox.Max - totalBbox.Min).Length() * 0.9f);
 
             (camera as FirstPersonCamera).SetViewParams(offset * new Vector3(-1, 1, 1), center * new Vector3(-1, 1, 1));
         }
@@ -716,19 +713,19 @@ namespace LevelEditorPlugin.Screens
         public override List<MeshRenderInstance> CollectMeshInstances()
         {
             LevelEditorCamera currentCamera = (LevelEditorCamera)camera;
-            Matrix worldMatrix = currentCamera.WorldMatrix;
+            Matrix4x4 worldMatrix = currentCamera.WorldMatrix;
 
-            BoundingFrustum cameraFrustum = BoundingFrustum.FromCamera(worldMatrix.TranslationVector, worldMatrix.Backward, worldMatrix.Down, currentCamera.FOV, currentCamera.GetNearClip(), currentCamera.GetFarClip(), currentCamera.AspectRatio);
+            CameraFrustum cameraFrustum = CameraFrustum.FromCamera(worldMatrix.Translation, worldMatrix.Backward, -worldMatrix.Up, currentCamera.FOV, currentCamera.GetNearClip(), currentCamera.GetFarClip(), currentCamera.AspectRatio);
             List<MeshRenderInstance> instancesInView = new List<MeshRenderInstance>();
             
             sprites.Clear();
             foreach (RenderProxy proxy in proxies)
             {
-                float dist = (proxy.Transform.TranslationVector - worldMatrix.TranslationVector).Length();
+                float dist = (proxy.Transform.Translation - worldMatrix.Translation).Length();
                 float width = cameraFrustum.GetWidthAtDepth(dist);
                 float height = cameraFrustum.GetHeightAtDepth(dist);
 
-                BoundingSphere bSphere = BoundingSphere.FromBox(proxy.BoundingBox);
+                BoundingSphere bSphere = BoundingSphere.CreateFromBoundingBox(proxy.BoundingBox);
                 float wratio =  (bSphere.Radius * 2) / width;
                 float hratio = (bSphere.Radius * 2) / height;
                 float screenSize = (wratio > hratio) ? wratio : hratio;
@@ -752,18 +749,18 @@ namespace LevelEditorPlugin.Screens
         protected List<MeshRenderInstance> GetSortedVisibleList()
         {
             LevelEditorCamera currentCamera = (LevelEditorCamera)camera;
-            Matrix worldMatrix = currentCamera.WorldMatrix;
+            Matrix4x4 worldMatrix = currentCamera.WorldMatrix;
 
-            BoundingFrustum cameraFrustum = BoundingFrustum.FromCamera(worldMatrix.TranslationVector, worldMatrix.Backward, worldMatrix.Down, currentCamera.FOV, currentCamera.GetNearClip(), currentCamera.GetFarClip(), currentCamera.AspectRatio);
+            CameraFrustum cameraFrustum = CameraFrustum.FromCamera(worldMatrix.Translation, worldMatrix.Backward, -worldMatrix.Up, currentCamera.FOV, currentCamera.GetNearClip(), currentCamera.GetFarClip(), currentCamera.AspectRatio);
             List<MeshRenderInstance> instancesInView = new List<MeshRenderInstance>();
 
             foreach (RenderProxy proxy in proxies)
             {
-                float dist = (proxy.Transform.TranslationVector - worldMatrix.TranslationVector).Length();
+                float dist = (proxy.Transform.Translation - worldMatrix.Translation).Length();
                 float width = cameraFrustum.GetWidthAtDepth(dist);
                 float height = cameraFrustum.GetHeightAtDepth(dist);
 
-                BoundingSphere bSphere = BoundingSphere.FromBox(proxy.BoundingBox);
+                BoundingSphere bSphere = BoundingSphere.CreateFromBoundingBox(proxy.BoundingBox);
                 float wratio = (bSphere.Radius * 2) / width;
                 float hratio = (bSphere.Radius * 2) / height;
                 float screenSize = (wratio > hratio) ? wratio : hratio;
@@ -832,10 +829,10 @@ namespace LevelEditorPlugin.Screens
                 Vector3 translation;
                 Quaternion rotation;
 
-                Matrix entityTransform = (selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).GetLocalTransform();
-                entityTransform.Decompose(out scale, out rotation, out translation);
+                Matrix4x4 entityTransform = (selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).GetLocalTransform();
+                Matrix4x4.Decompose(entityTransform, out scale, out rotation, out translation);
 
-                Matrix m = Matrix.Scaling(scale) * Matrix.RotationQuaternion(rotation) * Matrix.Translation(translateGizmo.Transform.TranslationVector);
+                Matrix4x4 m = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateFromQuaternion(rotation) * Matrix4x4.CreateTranslation(translateGizmo.Transform.Translation);
                 (selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).SetTransform(m, suppressUpdate: false);
 
                 foreach (RenderProxy proxy in selectedProxies)
@@ -860,11 +857,11 @@ namespace LevelEditorPlugin.Screens
                         BoundingBox bbox = instProxy.BoundingBox;
 
                         Vector3 outPosition;
-                        if (ray.Intersects(ref bbox, out outPosition))
+                        if (MathCompat.RayIntersectsBox(ray, bbox, out outPosition))
                         {
                             if (instProxy.HitTest(ray, out outPosition))
                             {
-                                hits.Add(new Tuple<MeshRenderInstance, float>(instance, (outPosition - (camera as LevelEditorCamera).WorldMatrix.TranslationVector).Length()));
+                                hits.Add(new Tuple<MeshRenderInstance, float>(instance, (outPosition - (camera as LevelEditorCamera).WorldMatrix.Translation).Length()));
                             }
                         }
                     }
@@ -907,10 +904,10 @@ namespace LevelEditorPlugin.Screens
                 Vector3 translation;
                 Quaternion rotation;
 
-                Matrix entityTransform = (selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).GetLocalTransform();
-                entityTransform.Decompose(out scale, out rotation, out translation);
+                Matrix4x4 entityTransform = (selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).GetLocalTransform();
+                Matrix4x4.Decompose(entityTransform, out scale, out rotation, out translation);
 
-                Matrix m = Matrix.Scaling(scale) * Matrix.RotationQuaternion(rotation) * Matrix.Translation(translateGizmo.Transform.TranslationVector);
+                Matrix4x4 m = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateFromQuaternion(rotation) * Matrix4x4.CreateTranslation(translateGizmo.Transform.Translation);
                 (selectedProxies[0].OwnerEntity.Owner as ISpatialEntity).SetTransform(m, suppressUpdate: true);
 
                 foreach (RenderProxy proxy in selectedProxies)
@@ -930,26 +927,27 @@ namespace LevelEditorPlugin.Screens
                 return spriteB.CurrentDistanceToCamera.CompareTo(spriteA.CurrentDistanceToCamera);
             });
 
-            D3D11.DepthStencilView oldDsv;
-            D3D11.RenderTargetView[] rts = Viewport.Context.OutputMerger.GetRenderTargets(6, out oldDsv);
+            D3D11.ID3D11DepthStencilView oldDsv;
+            D3D11.ID3D11RenderTargetView[] rts = new D3D11.ID3D11RenderTargetView[6];
+            Viewport.Context.OMGetRenderTargets(6, rts, out oldDsv);
 
             // Regular elements
-            Viewport.Context.OutputMerger.SetRenderTargets(Viewport.DepthBufferDSV, rts);
-            Viewport.Context.OutputMerger.DepthStencilState = D3DUtils.CreateDepthStencilState(true, D3D11.DepthWriteMask.Zero, depthComparison: D3D11.Comparison.LessEqual);
-            Viewport.Context.OutputMerger.BlendState = D3DUtils.CreateBlendState(D3DUtils.CreateBlendStateRenderTarget(alphaBlend: true));
+            Viewport.Context.OMSetRenderTargets(rts, Viewport.DepthBufferDSV);
+            Viewport.Context.OMSetDepthStencilState(D3DUtils.CreateDepthStencilState(true, D3D11.DepthWriteMask.Zero, depthComparison: D3D11.ComparisonFunction.LessEqual));
+            Viewport.Context.OMSetBlendState(D3DUtils.CreateBlendState(D3DUtils.CreateBlendStateRenderTarget(alphaBlend: true)));
 
-            Viewport.Context.VertexShader.SetConstantBuffer(0, viewConstants.Buffer);
+            Viewport.Context.VSSetConstantBuffer(0, viewConstants.Buffer);
 
-            Viewport.Context.PixelShader.SetConstantBuffer(0, viewConstants.Buffer);
-            Viewport.Context.PixelShader.SetShaderResource(0, normalBasisCubemapTexture.SRV);
-            Viewport.Context.PixelShader.SetSampler(0, D3DUtils.CreateSamplerState(D3D11.TextureAddressMode.Clamp, filter: D3D11.Filter.MinMagMipPoint));
+            Viewport.Context.PSSetConstantBuffer(0, viewConstants.Buffer);
+            Viewport.Context.PSSetShaderResource(0, normalBasisCubemapTexture.SRV);
+            Viewport.Context.PSSetSampler(0, D3DUtils.CreateSamplerState(D3D11.TextureAddressMode.Clamp, filter: D3D11.Filter.MinMagMipPoint));
 
             RenderMeshes(MeshRenderPath.Forward, sprites);
 
             // Foreground elements
-            Viewport.Context.OutputMerger.SetRenderTargets(gizmoDepthTexture.DSV, rts);
-            Viewport.Context.OutputMerger.DepthStencilState = D3DUtils.CreateDepthStencilState(true, depthComparison: D3D11.Comparison.LessEqual);
-            Viewport.Context.OutputMerger.BlendState = D3DUtils.CreateBlendState(D3DUtils.CreateBlendStateRenderTarget());
+            Viewport.Context.OMSetRenderTargets(rts, gizmoDepthTexture.DSV);
+            Viewport.Context.OMSetDepthStencilState(D3DUtils.CreateDepthStencilState(true, depthComparison: D3D11.ComparisonFunction.LessEqual));
+            Viewport.Context.OMSetBlendState(D3DUtils.CreateBlendState(D3DUtils.CreateBlendStateRenderTarget()));
 
             List<MeshRenderInstance> instances = new List<MeshRenderInstance>();
             if (translateGizmo.IsVisible)
@@ -957,41 +955,39 @@ namespace LevelEditorPlugin.Screens
 
             RenderMeshes(MeshRenderPath.Forward, instances);
 
-            Viewport.Context.OutputMerger.SetRenderTargets(oldDsv, rts);
+            Viewport.Context.OMSetRenderTargets(rts, oldDsv);
         }
 
         protected override void PostProcessSelectionOutline()
         {
-            Viewport.Context.OutputMerger.SetRenderTargets(null, this.selectionOutlineTexture.RTV);
-            Viewport.Context.OutputMerger.DepthStencilState = D3DUtils.CreateDepthStencilState(false, D3D11.DepthWriteMask.All);
-            Viewport.Context.OutputMerger.BlendState = D3DUtils.CreateBlendState(D3DUtils.CreateBlendStateRenderTarget());
-            Viewport.Context.Rasterizer.State = D3DUtils.CreateRasterizerState(D3D11.CullMode.None);
-            Viewport.Context.InputAssembler.SetIndexBuffer(null, SharpDX.DXGI.Format.Unknown, 0);
-            Viewport.Context.InputAssembler.SetVertexBuffers(0, new D3D11.VertexBufferBinding());
-            Viewport.Context.InputAssembler.InputLayout = null;
-            Viewport.Context.VertexShader.Set(vsFullscreenQuad);
-            Viewport.Context.VertexShader.SetConstantBuffer(0, commonConstants.Buffer);
-            Viewport.Context.PixelShader.Set(psSelectionOutline);
-            Viewport.Context.PixelShader.SetShaderResources(0, new D3D11.ShaderResourceView[]
+            Viewport.Context.OMSetRenderTargets(this.selectionOutlineTexture.RTV, null);
+            Viewport.Context.OMSetDepthStencilState(D3DUtils.CreateDepthStencilState(false, D3D11.DepthWriteMask.All));
+            Viewport.Context.OMSetBlendState(D3DUtils.CreateBlendState(D3DUtils.CreateBlendStateRenderTarget()));
+            Viewport.Context.RSSetState(D3DUtils.CreateRasterizerState(D3D11.CullMode.None));
+            Viewport.Context.IASetIndexBuffer(null, Vortice.DXGI.Format.Unknown, 0);
+            Viewport.Context.IASetVertexBuffer(0, null, 0);
+            Viewport.Context.IASetInputLayout(null);
+            Viewport.Context.VSSetShader(vsFullscreenQuad);
+            Viewport.Context.VSSetConstantBuffer(0, commonConstants.Buffer);
+            Viewport.Context.PSSetShader(psSelectionOutline);
+            Viewport.Context.PSSetShaderResources(0, new D3D11.ID3D11ShaderResourceView[]
             {
                 finalColorTexture.SRV,
                 selectionDepthTexture.SRV
             });
-            Viewport.Context.PixelShader.SetSampler(0, D3DUtils.CreateSamplerState(D3D11.TextureAddressMode.Clamp));
+            Viewport.Context.PSSetSampler(0, D3DUtils.CreateSamplerState(D3D11.TextureAddressMode.Clamp));
             Viewport.Context.Draw(6, 0);
         }
 
         private Ray GetHitTestRay(int x, int y)
         {
-            Matrix viewProj = camera.GetViewProjMatrix();
-            Ray ray = Ray.GetPickRay(x, y, new Viewport(0, 0, Viewport.ViewportWidth, Viewport.ViewportHeight, camera.GetNearClip(), camera.GetFarClip()), viewProj);
+            Matrix4x4 viewProj = camera.GetViewProjMatrix();
+            Ray pickRay = MathCompat.GetPickRay(x, y, 0, 0, Viewport.ViewportWidth, Viewport.ViewportHeight, camera.GetNearClip(), camera.GetFarClip(), viewProj);
 
-            ray.Position.X *= -1.0f;
+            Vector3 position = pickRay.Position * new Vector3(-1, 1, 1);
+            Vector3 direction = Vector3.Normalize(position - (camera.GetEyePt() * new Vector3(-1, 1, 1)));
 
-            ray.Direction = (ray.Position - (camera.GetEyePt() * new Vector3(-1, 1, 1)));
-            ray.Direction.Normalize();
-
-            return ray;
+            return new Ray(position, direction);
         }
 
         private void ProcessRenderTasks()

@@ -2,7 +2,7 @@
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render;
 using LevelEditorPlugin.Render.Proxies;
-using SharpDX;
+using System.Numerics;
 using System;
 using System.Collections.Generic;
 using System.Linq;

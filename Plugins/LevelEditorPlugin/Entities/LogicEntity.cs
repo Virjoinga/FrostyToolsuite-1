@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using FrostySdk.Attributes;
 using LevelEditorPlugin.Editors;
-using SharpDX;
+using System.Numerics;
 
 namespace LevelEditorPlugin.Entities
 {

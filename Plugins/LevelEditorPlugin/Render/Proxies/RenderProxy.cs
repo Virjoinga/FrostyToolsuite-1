@@ -1,9 +1,10 @@
 ﻿using Frosty.Core.Screens;
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Entities;
-using MeshSetPlugin.ShaderData;
-using SharpDX;
-using SharpDX.Direct3D11;
+using System.Numerics;
+using Vortice.Mathematics;
+using Frosty.Core.Extensions;
+using Vortice.Direct3D11;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -16,7 +17,7 @@ namespace LevelEditorPlugin.Render.Proxies
     public abstract class RenderProxy : MeshRenderBase
     {
         public float CurrentDistanceToCamera { get; set; }
-        public Matrix Transform { get; protected set; }
+        public Matrix4x4 Transform { get; protected set; }
         public BoundingBox BoundingBox { get; protected set; }
         public Entity OwnerEntity { get; protected set; }
 
@@ -26,7 +27,7 @@ namespace LevelEditorPlugin.Render.Proxies
             Transform = owner.GetTransform();
         }
 
-        public override void Render(DeviceContext context, MeshRenderPath renderPath)
+        public override void Render(ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
             throw new NotImplementedException();
         }
@@ -49,7 +50,7 @@ namespace LevelEditorPlugin.Render.Proxies
 
         public virtual bool HitTest(Ray hitTestRay, out Vector3 hitLocation)
         {
-            hitLocation = Transform.TranslationVector;
+            hitLocation = Transform.Translation;
             return true;
         }
 

@@ -6,7 +6,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
+using Frosty.Core.Extensions;
 using LevelEditorPlugin.Render;
 using LevelEditorPlugin.Render.Proxies;
 using LevelEditorPlugin.Managers;
@@ -24,9 +26,9 @@ namespace LevelEditorPlugin.Entities
         public string Text => "Move Entities";
 
         private StaticModelGroupElementEntity entity;
-        private Matrix originalTransform;
+        private Matrix4x4 originalTransform;
 
-        public StaticModelGroupElementMoveEntityUndoUnit(StaticModelGroupElementEntity inEntity, Matrix inOriginalTransform)
+        public StaticModelGroupElementMoveEntityUndoUnit(StaticModelGroupElementEntity inEntity, Matrix4x4 inOriginalTransform)
         {
             entity = inEntity;
             originalTransform = inOriginalTransform;
@@ -72,20 +74,20 @@ namespace LevelEditorPlugin.Entities
             Data.Blueprint = new FrostySdk.Ebx.PointerRef(new EbxImportReference() { FileGuid = blueprint.FileGuid, ClassGuid = blueprint.InstanceGuid });
         }
 
-        public virtual Matrix GetTransform()
+        public virtual Matrix4x4 GetTransform()
         {
-            Matrix m = Matrix.Identity;
+            Matrix4x4 m = Matrix4x4.Identity;
             if (parent != null && parent is ISpatialEntity)
                 m = (parent as ISpatialEntity).GetTransform();
             return SharpDXUtils.FromLinearTransform(Data.Transform) * m;
         }
 
-        public Matrix GetLocalTransform()
+        public Matrix4x4 GetLocalTransform()
         {
             return SharpDXUtils.FromLinearTransform(Data.Transform);
         }
 
-        public void SetTransform(Matrix m, bool suppressUpdate)
+        public void SetTransform(Matrix4x4 m, bool suppressUpdate)
         {
             if (suppressUpdate)
             {
@@ -204,20 +206,20 @@ namespace LevelEditorPlugin.Entities
             }
         }
 
-        public virtual Matrix GetTransform()
+        public virtual Matrix4x4 GetTransform()
         {
-            Matrix m = Matrix.Identity;
+            Matrix4x4 m = Matrix4x4.Identity;
             if (parent != null && parent is ISpatialEntity)
                 m = (parent as ISpatialEntity).GetTransform();
             return m;
         }
 
-        public Matrix GetLocalTransform()
+        public Matrix4x4 GetLocalTransform()
         {
-            return Matrix.Identity;
+            return Matrix4x4.Identity;
         }
 
-        public void SetTransform(Matrix m, bool suppressUpdate)
+        public void SetTransform(Matrix4x4 m, bool suppressUpdate)
         {
             // do nothing
         }
@@ -311,7 +313,7 @@ namespace LevelEditorPlugin.Entities
 
         public Layers.SceneLayer GetLayer()
         {
-            Layers.SceneLayer layer = new Layers.SceneLayer(this, "static_instances", new SharpDX.Color4(0.0f, 0.0f, 0.5f, 1.0f));
+            Layers.SceneLayer layer = new Layers.SceneLayer(this, "static_instances", new Color4(0.0f, 0.0f, 0.5f, 1.0f));
             foreach (Entity entity in entities)
             {
                 layer.AddEntity(entity);

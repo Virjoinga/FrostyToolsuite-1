@@ -1,7 +1,7 @@
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Render.Proxies;
-using SharpDX;
+using System.Numerics;
 using System.Collections.Generic;
 
 namespace LevelEditorPlugin.Entities

@@ -5,7 +5,8 @@ using FrostySdk.Managers;
 using FrostySdk.Resources;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Resources.Hkx;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -282,8 +283,8 @@ namespace LevelEditorPlugin.Resources
         {
             public class hknpInstance
             {
-                public Matrix Transform;
-                public Matrix Rotation;
+                public Matrix4x4 Transform;
+                public Matrix4x4 Rotation;
                 public Vector3 Translation;
                 public Vector3 Scale;
                 public float Test;
@@ -303,13 +304,13 @@ namespace LevelEditorPlugin.Resources
                 {
                     DataOffset = reader.Position;
 
-                    Matrix m = new Matrix();
+                    Matrix4x4 m = new Matrix4x4();
                     m.M11 = reader.ReadFloat(); m.M12 = reader.ReadFloat(); m.M13 = reader.ReadFloat(); tmp1 = reader.ReadUInt();
                     m.M21 = reader.ReadFloat(); m.M22 = reader.ReadFloat(); m.M23 = reader.ReadFloat(); tmp2 = reader.ReadUInt();
                     m.M31 = reader.ReadFloat(); m.M32 = reader.ReadFloat(); m.M33 = reader.ReadFloat(); tmp3 = reader.ReadUInt();
                     m.M41 = reader.ReadFloat(); m.M42 = reader.ReadFloat(); m.M43 = reader.ReadFloat(); tmp4 = reader.ReadUInt();
                     Transform = m;
-                    Rotation = m;//Quaternion.RotationMatrix(m);
+                    Rotation = m;//Quaternion.CreateFromRotationMatrix(m);
 
                     //Translation = new Vector3(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat());
                     //tmp4 = reader.ReadFloat();
@@ -762,7 +763,7 @@ namespace LevelEditorPlugin.Resources
         private uint secondPackFileSize;
         private uint fixupTablesSize;
 
-        private Dictionary<int, Matrix> modifiedTransforms = new Dictionary<int, Matrix>();
+        private Dictionary<int, Matrix4x4> modifiedTransforms = new Dictionary<int, Matrix4x4>();
 
         private HkxInstance inst32;
         private HkxInstance inst64;
@@ -888,12 +889,12 @@ namespace LevelEditorPlugin.Resources
             inst64.ReadObjects(reader);
         }
 
-        public void UpdateData(int index, Matrix newTransform)
+        public void UpdateData(int index, Matrix4x4 newTransform)
         {
             SetTransform(index, newTransform);
         }
 
-        public void UndoData(int index, Matrix prevTransform)
+        public void UndoData(int index, Matrix4x4 prevTransform)
         {
             // @todo: Figure out when to clear unmodified transforms, as this will continue to store transforms of meshes that
             //        were moved and then reverted
@@ -901,9 +902,9 @@ namespace LevelEditorPlugin.Resources
             SetTransform(index, prevTransform);
         }
 
-        public bool GetTransform(int index, out Matrix outTransform)
+        public bool GetTransform(int index, out Matrix4x4 outTransform)
         {
-            outTransform = Matrix.Identity;
+            outTransform = Matrix4x4.Identity;
             if (!modifiedTransforms.ContainsKey(index))
                 return false;
 
@@ -911,10 +912,10 @@ namespace LevelEditorPlugin.Resources
             return true;
         }
 
-        public void SetTransform(int index, Matrix transform)
+        public void SetTransform(int index, Matrix4x4 transform)
         {
             if (!modifiedTransforms.ContainsKey(index))
-                modifiedTransforms.Add(index, Matrix.Identity);
+                modifiedTransforms.Add(index, Matrix4x4.Identity);
             modifiedTransforms[index] = transform;
         }
 
@@ -930,22 +931,22 @@ namespace LevelEditorPlugin.Resources
                 //    int index = 0;
                 //    foreach (var instance in (inst32.Objects[0] as Hkx.hknpStaticCompoundShape).Instances)
                 //    {
-                //        Matrix transform;
+                //        Matrix4x4 transform;
                 //        if (modifiedData.GetTransform(index, out transform))
                 //        {
                 //            var shape = instance.shape as Hkx.hknpShape;
                 //            if (shape != null && (shape.unknown & 0x10) != 0)
                 //            {
-                //                transform = Matrix.Scaling(-1, 1, 1) * transform;
+                //                transform = Matrix4x4.CreateScale(-1, 1, 1) * transform;
                 //            }
 
                 //            Vector3 scale;
                 //            Vector3 translation;
                 //            Quaternion rotation;
-                //            Matrix rotationMatrix;
+                //            Matrix4x4 rotationMatrix;
 
-                //            transform.Decompose(out scale, out rotation, out translation);
-                //            rotationMatrix = Matrix.RotationQuaternion(rotation);
+                //            Matrix4x4.Decompose(transform, out scale, out rotation, out translation);
+                //            rotationMatrix = Matrix4x4.CreateFromQuaternion(rotation);
 
                 //            writer.Position = instance.DataOffset;
 
@@ -991,7 +992,7 @@ namespace LevelEditorPlugin.Resources
                             Vector3 translation;
                             Quaternion rotation;
 
-                            transform.Decompose(out scale, out rotation, out translation);
+                            Matrix4x4.Decompose(transform, out scale, out rotation, out translation);
 
                             writer.Position = shape.Instances[i].DataOffset;
 
@@ -1036,22 +1037,22 @@ namespace LevelEditorPlugin.Resources
                         int index = 0;
                         foreach (hknpStaticCompoundShape.hknpInstance instance in (obj as Hkx.hknpStaticCompoundShape).Instances)
                         {
-                            Matrix transform;
+                            Matrix4x4 transform;
                             if (GetTransform(index, out transform))
                             {
                                 hknpShape shape = instance.shape as Hkx.hknpShape;
                                 if (shape != null && (shape.unknown & 0x10) != 0)
                                 {
-                                    transform = Matrix.Scaling(-1, 1, 1) * transform;
+                                    transform = Matrix4x4.CreateScale(-1, 1, 1) * transform;
                                 }
 
                                 Vector3 scale;
                                 Vector3 translation;
                                 Quaternion rotation;
-                                Matrix rotationMatrix;
+                                Matrix4x4 rotationMatrix;
 
-                                transform.Decompose(out scale, out rotation, out translation);
-                                rotationMatrix = Matrix.RotationQuaternion(rotation);
+                                Matrix4x4.Decompose(transform, out scale, out rotation, out translation);
+                                rotationMatrix = Matrix4x4.CreateFromQuaternion(rotation);
 
                                 writer.Position = instance.DataOffset;
 
@@ -1093,13 +1094,13 @@ namespace LevelEditorPlugin.Resources
             return outBuffer;
         }
 
-        public Matrix GetTransform(int index)
+        public Matrix4x4 GetTransform(int index)
         {
-            Matrix outTransform;
+            Matrix4x4 outTransform;
             if (GetTransform(index, out outTransform))
                 return outTransform;
 
-            Matrix preScale = Matrix.Identity;
+            Matrix4x4 preScale = Matrix4x4.Identity;
             if (ProfilesLibrary.DataVersion == (int)ProfileVersion.PlantsVsZombiesGardenWarfare)
             {
                 hkpStaticCompoundShape shape = null;
@@ -1114,16 +1115,16 @@ namespace LevelEditorPlugin.Resources
                 }
 
                 if (shape == null)
-                    return Matrix.Identity;
+                    return Matrix4x4.Identity;
 
                 var instance = shape.Instances[index];
 
                 var quaternion = new Quaternion(instance.Rotation.X, instance.Rotation.Y, instance.Rotation.Z, instance.Rotation.W);
 
-                Matrix transform =
-                    Matrix.Scaling(instance.Scale) *
-                    Matrix.RotationQuaternion(quaternion) *
-                    Matrix.Translation(instance.Translation);
+                Matrix4x4 transform =
+                    Matrix4x4.CreateScale(instance.Scale) *
+                    Matrix4x4.CreateFromQuaternion(quaternion) *
+                    Matrix4x4.CreateTranslation(instance.Translation);
 
                 return transform;
             }
@@ -1134,15 +1135,15 @@ namespace LevelEditorPlugin.Resources
 
                 if (shape != null && (shape.unknown & 0x10) != 0)
                 {
-                    preScale = Matrix.Scaling(-1, 1, 1);
+                    preScale = Matrix4x4.CreateScale(-1, 1, 1);
                 }
 
                 return
                     preScale *
-                    Matrix.Scaling(instance.Scale) *
+                    Matrix4x4.CreateScale(instance.Scale) *
                     instance.Transform;
                 //instance.Rotation * 
-                //Matrix.Translation(instance.Translation);
+                //Matrix4x4.CreateTranslation(instance.Translation);
             }
         }
 

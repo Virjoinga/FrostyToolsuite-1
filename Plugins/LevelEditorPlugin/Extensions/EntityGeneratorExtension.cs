@@ -428,7 +428,7 @@ namespace LevelEditorPlugin.Extensions
             string parentEntity = (shapeType.BaseType != typeof(FrostySdk.Ebx.BaseShapeData)) ? CreateEntityName(shapeType.BaseType) : "BaseShape";
 
             sb.AppendLine("using Frosty.Core.Viewport;");
-            sb.AppendLine("using SharpDX;");
+            sb.AppendLine("using System.Numerics;");
             sb.AppendLine();
 
             sb.AppendLine("namespace LevelEditorPlugin.Entities");
@@ -447,17 +447,17 @@ namespace LevelEditorPlugin.Extensions
             if (parentEntity == "ShapeEntity")
             {
                 sb.AppendLine();
-                sb.AppendLine($"\t\tpublic override Matrix GetLocalTransform()");
+                sb.AppendLine($"\t\tpublic override Matrix4x4 GetLocalTransform()");
                 sb.AppendLine("\t\t{");
-                sb.AppendLine("\t\t\treturn Matrix.Identity; // @todo: Implement actual object transform");
+                sb.AppendLine("\t\t\treturn Matrix4x4.Identity; // @todo: Implement actual object transform");
                 sb.AppendLine("\t\t}");
                 sb.AppendLine();
-                sb.AppendLine($"\t\tpublic override Matrix GetTransform()");
+                sb.AppendLine($"\t\tpublic override Matrix4x4 GetTransform()");
                 sb.AppendLine("\t\t{");
-                sb.AppendLine("\t\t\treturn Matrix.Identity; // @todo: Implement actual object transform");
+                sb.AppendLine("\t\t\treturn Matrix4x4.Identity; // @todo: Implement actual object transform");
                 sb.AppendLine("\t\t}");
                 sb.AppendLine();
-                sb.AppendLine($"\t\tpublic override void SetTransform(Matrix m, bool suppressUpdate)");
+                sb.AppendLine($"\t\tpublic override void SetTransform(Matrix4x4 m, bool suppressUpdate)");
                 sb.AppendLine("\t\t{");
                 sb.AppendLine("\t\t\t//@todo");
                 sb.AppendLine("\t\t}");

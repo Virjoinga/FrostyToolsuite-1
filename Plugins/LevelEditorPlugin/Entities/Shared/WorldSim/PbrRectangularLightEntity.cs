@@ -6,7 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
 using LevelEditorPlugin.Render;
 
 #if !GW1

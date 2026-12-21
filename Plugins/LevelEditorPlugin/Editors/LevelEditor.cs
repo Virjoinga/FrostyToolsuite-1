@@ -16,7 +16,8 @@ using LevelEditorPlugin.Managers;
 using LevelEditorPlugin.Screens;
 using LevelEditorPlugin.Windows;
 using Microsoft.CSharp.RuntimeBinder;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -25,7 +26,6 @@ using System.Linq;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Input;
-using Matrix = SharpDX.Matrix;
 
 namespace LevelEditorPlugin.Editors
 {
@@ -117,7 +117,7 @@ namespace LevelEditorPlugin.Editors
             Vector3 eye = cam.GetEyePt() * new Vector3(-1, 1, 1);
             Vector3 lookAt = cam.GetLookAtPt() * new Vector3(-1, 1, 1);
             Vector3 forward = lookAt - eye;
-            forward.Normalize();
+            forward = Vector3.Normalize(forward);
 
             return (eye + forward * distance) + offset;
         }
@@ -366,7 +366,7 @@ namespace LevelEditorPlugin.Editors
             window.Show();
 
             var pos = screen.camera.GetPositionInFront(distance: 8.0f);
-            window.SelectedAsset += (s, e) => AddEntities(e.Asset, e.Count, Matrix.Translation(pos), manageBundles: Config.Get<bool>("BundleManagerEnabled", false));
+            window.SelectedAsset += (s, e) => AddEntities(e.Asset, e.Count, Matrix4x4.CreateTranslation(pos), manageBundles: Config.Get<bool>("BundleManagerEnabled", false));
         }
 
         private void DuplicateEntity()
@@ -399,7 +399,7 @@ namespace LevelEditorPlugin.Editors
             App.Logger.LogWarning("Cannot duplicate entity of type " + selectedEntity.GetType().Name);
         }
 
-        public List<Entities.Entity> AddEntities(EbxAssetEntry asset, int count, Matrix transform, 
+        public List<Entities.Entity> AddEntities(EbxAssetEntry asset, int count, Matrix4x4 transform, 
             SceneLayer addedLayer = null, Entities.Entity parentOverride = null, bool manageBundles = true, 
             bool showTaskWindow = true, bool selectEntity = true, bool addToScreen = true,
             string name = "")
@@ -573,7 +573,7 @@ namespace LevelEditorPlugin.Editors
             {
                 // don't know of a simple way of deleting a static model so this'll have to do for now
                 var matrix = staticEntity.GetTransform();
-                matrix.TranslationVector = new Vector3(DeletedEntityPos, DeletedEntityPos, DeletedEntityPos);
+                matrix.Translation = new Vector3(DeletedEntityPos, DeletedEntityPos, DeletedEntityPos);
 
                 staticEntity.SetTransform(matrix, true);
                 (staticEntity.Parent as StaticModelGroupEntity).UpdateData(staticEntity);

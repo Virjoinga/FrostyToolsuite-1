@@ -5,7 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 using Frosty.Core.Viewport;
 using LevelEditorPlugin.Managers;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -14,9 +15,9 @@ namespace LevelEditorPlugin.Entities
         public string Text => "Move Entities";
 
         private Entity entity;
-        private Matrix originalTransform;
+        private Matrix4x4 originalTransform;
 
-        public MoveEntityUndoUnit(Entity inEntity, Matrix inOriginalTransform)
+        public MoveEntityUndoUnit(Entity inEntity, Matrix4x4 inOriginalTransform)
         {
             entity = inEntity;
             originalTransform = inOriginalTransform;
@@ -114,20 +115,20 @@ namespace LevelEditorPlugin.Entities
             flagsLinkRealm = (byte)((Data.Flags >> 25) & 0x33);
         }
 
-        public Matrix GetTransform()
+        public Matrix4x4 GetTransform()
         {
-            Matrix m = Matrix.Identity;
+            Matrix4x4 m = Matrix4x4.Identity;
             if (parent != null && parent is ISpatialEntity)
                 m = (parent as ISpatialEntity).GetTransform();
             return SharpDXUtils.FromLinearTransform(Data.Transform) * m;
         }
 
-        public Matrix GetLocalTransform()
+        public Matrix4x4 GetLocalTransform()
         {
             return SharpDXUtils.FromLinearTransform(Data.Transform);
         }
 
-        public void SetTransform(Matrix m, bool suppressUpdate)
+        public void SetTransform(Matrix4x4 m, bool suppressUpdate)
         {
             if (suppressUpdate)
             {

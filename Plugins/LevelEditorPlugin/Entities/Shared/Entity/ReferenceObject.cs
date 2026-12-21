@@ -8,7 +8,8 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 using Frosty.Core;
 using System.IO;
 using FrostySdk.Ebx;
@@ -275,20 +276,20 @@ namespace LevelEditorPlugin.Entities
             base.Destroy();
         }
 
-        public virtual Matrix GetTransform()
+        public virtual Matrix4x4 GetTransform()
         {
-            Matrix m = Matrix.Identity;
+            Matrix4x4 m = Matrix4x4.Identity;
             if (parent != null && parent is ISpatialEntity)
                 m = (parent as ISpatialEntity).GetTransform();
             return SharpDXUtils.FromLinearTransform(Data.BlueprintTransform) * m;
         }
 
-        public virtual Matrix GetLocalTransform()
+        public virtual Matrix4x4 GetLocalTransform()
         {
             return SharpDXUtils.FromLinearTransform(Data.BlueprintTransform);
         }
 
-        public virtual void SetTransform(Matrix m, bool suppressUpdate)
+        public virtual void SetTransform(Matrix4x4 m, bool suppressUpdate)
         {
             if (suppressUpdate)
             {

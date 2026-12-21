@@ -2,6 +2,7 @@ using Frosty.Core.Viewport;
 using LevelEditorPlugin.Editors;
 using LevelEditorPlugin.Render.Proxies;
 using System.Collections.Generic;
+using System.Numerics;
 using System.IO;
 using System.Windows;
 using LinearTransform = FrostySdk.Ebx.LinearTransform;
@@ -159,17 +160,17 @@ namespace LevelEditorPlugin.Entities
             return new UIElementWidgetReferenceProxy(this);
         }
 
-        public override SharpDX.Matrix GetTransform()
+        public override Matrix4x4 GetTransform()
         {
             return GetLocalTransform();
         }
 
-        public override SharpDX.Matrix GetLocalTransform()
+        public override Matrix4x4 GetLocalTransform()
         {
             return SharpDXUtils.FromLinearTransform(blueprintTransformProperty.Value);
         }
 
-        public override void SetTransform(SharpDX.Matrix m, bool suppressUpdate)
+        public override void SetTransform(Matrix4x4 m, bool suppressUpdate)
         {
             blueprintTransformProperty.Value = MakeLinearTransform(m);
         }

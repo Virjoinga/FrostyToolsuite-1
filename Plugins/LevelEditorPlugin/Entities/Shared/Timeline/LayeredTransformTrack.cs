@@ -2,7 +2,8 @@ using FrostySdk;
 using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 using FrostySdk.Ebx;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 using LinearTransform = FrostySdk.Ebx.LinearTransform;
 
 namespace LevelEditorPlugin.Entities
@@ -15,7 +16,7 @@ namespace LevelEditorPlugin.Entities
 		public override string Icon => "Images/Tracks/TransformTrack.png";
 		public override object CurrentValue => currentValue;
 
-		protected Matrix currentValue;
+		protected Matrix4x4 currentValue;
 
 		protected Property<LinearTransform> sourceProperty;
 		protected Property<LinearTransform> targetProperty;
@@ -49,7 +50,7 @@ namespace LevelEditorPlugin.Entities
 
         public override void Update(float elapsedTime)
         {
-			currentValue = Matrix.Identity;
+			currentValue = Matrix4x4.Identity;
             foreach (TimelineTrack track in tracks)
             {
 				track.Update(elapsedTime);

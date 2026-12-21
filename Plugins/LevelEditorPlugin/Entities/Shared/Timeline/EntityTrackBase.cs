@@ -2,7 +2,8 @@ using LevelEditorPlugin.Editors;
 using System.Collections.Generic;
 using System.Linq;
 using FrostySdk.Ebx;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 
 namespace LevelEditorPlugin.Entities
 {
@@ -107,16 +108,16 @@ namespace LevelEditorPlugin.Entities
 					ITransformEntity spatialEntity = entityLink.Value as ITransformEntity;
 					if (spatialEntity != null)
 					{
-						Matrix currentTransform = (Matrix)transformTrack.CurrentValue;
-						Matrix origTransform = spatialEntity.GetLocalTransform();
+						Matrix4x4 currentTransform = (Matrix4x4)transformTrack.CurrentValue;
+						Matrix4x4 origTransform = spatialEntity.GetLocalTransform();
 
 						Vector3 origTranslation;
 						Vector3 origScale;
 						Quaternion origRotation;
 
-						origTransform.Decompose(out origScale, out origRotation, out origTranslation);
+						Matrix4x4.Decompose(origTransform, out origScale, out origRotation, out origTranslation);
 
-						spatialEntity.SetTransform(Matrix.Scaling(origScale) * currentTransform, true);
+						spatialEntity.SetTransform(Matrix4x4.CreateScale(origScale) * currentTransform, true);
 						spatialEntity.RequiresTransformUpdate = true;
 					}
 				}

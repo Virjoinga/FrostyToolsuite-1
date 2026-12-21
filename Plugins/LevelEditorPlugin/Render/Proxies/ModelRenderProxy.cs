@@ -3,13 +3,14 @@ using Frosty.Core.Screens;
 using Frosty.Core.Viewport;
 using FrostySdk;
 using LevelEditorPlugin.Entities;
-using SharpDX;
+using System.Numerics;
+using Vortice.Mathematics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using D3D11 = SharpDX.Direct3D11;
+using D3D11 = Vortice.Direct3D11;
 
 namespace LevelEditorPlugin.Render.Proxies
 {
@@ -19,8 +20,8 @@ namespace LevelEditorPlugin.Render.Proxies
         protected int lodIndex;
 
         private ShaderPermutation permutation;
-        private D3D11.Buffer pixelParameters;
-        private List<D3D11.ShaderResourceView> pixelTextures = new List<D3D11.ShaderResourceView>();
+        private D3D11.ID3D11Buffer pixelParameters;
+        private List<D3D11.ID3D11ShaderResourceView> pixelTextures = new List<D3D11.ID3D11ShaderResourceView>();
         private MeshMaterial material;
 
         private static GeometryDeclarationDesc GeometryDecl = GeometryDeclarationDesc.Create(new GeometryDeclarationDesc.Element[]
@@ -52,9 +53,9 @@ namespace LevelEditorPlugin.Render.Proxies
                     ParameterType = FrostySdk.Ebx.ShaderParameterType.ShaderParameterType_Vec4,
                     Value = new FrostySdk.Ebx.Vec4()
                     {
-                        x = OwnerEntity.Owner.Layer.LayerColor.Red,
-                        y = OwnerEntity.Owner.Layer.LayerColor.Green,
-                        z = OwnerEntity.Owner.Layer.LayerColor.Blue,
+                        x = OwnerEntity.Owner.Layer.LayerColor.R,
+                        y = OwnerEntity.Owner.Layer.LayerColor.G,
+                        z = OwnerEntity.Owner.Layer.LayerColor.B,
                         w = 1.0f
                     }
                 });
@@ -92,13 +93,13 @@ namespace LevelEditorPlugin.Render.Proxies
         {
         }
 
-        public override void Render(D3D11.DeviceContext context, MeshRenderPath renderPath)
+        public override void Render(D3D11.ID3D11DeviceContext context, MeshRenderPath renderPath)
         {
             if (renderPath == MeshRenderPath.Deferred)
             {
                 permutation.SetState(context, renderPath);
-                context.PixelShader.SetShaderResources(1, pixelTextures.ToArray());
-                context.PixelShader.SetConstantBuffer(2, pixelParameters);
+                context.PSSetShaderResources(1, pixelTextures.ToArray());
+                context.PSSetConstantBuffer(2, pixelParameters);
             }
 
             renderData.GetLod(lodIndex).Render(context, renderPath); 
@@ -136,10 +137,7 @@ namespace LevelEditorPlugin.Render.Proxies
 
         public override void RecalculateBoundingBox()
         {
-            OrientedBoundingBox meshBbox = new OrientedBoundingBox(renderData.Bounds);
-            meshBbox.Transform(Transform);
-
-            BoundingBox = meshBbox.GetBoundingBox();
+            BoundingBox = BoundingBox.Transform(renderData.Bounds, Transform);
         }
 
         public override void UpdateMaterial(RenderCreateState state)

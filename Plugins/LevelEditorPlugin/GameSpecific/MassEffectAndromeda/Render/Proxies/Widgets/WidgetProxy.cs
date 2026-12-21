@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -69,7 +70,7 @@ namespace LevelEditorPlugin.Render.Proxies
             return new MatrixTransform(lt.right.x, lt.right.y, lt.up.x, lt.up.y, lt.trans.x, lt.trans.y);
         }
 
-        protected MatrixTransform MakeMatrixTransform(SharpDX.Matrix m)
+        protected MatrixTransform MakeMatrixTransform(Matrix4x4 m)
         {
             return new MatrixTransform(m.M11, m.M12, m.M21, m.M22, m.M41, m.M42);
         }

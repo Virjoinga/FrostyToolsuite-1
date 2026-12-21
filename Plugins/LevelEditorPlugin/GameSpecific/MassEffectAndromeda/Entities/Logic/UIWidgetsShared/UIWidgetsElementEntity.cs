@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
 using LevelEditorPlugin.Editors;
-using SharpDX;
+using System.Numerics;
+using Frosty.Core.Extensions;
 using Point = System.Windows.Point;
 using Vec2 = FrostySdk.Ebx.Vec2;
 
@@ -57,7 +58,7 @@ namespace LevelEditorPlugin.Entities
             if (!Visible)
                 return;
 
-            Matrix m = GetTransform();
+            Matrix4x4 m = GetTransform();
 			Rect rect = new Rect(new Point(LayoutPosition.X + m.M41, LayoutPosition.Y + m.M42), LayoutSize);
 			if (rect.Contains(mousePos))
 			{

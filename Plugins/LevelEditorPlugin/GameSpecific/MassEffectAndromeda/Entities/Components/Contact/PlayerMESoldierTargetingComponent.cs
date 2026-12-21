@@ -1,5 +1,5 @@
 using Frosty.Core.Viewport;
-using SharpDX;
+using System.Numerics;
 
 namespace LevelEditorPlugin.Entities
 {
